@@ -14,8 +14,8 @@
 ## Current Focus
 <!-- The agent updates this at the start of each session. -->
 
-- **PLAN-002 ✅ complete.** 3Sum lesson approved by user. Style confirmed: warm grey bg, dark text, C++ code, 15px body font.
-- **Next:** PLAN-003 — validate skill reuse on Container With Most Water (LC #11, Arrays, Medium). Use unchanged `array.md` + `two_pointers.md`.
+- **PLAN-003 complete (pending user go/no-go — G5).** CWMW lesson generated; both skill files unchanged (G3 met). 3 minor skill template gaps documented in REPORT-003 §5.
+- **Next:** User reviews `lessons/container-with-most-water/lesson.html`. If go: POC milestone complete; begin PLAN-004 (parse `problems/finalrepList.HTML` → `data/problems.json`).
 
 ---
 
@@ -152,8 +152,12 @@ Mostly greenfield with one important asset: `problems/finalrepList.HTML` — a c
 | `skills/patterns/two_pointers.md` | Two Pointers pattern skill file — L/R markers, decision labels, Python template, pitfalls | ✅ Active | 2026-05-07 |
 | `lessons/3sum/plan.md` | Lesson spec for LC #15 — dry-run outline, corner cases, approach tabs | ✅ Active | 2026-05-07 |
 | `lessons/3sum/lesson.html` | Self-contained offline lesson for 3Sum — interactive dry run, two approach tabs, Reveal Code | ✅ Active | 2026-05-07 |
-| `AGENT_MD/plan/plans/PLAN-002_poc_3sum_lesson.md` | POC plan (completed pending G7) | ✅ Active | 2026-05-07 |
+| `AGENT_MD/plan/plans/PLAN-002_poc_3sum_lesson.md` | POC plan (completed) | ✅ Active | 2026-05-07 |
 | `AGENT_MD/plan/reports/REPORT-002_poc_3sum_lesson.md` | POC report | ✅ Active | 2026-05-07 |
+| `lessons/container-with-most-water/plan.md` | Lesson spec for LC #11 — dry-run table, corner cases, approach tabs | ✅ Active | 2026-05-07 |
+| `lessons/container-with-most-water/lesson.html` | Self-contained offline lesson for CWMW — area animation, two approach tabs | ✅ Active | 2026-05-07 |
+| `AGENT_MD/plan/plans/PLAN-003_skill_reuse_cwmw.md` | Skill reuse plan (completed pending G5) | ✅ Active | 2026-05-07 |
+| `AGENT_MD/plan/reports/REPORT-003_skill_reuse_cwmw.md` | Skill reuse report | ✅ Active | 2026-05-07 |
 
 ---
 
@@ -163,7 +167,7 @@ Mostly greenfield with one important asset: `problems/finalrepList.HTML` — a c
 |---|---|---|---|---|
 | 0 | Pre-Work: Setup | ✅ | P0 | git init, dirs, Python 3.13 confirmed — PLAN-001/REPORT-001 |
 | 1 | **POC: end-to-end lesson on 1 problem (3Sum)** | ✅ | P0 | PLAN-002/REPORT-002 complete. Lesson approved by user 2026-05-07. |
-| 2 | **POC: validate skill reuse on a 2nd problem** | [ ] | P0 | Pick a 2nd problem using the same skills; lesson generated using the *unchanged* skill files |
+| 2 | **POC: validate skill reuse on a 2nd problem** | ⏳ | P0 | PLAN-003/REPORT-003 complete. G3 met (skill files unchanged). Pending user go/no-go (G5). |
 | 3 | Parse `problems/finalrepList.HTML` → `data/problems.json` | [ ] | P0 | One-shot Python stdlib script; preserves order, LC#, name, link, topic, difficulty, status |
 | 4 | Dashboard skeleton (read-only) | [ ] | P0 | Renders problems, DS skills, pattern skills from disk |
 | 5 | Python file-writer service | [ ] | P0 | `scripts/server.py`, write-plan + update-status endpoints, path-traversal guarded |

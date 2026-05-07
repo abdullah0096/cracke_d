@@ -16,6 +16,14 @@
   - Key files created/modified
 -->
 
+## Update — 2026-05-07 [PLAN-003: Skill Reuse Validation (CWMW) — Completed, pending user go/no-go]
+- `lessons/container-with-most-water/plan.md` written: 8-step dry-run table, 5 corner cases, C++ code
+- `lessons/container-with-most-water/lesson.html` generated: self-contained offline lesson, area/max-area display, two approach tabs
+- Both skill files confirmed unchanged: `git diff skills/` empty; md5sums identical (G3 met)
+- All 3 animated examples verified correct by independent execution (49, 1, 16)
+- 3 minor skill template gaps documented in REPORT-003 §5 (equal-height convention, no-sort variant, `i` optionality)
+- G5 (user go/no-go) pending
+
 ## Update — 2026-05-07 [PLAN-002: POC 3Sum Lesson — Completed, pending user go/no-go]
 - `skills/ds/array.md` written: box convention, index labels above, pointer labels below, 4 animation rules, 4 pitfalls
 - `skills/patterns/two_pointers.md` written: L/R marker colours, decision labels, Python template, duplicate-skip framing
@@ -113,7 +121,8 @@ This file is the import source for `scripts/import_problems.py` → `data/proble
 | Feature | Plan | Status |
 |---|---|---|
 | 0 — Pre-Work: Setup | PLAN-001 | ✅ Complete |
-| 1 — POC: 3Sum lesson | PLAN-002 | ⏳ Files committed — **awaiting user go/no-go (G7)** |
+| 1 — POC: 3Sum lesson | PLAN-002 | ✅ Complete — user approved |
+| 2 — POC: skill reuse (CWMW) | PLAN-003 | ⏳ Files committed — **awaiting user go/no-go (G5)** |
 | 2 — POC: skill reuse on 2nd problem | PLAN-003 | ⬜ Not started |
 | 3 — Parse HTML → JSON | PLAN-004 | ⬜ Not started |
 | 4 — Dashboard skeleton | PLAN-005 | ⬜ Not started |
@@ -132,7 +141,8 @@ This file is the import source for `scripts/import_problems.py` → `data/proble
 
 ## 8. Next actions (for the next agent session)
 
-1. **User go/no-go:** Open `http://localhost:8000/lessons/3sum/lesson.html` (run `python3 -m http.server 8000` from project root), compare against `referenceHTML/three_sum_interactive_lesson.html`, and issue explicit go or no-go.
-   - If **no-go**: identify which section falls short, revise `lessons/3sum/lesson.html` (or skill files if the gap is in visual convention), and re-review.
-   - If **go**: begin PLAN-003.
-2. **PLAN-003:** Validate skill reuse on a second problem — recommended: Container With Most Water (LC #11, Arrays, Medium). Hand-author `lessons/container-with-most-water/plan.md`, generate `lesson.html` using the *unchanged* `array.md` and `two_pointers.md`, verify skill files need no edits.
+1. **User go/no-go on CWMW lesson:** Run `python3 -m http.server 8000`, open `http://localhost:8000/lessons/container-with-most-water/lesson.html`, review quality.
+   - If **go**: POC milestone fully complete. Begin PLAN-004.
+   - If **no-go**: revise lesson.html per feedback; skill files must remain unchanged unless a genuine template gap is the root cause.
+2. **PLAN-004:** Parse `problems/finalrepList.HTML` → `data/problems.json` using `scripts/import_problems.py` (Python stdlib `html.parser`). One-shot script; preserves order#, LC#, name, slug, link, topic, difficulty, status. Reconcile against existing `lessons/` dirs to auto-set status to `generated`.
+3. **Skill file gaps (low priority):** Address the 3 minor gaps from REPORT-003 §5 in PLAN-008 (bulk skills) — equal-height convention, no-sort variant note, `i` anchor optionality.

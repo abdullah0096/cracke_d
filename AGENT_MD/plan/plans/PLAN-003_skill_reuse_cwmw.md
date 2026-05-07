@@ -1,7 +1,7 @@
 # PLAN-003: POC — Skill Reuse Validation on Container With Most Water
 
 **Created:** 2026-05-07
-**Status:** Draft
+**Status:** Completed
 **Addresses:** Feature 2 in `AGENT_MD/spec.md` — prove that `skills/ds/array.md` and `skills/patterns/two_pointers.md` are reusable templates by generating a coherent lesson for a second problem **without modifying either skill file**.
 
 ---
