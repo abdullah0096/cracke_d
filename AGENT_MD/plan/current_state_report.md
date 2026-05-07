@@ -16,13 +16,22 @@
   - Key files created/modified
 -->
 
-## Update — 2026-05-07 [PLAN-003: Skill Reuse Validation (CWMW) — Completed, pending user go/no-go]
+## Update — 2026-05-07 [PLAN-004: Parse Problems HTML → JSON — Approved, ready to implement]
+- `AGENT_MD/plan/plans/PLAN-004_parse_problems.md` written and approved
+- Scope: `scripts/import_problems.py` (stdlib `html.parser`) → `data/problems.json` (150 problems, 9 fields each)
+- Key fields: `order`, `lc_num`, `name`, `slug`, `url`, `topic`, `difficulty`, `status`, `lesson_status`, `section`
+- `lesson_status: "generated"` auto-set for slugs with an existing `lessons/<slug>/` directory
+- PLAN-003 now fully complete (G5 user go/no-go confirmed); POC milestone closed
+
+## Update — 2026-05-07 [PLAN-003: Skill Reuse Validation (CWMW) — Completed, user approved]
 - `lessons/container-with-most-water/plan.md` written: 8-step dry-run table, 5 corner cases, C++ code
 - `lessons/container-with-most-water/lesson.html` generated: self-contained offline lesson, area/max-area display, two approach tabs
 - Both skill files confirmed unchanged: `git diff skills/` empty; md5sums identical (G3 met)
 - All 3 animated examples verified correct by independent execution (49, 1, 16)
-- 3 minor skill template gaps documented in REPORT-003 §5 (equal-height convention, no-sort variant, `i` optionality)
-- G5 (user go/no-go) pending
+- 6 skill template gaps found and all resolved in-session (formula opacity, layout stability, keyboard nav + 3 original)
+- Quality-improvement pass applied to both lessons: formula panel, step-what/step-why, ↺ Reset, `.panels-fixed` layout, keyboard shortcuts
+- G5 (user go/no-go) confirmed: "PLAN-003 looks good"
+- REPORT-003 updated to reflect final state
 
 ## Update — 2026-05-07 [PLAN-002: POC 3Sum Lesson — Completed, pending user go/no-go]
 - `skills/ds/array.md` written: box convention, index labels above, pointer labels below, 4 animation rules, 4 pitfalls
@@ -122,9 +131,8 @@ This file is the import source for `scripts/import_problems.py` → `data/proble
 |---|---|---|
 | 0 — Pre-Work: Setup | PLAN-001 | ✅ Complete |
 | 1 — POC: 3Sum lesson | PLAN-002 | ✅ Complete — user approved |
-| 2 — POC: skill reuse (CWMW) | PLAN-003 | ⏳ Files committed — **awaiting user go/no-go (G5)** |
-| 2 — POC: skill reuse on 2nd problem | PLAN-003 | ⬜ Not started |
-| 3 — Parse HTML → JSON | PLAN-004 | ⬜ Not started |
+| 2 — POC: skill reuse (CWMW) | PLAN-003 | ✅ Complete — user approved |
+| 3 — Parse HTML → JSON | PLAN-004 | 📋 Approved — ready to implement |
 | 4 — Dashboard skeleton | PLAN-005 | ⬜ Not started |
 | 5 — Python file-writer | PLAN-006 | ⬜ Not started |
 | 6 — Plan generation + prompt | PLAN-007 | ⬜ Not started |
@@ -141,8 +149,11 @@ This file is the import source for `scripts/import_problems.py` → `data/proble
 
 ## 8. Next actions (for the next agent session)
 
-1. **User go/no-go on CWMW lesson:** Run `python3 -m http.server 8000`, open `http://localhost:8000/lessons/container-with-most-water/lesson.html`, review quality.
-   - If **go**: POC milestone fully complete. Begin PLAN-004.
-   - If **no-go**: revise lesson.html per feedback; skill files must remain unchanged unless a genuine template gap is the root cause.
-2. **PLAN-004:** Parse `problems/finalrepList.HTML` → `data/problems.json` using `scripts/import_problems.py` (Python stdlib `html.parser`). One-shot script; preserves order#, LC#, name, slug, link, topic, difficulty, status. Reconcile against existing `lessons/` dirs to auto-set status to `generated`.
-3. **Skill file gaps (low priority):** Address the 3 minor gaps from REPORT-003 §5 in PLAN-008 (bulk skills) — equal-height convention, no-sort variant note, `i` anchor optionality.
+1. **PLAN-004 — implement `scripts/import_problems.py`:**
+   - Parse `problems/finalrepList.HTML` with stdlib `html.parser`
+   - Output `data/problems.json` — 150 objects, fields: `order`, `lc_num`, `name`, `slug`, `url`, `topic`, `difficulty`, `status`, `lesson_status`, `section`
+   - Auto-set `lesson_status: "generated"` for slugs with an existing `lessons/<slug>/` dir
+   - Validate: total = 150, script exits 0, idempotent
+   - Commit script + JSON; write REPORT-004
+2. **PLAN-005 (after PLAN-004):** Dashboard skeleton — `dashboard/index.html` reads `data/problems.json` and renders the problem grid with topic/difficulty filters.
+3. **Skill file gaps (low priority, PLAN-008):** The 6 gaps found in REPORT-003 are already addressed in the skill files. No immediate action needed.
