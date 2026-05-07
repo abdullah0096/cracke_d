@@ -16,12 +16,11 @@
   - Key files created/modified
 -->
 
-## Update — 2026-05-07 [PLAN-004: Parse Problems HTML → JSON — Approved, ready to implement]
-- `AGENT_MD/plan/plans/PLAN-004_parse_problems.md` written and approved
-- Scope: `scripts/import_problems.py` (stdlib `html.parser`) → `data/problems.json` (150 problems, 9 fields each)
-- Key fields: `order`, `lc_num`, `name`, `slug`, `url`, `topic`, `difficulty`, `status`, `lesson_status`, `section`
-- `lesson_status: "generated"` auto-set for slugs with an existing `lessons/<slug>/` directory
-- PLAN-003 now fully complete (G5 user go/no-go confirmed); POC milestone closed
+## Update — 2026-05-07 [PLAN-004: Parse Problems HTML → JSON — Completed]
+- `scripts/import_problems.py` written and committed (112 lines, stdlib only)
+- `data/problems.json` generated: 150 problems, 37 done / 113 new, 2 generated
+- Key discovery: problem list split across 3 `<table>` elements (one per tier); fixed by detecting problem tables by absent `class` attribute vs `class="dtable"` schedule tables
+- All G1–G8 goals met; idempotency verified; REPORT-004 written
 
 ## Update — 2026-05-07 [PLAN-003: Skill Reuse Validation (CWMW) — Completed, user approved]
 - `lessons/container-with-most-water/plan.md` written: 8-step dry-run table, 5 corner cases, C++ code
@@ -132,7 +131,7 @@ This file is the import source for `scripts/import_problems.py` → `data/proble
 | 0 — Pre-Work: Setup | PLAN-001 | ✅ Complete |
 | 1 — POC: 3Sum lesson | PLAN-002 | ✅ Complete — user approved |
 | 2 — POC: skill reuse (CWMW) | PLAN-003 | ✅ Complete — user approved |
-| 3 — Parse HTML → JSON | PLAN-004 | 📋 Approved — ready to implement |
+| 3 — Parse HTML → JSON | PLAN-004 | ✅ Complete |
 | 4 — Dashboard skeleton | PLAN-005 | ⬜ Not started |
 | 5 — Python file-writer | PLAN-006 | ⬜ Not started |
 | 6 — Plan generation + prompt | PLAN-007 | ⬜ Not started |
@@ -149,11 +148,6 @@ This file is the import source for `scripts/import_problems.py` → `data/proble
 
 ## 8. Next actions (for the next agent session)
 
-1. **PLAN-004 — implement `scripts/import_problems.py`:**
-   - Parse `problems/finalrepList.HTML` with stdlib `html.parser`
-   - Output `data/problems.json` — 150 objects, fields: `order`, `lc_num`, `name`, `slug`, `url`, `topic`, `difficulty`, `status`, `lesson_status`, `section`
-   - Auto-set `lesson_status: "generated"` for slugs with an existing `lessons/<slug>/` dir
-   - Validate: total = 150, script exits 0, idempotent
-   - Commit script + JSON; write REPORT-004
-2. **PLAN-005 (after PLAN-004):** Dashboard skeleton — `dashboard/index.html` reads `data/problems.json` and renders the problem grid with topic/difficulty filters.
-3. **Skill file gaps (low priority, PLAN-008):** The 6 gaps found in REPORT-003 are already addressed in the skill files. No immediate action needed.
+1. **PLAN-005 — Dashboard skeleton:** `dashboard/index.html` reads `data/problems.json` and renders a filterable problem grid (by topic, difficulty, status, lesson_status). Static HTML + vanilla JS; no build step.
+2. **PLAN-006 — Python file-writer server:** `scripts/server.py` — a small HTTP server that accepts POST requests to write files to disk, enabling the plan-generator (PLAN-007) to save `lesson.html` without manual copy-paste.
+3. **Skill file gaps (low priority, PLAN-008):** Already resolved in skills/; no immediate action needed.
