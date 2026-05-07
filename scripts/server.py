@@ -34,6 +34,8 @@ class CrackDHandler(SimpleHTTPRequestHandler):
     def do_POST(self):
         if self.path == "/api/write":
             self._handle_write()
+        elif self.path == "/api/add":
+            self._handle_add()
         else:
             self._send_json({"ok": False, "error": "Not found"}, 404)
 
@@ -107,6 +109,62 @@ class CrackDHandler(SimpleHTTPRequestHandler):
             return self._send_json({"ok": False, "error": f"write error: {e}"}, 500)
 
         self._send_json({"ok": True})
+
+    # ── POST /api/add ─────────────────────────────────────────────────────────
+
+    def _handle_add(self):
+        body = self._read_body()
+        if body is None:
+            return
+        slug       = body.get("slug", "").strip()
+        number     = body.get("number")
+        name       = body.get("name", "").strip()
+        topic      = body.get("topic", "").strip()
+        difficulty = body.get("difficulty", "").strip()
+
+        if not re.fullmatch(r'[a-z0-9-]+', slug):
+            return self._send_json({"ok": False, "error": "Invalid slug — use lowercase letters, digits, hyphens only"}, 400)
+        if difficulty not in ("Easy", "Medium", "Hard"):
+            return self._send_json({"ok": False, "error": "difficulty must be Easy, Medium, or Hard"}, 400)
+        if not isinstance(number, int) or number <= 0:
+            return self._send_json({"ok": False, "error": "number must be a positive integer"}, 400)
+        if not name:
+            return self._send_json({"ok": False, "error": "name required"}, 400)
+        if not topic:
+            return self._send_json({"ok": False, "error": "topic required"}, 400)
+
+        with _lock:
+            try:
+                problems = json.loads(PROBLEMS_JSON.read_text(encoding="utf-8"))
+            except Exception as e:
+                return self._send_json({"ok": False, "error": f"read error: {e}"}, 500)
+
+            if any(p.get("slug") == slug for p in problems):
+                return self._send_json({"ok": False, "error": f"Duplicate slug: {slug}"}, 409)
+
+            new_order = max((p.get("order", 0) for p in problems), default=0) + 1
+            new_problem = {
+                "order": new_order,
+                "lc_num": number,
+                "name": name,
+                "slug": slug,
+                "url": f"https://leetcode.com/problems/{slug}/",
+                "topic": topic,
+                "difficulty": difficulty,
+                "status": "new",
+                "section": "Ad-hoc",
+                "lesson_status": "none",
+            }
+            problems.append(new_problem)
+            try:
+                PROBLEMS_JSON.write_text(
+                    json.dumps(problems, indent=2, ensure_ascii=False) + "\n",
+                    encoding="utf-8"
+                )
+            except Exception as e:
+                return self._send_json({"ok": False, "error": f"write error: {e}"}, 500)
+
+        self._send_json({"ok": True, "problem": new_problem})
 
     # ── helpers ───────────────────────────────────────────────────────────────
 

@@ -250,6 +250,38 @@
     .copy-btn:hover { background: var(--bg3); }
     .copy-btn.copied { background: var(--bg-success); color: var(--text-success); border-color: var(--border-success); }
 
+    /* ── ADD PROBLEM FORM ── */
+    .btn-add-trigger {
+      font-size: 12px; padding: 5px 12px; border-radius: var(--r);
+      border: 0.5px solid var(--border-info); background: var(--bg-info);
+      color: var(--text-info); cursor: pointer; font-weight: 500; white-space: nowrap;
+    }
+    .btn-add-trigger:hover { background: var(--text-info); color: #fff; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-label { font-size: 11px; font-weight: 600; color: var(--text3);
+      text-transform: uppercase; letter-spacing: .06em; }
+    .form-input, .form-select {
+      font-size: 13px; padding: 6px 10px; border-radius: var(--r);
+      border: 0.5px solid var(--border); background: var(--bg);
+      color: var(--text); outline: none; width: 100%;
+    }
+    .form-input:focus, .form-select:focus { border-color: var(--border-info); }
+    .add-error { font-size: 12px; color: var(--text-danger); min-height: 18px; }
+    .add-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .add-footer { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+    .add-submit {
+      font-size: 13px; font-weight: 600; padding: 7px 20px; border-radius: var(--r);
+      border: none; background: var(--text); color: var(--bg); cursor: pointer;
+    }
+    .add-submit:hover { background: var(--text2); }
+    .add-submit:disabled { opacity: .5; cursor: default; }
+    .add-cancel {
+      font-size: 13px; padding: 7px 14px; border-radius: var(--r);
+      border: 0.5px solid var(--border); background: var(--bg2);
+      color: var(--text2); cursor: pointer;
+    }
+    .add-cancel:hover { background: var(--bg3); }
+
     /* ── EMPTY STATE ── */
     .empty-state {
       text-align: center; padding: 60px 20px; color: var(--text3); font-size: 14px;
@@ -312,6 +344,8 @@
     <button class="pill active" data-val="">All</button>
     <button class="pill lesson-gen" data-val="generated">Has Lesson</button>
   </div>
+  <div class="filter-sep"></div>
+  <button class="btn-add-trigger" onclick="openAddModal()">＋ Add problem</button>
 </div>
 
 <!-- ── CONTENT ── -->
@@ -336,6 +370,52 @@
       <button class="modal-close" onclick="closeModal()">×</button>
     </div>
     <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<!-- ── ADD PROBLEM MODAL ── -->
+<div class="modal-overlay hidden" id="add-modal-overlay" onclick="handleAddOverlayClick(event)">
+  <div class="modal" style="max-width:480px" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <span class="modal-title">Add problem</span>
+      <button class="modal-close" onclick="closeAddModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label" for="add-url">LeetCode URL</label>
+        <input class="form-input" id="add-url" type="url" placeholder="https://leetcode.com/problems/two-sum/" oninput="onAddUrlInput()">
+      </div>
+      <div class="add-row">
+        <div class="form-group">
+          <label class="form-label" for="add-name">Problem name</label>
+          <input class="form-input" id="add-name" type="text" placeholder="Two Sum">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="add-num">LC number</label>
+          <input class="form-input" id="add-num" type="number" min="1" placeholder="1">
+        </div>
+      </div>
+      <div class="add-row">
+        <div class="form-group">
+          <label class="form-label" for="add-topic">Topic</label>
+          <input class="form-input" id="add-topic" type="text" placeholder="Arrays">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="add-diff">Difficulty</label>
+          <select class="form-select" id="add-diff">
+            <option value="">Select…</option>
+            <option>Easy</option>
+            <option>Medium</option>
+            <option>Hard</option>
+          </select>
+        </div>
+      </div>
+      <p class="add-error" id="add-error"></p>
+      <div class="add-footer">
+        <button class="add-cancel" onclick="closeAddModal()">Cancel</button>
+        <button class="add-submit" id="add-submit" onclick="submitAdd()">Add problem</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -845,6 +925,82 @@ function copyText(btn, text) {
     btn.classList.add('copied');
     setTimeout(() => { btn.textContent = 'Copy prompt'; btn.classList.remove('copied'); }, 1800);
   }).catch(() => showToast('Copy failed — select text manually', true));
+}
+
+// ── ADD PROBLEM ───────────────────────────────────────────────────────────
+function parseLC(url) {
+  const m = url.match(/leetcode\.com\/problems\/([a-z0-9-]+)/);
+  return m ? m[1] : null;
+}
+
+function slugToName(slug) {
+  return slug.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+}
+
+function openAddModal() {
+  ['add-url','add-name','add-topic'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('add-num').value = '';
+  document.getElementById('add-diff').value = '';
+  document.getElementById('add-error').textContent = '';
+  document.getElementById('add-submit').disabled = false;
+  document.getElementById('add-submit').textContent = 'Add problem';
+  document.getElementById('add-modal-overlay').classList.remove('hidden');
+  setTimeout(() => document.getElementById('add-url').focus(), 50);
+}
+
+function closeAddModal() {
+  document.getElementById('add-modal-overlay').classList.add('hidden');
+}
+
+function handleAddOverlayClick(e) {
+  if (e.target === document.getElementById('add-modal-overlay')) closeAddModal();
+}
+
+function onAddUrlInput() {
+  const slug = parseLC(document.getElementById('add-url').value);
+  if (slug) {
+    const nameEl = document.getElementById('add-name');
+    if (!nameEl.value) nameEl.value = slugToName(slug);
+  }
+}
+
+async function submitAdd() {
+  const url   = document.getElementById('add-url').value.trim();
+  const name  = document.getElementById('add-name').value.trim();
+  const num   = parseInt(document.getElementById('add-num').value, 10);
+  const topic = document.getElementById('add-topic').value.trim();
+  const diff  = document.getElementById('add-diff').value;
+  const errEl = document.getElementById('add-error');
+  const slug  = parseLC(url);
+
+  errEl.textContent = '';
+  if (!slug)         { errEl.textContent = 'Enter a valid LeetCode problem URL.'; return; }
+  if (!name)         { errEl.textContent = 'Problem name is required.'; return; }
+  if (!num || num <= 0) { errEl.textContent = 'Enter a valid LC number.'; return; }
+  if (!topic)        { errEl.textContent = 'Topic is required.'; return; }
+  if (!diff)         { errEl.textContent = 'Select a difficulty.'; return; }
+
+  const btn = document.getElementById('add-submit');
+  btn.disabled = true;
+  btn.textContent = 'Adding…';
+
+  try {
+    const data = await apiCall('POST', '/api/add',
+      { slug, name, number: num, topic, difficulty: diff });
+    if (!data.ok) {
+      errEl.textContent = data.error || 'Server error.';
+    } else {
+      closeAddModal();
+      ALL.push(data.problem);
+      applyFilters();
+      showToast(`Added: ${name}`);
+    }
+  } catch (e) {
+    errEl.textContent = e.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Add problem';
+  }
 }
 
 // ── PILL GROUPS ───────────────────────────────────────────────────────────

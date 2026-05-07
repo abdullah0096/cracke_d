@@ -16,6 +16,12 @@
   - Key files created/modified
 -->
 
+## Update — 2026-05-07 [PLAN-009: Lesson Viewer + Ad-Hoc Add-By-Link — Completed]
+- `POST /api/add` endpoint added to `scripts/server.py`: validates slug (`[a-z0-9-]+`), difficulty, positive-int LC number, duplicate detection (409); appends new problem with `lc_num`/`section:"Ad-hoc"`/`lesson_status:"none"` fields
+- `dashboard/index.html`: "＋ Add problem" button in filter bar; form modal with URL → auto-fill slug+name, LC number, difficulty, topic fields; inline error on duplicate/validation failure; success pushes row to live table via `ALL.push` + `applyFilters()`
+- "Open ↗" button for generated lessons confirmed working (no code change needed)
+- REPORT-009 written; all 8 goals met
+
 ## Update — 2026-05-07 [PLAN-008: Bulk Skills Authoring — Completed]
 - 6 skill files authored: `skills/ds/linked_list.md`, `skills/ds/binary_tree.md`, `skills/patterns/sliding_window.md`, `skills/patterns/binary_search.md`, `skills/patterns/bfs_dfs.md`, `skills/patterns/dynamic_programming.md`
 - All 8 skill files now exist; all 25 topics in `data/problems.json` fully mapped with no "not yet authored" gaps
@@ -166,7 +172,7 @@ This file is the import source for `scripts/import_problems.py` → `data/proble
 | 5 — Python file-writer | PLAN-006 | ✅ Complete |
 | 6 — Plan generation + prompt | PLAN-007 | ✅ Complete |
 | 7 — Bulk skills authoring | PLAN-008 | ✅ Complete |
-| 8 — Lesson viewer + status + add-by-link | PLAN-009 | ⬜ Not started |
+| 8 — Lesson viewer + status + add-by-link | PLAN-009 | ✅ Complete |
 
 ---
 
@@ -178,6 +184,13 @@ This file is the import source for `scripts/import_problems.py` → `data/proble
 
 ## 8. Next actions (for the next agent session)
 
-1. **PLAN-007 — Plan generation + copy-paste prompt:** Dashboard "Generate Plan" click calls `POST /api/write` to create `lessons/<slug>/plan.md`, then displays the Claude prompt for copy-pasting in VS Code.
-2. **PLAN-008 — Bulk skills authoring:** Add Linked List, Binary Tree DS skill files; Sliding Window, Binary Search, BFS/DFS, DP pattern skill files.
-3. **PLAN-009 — Lesson viewer + status + add-by-link:** Enhanced lesson viewing within dashboard.
+All v1 features (PLAN-001 through PLAN-009) are complete. The tool is usable end-to-end:
+- Start server: `python3 scripts/server.py`
+- Open: `http://localhost:8000/dashboard/`
+- Select problems → Generate Plan → paste prompt into VS Code Claude extension
+- Generated `lesson.html` files viewable via "Open ↗" button
+
+Potential next work (Feature 9 from spec, or new features as needed):
+- **Multi-approach handling refinement** (Feature 9 / P1): document multi-tab lesson patterns in skill files
+- **Generate more lessons** using the existing plan-generation workflow
+- **Backtracking pattern skill file**: 4 problems in the list use this topic; no skill file yet
