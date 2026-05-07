@@ -16,6 +16,13 @@
   - Key files created/modified
 -->
 
+## Update — 2026-05-07 [PLAN-006: Python File-Writer Service — Completed]
+- `scripts/server.py` written: 115 lines, stdlib only; subclasses `SimpleHTTPRequestHandler` with `directory=PROJECT_ROOT`
+- `PATCH /api/status` — reads `data/problems.json`, updates slug's status, writes back atomically under lock
+- `POST /api/write` — writes `lessons/*/plan.md` with 3-layer path validation: `..` check, resolve+prefix, pattern match
+- `dashboard/index.html` updated: static status badges replaced with toggle buttons; `toggleStatus()` + toast; error message updated
+- All G1–G7 goals met; 8 test cases validated; REPORT-006 written
+
 ## Update — 2026-05-07 [PLAN-005: Dashboard Skeleton — Completed]
 - `dashboard/index.html` written: 421 lines, zero deps, works via `python3 -m http.server 8000`
 - Filter bar: search by name/LC#, topic dropdown (25 topics), difficulty/status/lesson pills
@@ -127,7 +134,7 @@ This file is the import source for `scripts/import_problems.py` → `data/proble
 | Git repository | ✅ Initialised | Local only; no remote configured |
 | CI/CD | ⬜ None | Personal local tool — not planned for v1 |
 | Deployment | ⬜ None | Runs via `python3 -m http.server` locally |
-| Python file-writer | ⬜ Not started | `scripts/server.py` — Feature 5 / PLAN-006 |
+| Python file-writer | ✅ Complete | `scripts/server.py` — serves static files + PATCH /api/status + POST /api/write |
 | Dashboard | ⬜ Not started | `dashboard/index.html` — Feature 4 / PLAN-005 |
 
 ---
@@ -141,7 +148,7 @@ This file is the import source for `scripts/import_problems.py` → `data/proble
 | 2 — POC: skill reuse (CWMW) | PLAN-003 | ✅ Complete — user approved |
 | 3 — Parse HTML → JSON | PLAN-004 | ✅ Complete |
 | 4 — Dashboard skeleton | PLAN-005 | ✅ Complete |
-| 5 — Python file-writer | PLAN-006 | ⬜ Not started |
+| 5 — Python file-writer | PLAN-006 | ✅ Complete |
 | 6 — Plan generation + prompt | PLAN-007 | ⬜ Not started |
 | 7 — Bulk skills authoring | PLAN-008 | ⬜ Not started |
 | 8 — Lesson viewer + status + add-by-link | PLAN-009 | ⬜ Not started |
@@ -156,6 +163,6 @@ This file is the import source for `scripts/import_problems.py` → `data/proble
 
 ## 8. Next actions (for the next agent session)
 
-1. **PLAN-006 — Python file-writer service:** `scripts/server.py` — POST endpoint to write `lessons/<slug>/plan.md`, PATCH endpoint to update problem status in `data/problems.json`. Enables "Mark Done" and "Generate Plan" dashboard actions.
-2. **PLAN-007 — Plan generation + copy-paste prompt:** Dashboard "Generate Plan" click writes `lessons/<slug>/plan.md` and shows the Claude prompt to copy-paste in VS Code.
-3. **PLAN-008 — Bulk skills authoring:** Add Linked List, Binary Tree DS skill files; Sliding Window, Binary Search, BFS/DFS, DP pattern skill files.
+1. **PLAN-007 — Plan generation + copy-paste prompt:** Dashboard "Generate Plan" click calls `POST /api/write` to create `lessons/<slug>/plan.md`, then displays the Claude prompt for copy-pasting in VS Code.
+2. **PLAN-008 — Bulk skills authoring:** Add Linked List, Binary Tree DS skill files; Sliding Window, Binary Search, BFS/DFS, DP pattern skill files.
+3. **PLAN-009 — Lesson viewer + status + add-by-link:** Enhanced lesson viewing within dashboard.
