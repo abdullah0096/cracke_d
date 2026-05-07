@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>crack_d — DSA Intuition Lab</title>
+  <style>
+    :root {
+      --bg: #efede8; --bg2: #e5e2dc; --bg3: #dbd8d2;
+      --text: #0d0d0d; --text2: #2e2e2e; --text3: #666660;
+      --border: #d0cdc7; --border2: #c4c1bb;
+      --bg-info: #dbeafe; --text-info: #1d4ed8; --border-info: #93c5fd;
+      --bg-success: #dcfce7; --text-success: #15803d; --border-success: #86efac;
+      --bg-warn: #fef3c7; --text-warn: #92400e; --border-warn: #fcd34d;
+      --bg-danger: #fee2e2; --text-danger: #991b1b; --border-danger: #fca5a5;
+      --mono: 'SF Mono', 'Fira Code', Consolas, 'Courier New', monospace;
+      --r: 8px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg); color: var(--text);
+      font-size: 14px; line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* ── TOPBAR ── */
+    .topbar {
+      background: var(--bg2); border-bottom: 1px solid var(--border2);
+      padding: 0 24px;
+      display: flex; align-items: center; gap: 20px;
+      height: 52px; position: sticky; top: 0; z-index: 100;
+    }
+    .topbar-brand { font-size: 16px; font-weight: 700; color: var(--text); letter-spacing: -.02em; }
+    .topbar-sub { font-size: 12px; color: var(--text3); }
+    .topbar-spacer { flex: 1; }
+
+    /* ── STATS ── */
+    .stats-bar {
+      display: flex; gap: 6px; align-items: center;
+      padding: 10px 24px; border-bottom: 1px solid var(--border);
+      background: var(--bg); flex-wrap: wrap;
+    }
+    .stat-chip {
+      font-size: 12px; padding: 3px 10px; border-radius: 20px;
+      border: 0.5px solid var(--border); background: var(--bg2);
+      color: var(--text2); white-space: nowrap;
+    }
+    .stat-chip.done  { background: var(--bg-success); color: var(--text-success); border-color: var(--border-success); }
+    .stat-chip.new   { background: var(--bg2); color: var(--text3); border-color: var(--border); }
+    .stat-chip.gen   { background: var(--bg-info); color: var(--text-info); border-color: var(--border-info); }
+    .stat-chip.hard  { background: var(--bg-danger); color: var(--text-danger); border-color: var(--border-danger); }
+    .stat-chip.med   { background: var(--bg-warn); color: var(--text-warn); border-color: var(--border-warn); }
+    .stat-chip.easy  { background: var(--bg-success); color: var(--text-success); border-color: var(--border-success); }
+    .stats-sep { width: 1px; height: 16px; background: var(--border); flex-shrink: 0; }
+
+    /* ── FILTER BAR ── */
+    .filter-bar {
+      display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+      padding: 10px 24px; border-bottom: 1px solid var(--border2);
+      background: var(--bg2); position: sticky; top: 52px; z-index: 90;
+    }
+    .filter-search {
+      font-size: 13px; padding: 5px 10px; border-radius: var(--r);
+      border: 0.5px solid var(--border); background: var(--bg);
+      color: var(--text); outline: none; width: 200px;
+    }
+    .filter-search:focus { border-color: var(--border-info); }
+    .filter-select {
+      font-size: 13px; padding: 5px 8px; border-radius: var(--r);
+      border: 0.5px solid var(--border); background: var(--bg);
+      color: var(--text); cursor: pointer; outline: none;
+    }
+    .filter-select:focus { border-color: var(--border-info); }
+    .pill-group { display: flex; gap: 3px; }
+    .pill {
+      font-size: 12px; padding: 4px 10px; border-radius: 20px;
+      border: 0.5px solid var(--border); background: var(--bg);
+      color: var(--text2); cursor: pointer; white-space: nowrap;
+    }
+    .pill:hover { background: var(--bg3); }
+    .pill.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+    .pill.diff-easy.active  { background: var(--bg-success); color: var(--text-success); border-color: var(--border-success); }
+    .pill.diff-med.active   { background: var(--bg-warn); color: var(--text-warn); border-color: var(--border-warn); }
+    .pill.diff-hard.active  { background: var(--bg-danger); color: var(--text-danger); border-color: var(--border-danger); }
+    .pill.status-done.active { background: var(--bg-success); color: var(--text-success); border-color: var(--border-success); }
+    .pill.lesson-gen.active  { background: var(--bg-info); color: var(--text-info); border-color: var(--border-info); }
+    .filter-sep { width: 1px; height: 20px; background: var(--border); flex-shrink: 0; }
+
+    /* ── MAIN CONTENT ── */
+    .content { max-width: 1100px; margin: 0 auto; padding: 20px 24px 60px; }
+
+    /* ── SECTION HEADER ── */
+    .section-hdr {
+      display: flex; align-items: center; gap: 10px;
+      padding: 18px 0 6px; cursor: pointer; user-select: none;
+    }
+    .section-hdr-text {
+      font-size: 13px; font-weight: 600; color: var(--text2);
+      text-transform: uppercase; letter-spacing: .06em;
+    }
+    .section-hdr-count { font-size: 12px; color: var(--text3); }
+    .section-hdr-line { flex: 1; height: 1px; background: var(--border); }
+    .section-hdr-arrow { font-size: 11px; color: var(--text3); transition: transform .15s; }
+    .section-hdr.collapsed .section-hdr-arrow { transform: rotate(-90deg); }
+
+    /* ── PROBLEM TABLE ── */
+    .prob-table {
+      width: 100%; border-collapse: collapse; margin-bottom: 4px;
+    }
+    .prob-table th {
+      font-size: 11px; font-weight: 500; color: var(--text3);
+      text-transform: uppercase; letter-spacing: .06em;
+      padding: 6px 8px; border-bottom: 1px solid var(--border2);
+      text-align: left; background: var(--bg);
+    }
+    .prob-row td {
+      padding: 7px 8px; border-bottom: 0.5px solid var(--border);
+      vertical-align: middle;
+    }
+    .prob-row:hover td { background: var(--bg2); }
+    .prob-row.done-row td { opacity: 1; }
+
+    .col-order { width: 38px; font-size: 12px; color: var(--text3); font-family: var(--mono); }
+    .col-lc    { width: 52px; font-size: 12px; color: var(--text3); font-family: var(--mono); }
+    .col-name  { }
+    .col-topic { width: 130px; }
+    .col-diff  { width: 80px; }
+    .col-status{ width: 74px; }
+    .col-lesson{ width: 80px; text-align: right; }
+
+    .prob-name-link {
+      font-size: 14px; font-weight: 500; color: var(--text);
+      text-decoration: none;
+    }
+    .prob-name-link:hover { color: var(--text-info); text-decoration: underline; }
+
+    /* ── BADGES ── */
+    .badge {
+      display: inline-block; font-size: 11px; padding: 2px 7px;
+      border-radius: 20px; font-weight: 500; white-space: nowrap;
+    }
+    .badge-easy   { background: var(--bg-success); color: var(--text-success); border: 0.5px solid var(--border-success); }
+    .badge-medium { background: var(--bg-warn);    color: var(--text-warn);    border: 0.5px solid var(--border-warn); }
+    .badge-hard   { background: var(--bg-danger);  color: var(--text-danger);  border: 0.5px solid var(--border-danger); }
+    .badge-done   { background: var(--bg-success); color: var(--text-success); border: 0.5px solid var(--border-success); }
+    .badge-new    { background: var(--bg2);        color: var(--text3);        border: 0.5px solid var(--border); }
+    .badge-topic  { background: var(--bg2);        color: var(--text2);        border: 0.5px solid var(--border); font-size: 11px; }
+
+    /* ── OPEN LESSON BUTTON ── */
+    .open-btn {
+      font-size: 12px; padding: 3px 10px; border-radius: 6px;
+      border: 0.5px solid var(--border-info); background: var(--bg-info);
+      color: var(--text-info); cursor: pointer; text-decoration: none;
+      display: inline-block; font-weight: 500; white-space: nowrap;
+    }
+    .open-btn:hover { background: var(--text-info); color: #fff; }
+
+    /* ── EMPTY STATE ── */
+    .empty-state {
+      text-align: center; padding: 60px 20px; color: var(--text3); font-size: 14px;
+    }
+
+    /* ── LOADING ── */
+    .loading { text-align: center; padding: 80px; color: var(--text3); font-size: 14px; }
+
+    @media (max-width: 700px) {
+      .col-topic, .col-lc { display: none; }
+      .filter-search { width: 140px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── TOPBAR ── -->
+<div class="topbar">
+  <span class="topbar-brand">crack_d</span>
+  <span class="topbar-sub">DSA Intuition Lab</span>
+  <div class="topbar-spacer"></div>
+</div>
+
+<!-- ── STATS BAR ── -->
+<div class="stats-bar" id="stats-bar">
+  <span class="stat-chip" id="st-total">— problems</span>
+  <div class="stats-sep"></div>
+  <span class="stat-chip done" id="st-done">— done</span>
+  <span class="stat-chip new"  id="st-new">— new</span>
+  <div class="stats-sep"></div>
+  <span class="stat-chip easy" id="st-easy">— Easy</span>
+  <span class="stat-chip med"  id="st-med">— Medium</span>
+  <span class="stat-chip hard" id="st-hard">— Hard</span>
+  <div class="stats-sep"></div>
+  <span class="stat-chip gen"  id="st-gen">— lessons generated</span>
+</div>
+
+<!-- ── FILTER BAR ── -->
+<div class="filter-bar">
+  <input class="filter-search" id="f-search" type="search" placeholder="Search problems…" oninput="applyFilters()">
+  <div class="filter-sep"></div>
+  <select class="filter-select" id="f-topic" onchange="applyFilters()">
+    <option value="">All Topics</option>
+  </select>
+  <div class="filter-sep"></div>
+  <div class="pill-group" id="f-diff">
+    <button class="pill active" data-val="">All</button>
+    <button class="pill diff-easy" data-val="Easy">Easy</button>
+    <button class="pill diff-med"  data-val="Medium">Medium</button>
+    <button class="pill diff-hard" data-val="Hard">Hard</button>
+  </div>
+  <div class="filter-sep"></div>
+  <div class="pill-group" id="f-status">
+    <button class="pill active" data-val="">All</button>
+    <button class="pill status-done" data-val="done">Done</button>
+    <button class="pill" data-val="new">New</button>
+  </div>
+  <div class="filter-sep"></div>
+  <div class="pill-group" id="f-lesson">
+    <button class="pill active" data-val="">All</button>
+    <button class="pill lesson-gen" data-val="generated">Has Lesson</button>
+  </div>
+</div>
+
+<!-- ── CONTENT ── -->
+<div class="content" id="content">
+  <div class="loading">Loading problems…</div>
+</div>
+
+<script>
+let ALL = [];
+let filters = { search: '', topic: '', diff: '', status: '', lesson: '' };
+
+// ── DATA LOAD ─────────────────────────────────────────────────────────────
+async function init() {
+  try {
+    const r = await fetch('../data/problems.json');
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    ALL = await r.json();
+  } catch (e) {
+    document.getElementById('content').innerHTML =
+      `<div class="empty-state">Could not load problems.json.<br>
+       Run <code>python3 -m http.server 8000</code> from the project root, then open
+       <code>http://localhost:8000/dashboard/</code></div>`;
+    return;
+  }
+  populateTopics();
+  applyFilters();
+}
+
+function populateTopics() {
+  const sel = document.getElementById('f-topic');
+  const topics = [...new Set(ALL.map(p => p.topic))].sort();
+  topics.forEach(t => {
+    const o = document.createElement('option');
+    o.value = t; o.textContent = t;
+    sel.appendChild(o);
+  });
+}
+
+// ── FILTERING ─────────────────────────────────────────────────────────────
+function applyFilters() {
+  filters.search = document.getElementById('f-search').value.toLowerCase().trim();
+  filters.topic  = document.getElementById('f-topic').value;
+  filters.diff   = activePill('f-diff');
+  filters.status = activePill('f-status');
+  filters.lesson = activePill('f-lesson');
+
+  const visible = ALL.filter(match);
+  updateStats(visible);
+  renderTable(visible);
+}
+
+function match(p) {
+  if (filters.search && !p.name.toLowerCase().includes(filters.search) &&
+      !String(p.lc_num).includes(filters.search)) return false;
+  if (filters.topic  && p.topic !== filters.topic)          return false;
+  if (filters.diff   && p.difficulty !== filters.diff)      return false;
+  if (filters.status && p.status !== filters.status)        return false;
+  if (filters.lesson && p.lesson_status !== filters.lesson) return false;
+  return true;
+}
+
+function activePill(groupId) {
+  const active = document.querySelector(`#${groupId} .pill.active`);
+  return active ? active.dataset.val : '';
+}
+
+// ── STATS ─────────────────────────────────────────────────────────────────
+function updateStats(visible) {
+  const total = visible.length;
+  const done  = visible.filter(p => p.status === 'done').length;
+  const nw    = visible.filter(p => p.status === 'new').length;
+  const easy  = visible.filter(p => p.difficulty === 'Easy').length;
+  const med   = visible.filter(p => p.difficulty === 'Medium').length;
+  const hard  = visible.filter(p => p.difficulty === 'Hard').length;
+  const gen   = visible.filter(p => p.lesson_status === 'generated').length;
+
+  const suffix = filters.search || filters.topic || filters.diff ||
+                 filters.status || filters.lesson ? ` (filtered)` : '';
+
+  document.getElementById('st-total').textContent = `${total} problem${total !== 1 ? 's' : ''}${suffix}`;
+  document.getElementById('st-done').textContent  = `${done} done`;
+  document.getElementById('st-new').textContent   = `${nw} new`;
+  document.getElementById('st-easy').textContent  = `${easy} Easy`;
+  document.getElementById('st-med').textContent   = `${med} Medium`;
+  document.getElementById('st-hard').textContent  = `${hard} Hard`;
+  document.getElementById('st-gen').textContent   = `${gen} lesson${gen !== 1 ? 's' : ''} generated`;
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────────
+function renderTable(visible) {
+  const content = document.getElementById('content');
+  if (!visible.length) {
+    content.innerHTML = '<div class="empty-state">No problems match the current filters.</div>';
+    return;
+  }
+
+  // Group by section, preserving original section order
+  const sectionOrder = [];
+  const bySection = {};
+  for (const p of visible) {
+    if (!bySection[p.section]) {
+      bySection[p.section] = [];
+      sectionOrder.push(p.section);
+    }
+    bySection[p.section].push(p);
+  }
+
+  const frag = document.createDocumentFragment();
+
+  for (const sec of sectionOrder) {
+    const rows = bySection[sec];
+
+    // Section header
+    const hdr = document.createElement('div');
+    hdr.className = 'section-hdr';
+    hdr.dataset.section = sec;
+    hdr.innerHTML = `
+      <span class="section-hdr-text">${sec}</span>
+      <span class="section-hdr-count">${rows.length}</span>
+      <span class="section-hdr-line"></span>
+      <span class="section-hdr-arrow">▾</span>`;
+    hdr.addEventListener('click', () => toggleSection(hdr));
+    frag.appendChild(hdr);
+
+    // Table
+    const wrap = document.createElement('div');
+    wrap.dataset.sectionBody = sec;
+
+    const tbl = document.createElement('table');
+    tbl.className = 'prob-table';
+    tbl.innerHTML = `<thead><tr>
+      <th class="col-order">#</th>
+      <th class="col-lc">LC</th>
+      <th class="col-name">Problem</th>
+      <th class="col-topic">Topic</th>
+      <th class="col-diff">Difficulty</th>
+      <th class="col-status">Status</th>
+      <th class="col-lesson">Lesson</th>
+    </tr></thead>`;
+
+    const tbody = document.createElement('tbody');
+    for (const p of rows) {
+      tbody.appendChild(buildRow(p));
+    }
+    tbl.appendChild(tbody);
+    wrap.appendChild(tbl);
+    frag.appendChild(wrap);
+  }
+
+  content.innerHTML = '';
+  content.appendChild(frag);
+}
+
+function buildRow(p) {
+  const tr = document.createElement('tr');
+  tr.className = 'prob-row' + (p.status === 'done' ? ' done-row' : '');
+
+  const diffClass = { Easy: 'badge-easy', Medium: 'badge-medium', Hard: 'badge-hard' }[p.difficulty] || '';
+  const statusBadge = p.status === 'done'
+    ? '<span class="badge badge-done">✓ Done</span>'
+    : '<span class="badge badge-new">New</span>';
+  const lessonCell = p.lesson_status === 'generated'
+    ? `<a class="open-btn" href="../lessons/${p.slug}/lesson.html" target="_blank">Open ↗</a>`
+    : `<span style="font-size:12px;color:var(--text3)">—</span>`;
+
+  tr.innerHTML = `
+    <td class="col-order">${p.order}</td>
+    <td class="col-lc">${p.lc_num}</td>
+    <td class="col-name">
+      <a class="prob-name-link" href="${p.url}" target="_blank">${p.name}</a>
+    </td>
+    <td class="col-topic"><span class="badge badge-topic">${p.topic}</span></td>
+    <td class="col-diff"><span class="badge ${diffClass}">${p.difficulty}</span></td>
+    <td class="col-status">${statusBadge}</td>
+    <td class="col-lesson">${lessonCell}</td>`;
+  return tr;
+}
+
+function toggleSection(hdr) {
+  const sec = hdr.dataset.section;
+  const body = document.querySelector(`[data-section-body="${CSS.escape(sec)}"]`);
+  if (!body) return;
+  const collapsed = hdr.classList.toggle('collapsed');
+  body.style.display = collapsed ? 'none' : '';
+}
+
+// ── PILL GROUPS ───────────────────────────────────────────────────────────
+document.querySelectorAll('.pill-group').forEach(group => {
+  group.addEventListener('click', e => {
+    const pill = e.target.closest('.pill');
+    if (!pill) return;
+    group.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+    applyFilters();
+  });
+});
+
+init();
+</script>
+</body>
+</html>
