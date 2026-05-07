@@ -8,55 +8,102 @@ For 3Sum specifically, the pattern runs inside an outer loop that fixes one elem
 ## Visual convention
 Render the array using `skills/ds/array.md` conventions (boxes, index labels above, pointer labels below).
 
-- `i` — anchor: blue cell (`--color-background-info`), label `i` in blue below cell.
-- `L` — left pointer: green cell (`--color-background-success`), label `L` in green below cell.
-- `R` — right pointer: amber/orange cell (`--color-background-warning`), label `R` in amber below cell.
-- When the current pair produces a zero-sum match: colour both L and R cells green (`.af`), caption "✓ Found!".
+- `i` — anchor: blue cell (`--bg-info`), label `i` in blue below cell. Omit when the problem has no outer-loop anchor (e.g. Container With Most Water).
+- `L` — left pointer: green cell (`--bg-success`), label `L` in green below cell.
+- `R` — right pointer: amber/orange cell (`--bg-warn`), label `R` in amber below cell.
+- When the current pair produces a match / new max: colour both L and R cells green (`.af`).
 - When a duplicate outer-loop index is skipped: grey out that cell (`opacity: 0.35`), no pointer label.
-- When L/R are skipped for duplicate avoidance: show a separate frame with new positions, caption "Skip duplicate L/R values. L: old→new, R: old→new."
-- Decision label: shown in the step panel below the array, coloured by outcome:
-  - `sum < 0 → move L right →` (blue panel)
-  - `sum > 0 → ← move R left` (amber panel)
-  - `✓ Found! → record triplet` (green panel)
-  - `Done!` (green panel)
+- When L/R are skipped for duplicate avoidance: show a separate frame with new positions.
+- Decision label: shown in a coloured step panel below the formula panel:
+  - sum < 0 / area improvable via L: blue panel
+  - sum > 0 / area improvable via R: amber panel
+  - found / new max: green panel
+  - done: green panel
 
 ## Animation rules
-- **Frame 0:** sorted array, no pointers — caption: "Sorted: [values]. Starting two-pointer search."
-- **Each outer-loop iteration start:** caption "Fix i=X (value V). Set L=X+1, R=n-1. Need two values summing to −V."
-- **Each inner frame:** current i/L/R positions shown → sum displayed in the monospace line above the panel → decision caption appears → positions in the *next* frame reflect the move.
+
+### Controls — required on every lesson
+Every animated dry run must include **four controls**:
+- **← Prev** — step backward one frame.
+- **▶ Auto / ⏸ Pause** — toggle auto-play at ~1.1 s per step.
+- **Next →** — step forward one frame.
+- **↺ Reset** — return to frame 0 of the currently loaded example without reloading the page.
+
+### Formula breakdown panel — required on every lesson
+Between the array and the step panel, render a **formula breakdown panel** that shows every variable used in the current frame's computation, labeled by name and index. Each entry shows: variable name (coloured to match its pointer), current index in brackets, and the value at that index.
+
+For sum-based problems (e.g. 3Sum):
+```
+nums[i=1] = -1    nums[L=2] = -1    nums[R=5] = 2
+sum  =  -1  +  -1  +  2  =  0
+```
+
+For area-based problems (e.g. Container With Most Water):
+```
+h[L=1] = 8       h[R=8] = 7       width = R−L = 8−1 = 7
+cap = min(8, 7) = 7     area = cap × width = 7 × 7 = 49
+```
+
+Every number in the formula must trace back to a labeled source. Never display `area = min(7,8) × 7` without showing that the trailing `7` is `R − L = 8 − 1 = 7`.
+
+### Step panel — structured reasoning
+The step panel must contain **two logical parts**, not one long sentence:
+1. **What:** the computed value and outcome (`sum = 0 → match`, `area = 49 → new max`).
+2. **Why:** the greedy reason the pointer moves (`h[L] < h[R] → right side is the bottleneck; moving R left is the only move that can raise the cap`).
+
+### Frame sequencing
+- **Frame 0:** initial state — sorted array (or raw array if no sort needed), both pointers at starting positions, no computation shown yet. Caption explains what we are looking for.
+- **Frame 0 without sort:** if the problem does not require sorting (e.g. CWMW), show the raw array as frame 0 and omit the sort step. The skill file's default "show sorted array" applies only to sort-prerequisite patterns.
+- **Each inner frame:** show current positions → populate formula panel → show step panel with what+why → positions in the *next* frame reflect the move.
 - **Never move both L and R in the same frame.** One pointer move per frame.
-- **Found frame:** both L and R turn green; caption "✓ Found! a + b + c = 0 → record [a, b, c]."
-- **Duplicate skip:** one separate frame per skip event — do not collapse multiple skips into one jump.
-- **i duplicate skip:** fade the cell, caption "i=X: value V same as previous — skip to avoid duplicate triplets."
-- **Final frame:** caption "Done! Found N unique triplets: [list]."
+- **Duplicate skip:** one separate frame per skip event.
+- **Final frame:** "Done!" caption with the result.
 
 ## Algorithmic template (include in lesson code tab)
 
-```python
-def threeSum(nums):
-    nums.sort()
-    result = []
-    for i in range(len(nums) - 2):
-        if i > 0 and nums[i] == nums[i - 1]:
-            continue                          # skip outer dup
-        L, R = i + 1, len(nums) - 1
-        while L < R:
-            s = nums[i] + nums[L] + nums[R]
-            if s == 0:
-                result.append([nums[i], nums[L], nums[R]])
-                while L < R and nums[L] == nums[L + 1]: L += 1  # skip L dup
-                while L < R and nums[R] == nums[R - 1]: R -= 1  # skip R dup
-                L += 1; R -= 1
-            elif s < 0:
-                L += 1
-            else:
-                R -= 1
-    return result
+C++ — Sort + Two Pointers (3Sum):
+```cpp
+vector<vector<int>> threeSum(vector<int>& nums) {
+    sort(nums.begin(), nums.end());
+    vector<vector<int>> ans;
+    int n = nums.size();
+    for (int i = 0; i < n - 2; i++) {
+        if (i > 0 && nums[i] == nums[i-1]) continue;  // skip outer dup
+        int L = i + 1, R = n - 1;
+        while (L < R) {
+            int sum = nums[i] + nums[L] + nums[R];
+            if (sum == 0) {
+                ans.push_back({nums[i], nums[L], nums[R]});
+                while (L < R && nums[L] == nums[L+1]) L++;  // skip L dup
+                while (L < R && nums[R] == nums[R-1]) R--;  // skip R dup
+                L++; R--;
+            } else if (sum < 0) { L++; }
+            else                { R--; }
+        }
+    }
+    return ans;
+}
+```
+
+C++ — Two Pointers (Container With Most Water):
+```cpp
+int maxArea(vector<int>& height) {
+    int L = 0, R = (int)height.size() - 1, best = 0;
+    while (L < R) {
+        best = max(best, min(height[L], height[R]) * (R - L));
+        if (height[L] < height[R]) L++;
+        else                       R--;
+    }
+    return best;
+}
 ```
 
 ## Common pitfalls
-- Forgetting that the array **must be sorted first** — the animated dry run must show the sort step as frame 0 before any pointer is placed.
-- Animating both pointers moving in the same frame — always one move per frame.
-- Not showing the outer-loop duplicate skip (`if i > 0 and nums[i] == nums[i-1]`) — this is a key correctness step and must appear in the animation.
-- Labelling the pointer with the index value (e.g. `1`) instead of the variable name (`L`) — breaks comprehension when the pointer jumps non-consecutively.
-- Swapping the L/R duplicate-skip loops and the final `L += 1; R -= 1` — the skips must run *before* the final squeeze, or you'll skip past valid pairs.
+- Forgetting to include a **Reset** button — users need to replay the animation without reloading.
+- Not showing the formula breakdown panel — never display a bare arithmetic result; always label every operand.
+- Omitting the sort-step frame for problems that require sorting (3Sum); or incorrectly adding a sort frame for problems that do not (CWMW).
+- Omitting the `i` anchor pointer when the problem has one (3Sum); or incorrectly showing `i` when the problem has no outer anchor (CWMW).
+- Moving both L and R in the same frame — always one move per frame.
+- Labelling the pointer with the index value instead of the variable name — breaks comprehension when the pointer jumps non-consecutively.
+- Step panel showing only WHAT happened without WHY — the greedy reason must be stated in the same frame.
+- For area problems: showing `area = cap × 7` without showing `7 = R − L = 8 − 1` — the width must trace back to the index arithmetic explicitly.

@@ -28,7 +28,8 @@ A contiguous, zero-indexed sequence of elements stored in a single row. Appears 
 
 ## Common pitfalls
 - Index labels start at 0, not 1. Never omit the index row above the cells.
-- Pointer label must show the variable name (`L`, `R`) not the index number — shows index value only confuses problems where the pointer skips non-consecutively.
+- Pointer label must show the variable name (`L`, `R`) not the index number — showing the index value only confuses problems where the pointer jumps non-consecutively.
 - Do not move both L and R in the same animation frame. One pointer move per frame.
 - Do not skip the duplicate-avoidance frame — animate `while nums[L] == nums[L+1]: L++` explicitly as a separate "skip dup" step.
-- Do not skip the sort-step frame; show the sorted array as frame 0 before any pointer is placed.
+- Do not skip the sort-step frame for problems that require sorting; show the sorted array as frame 0 before any pointer is placed. Omit it for problems that do not sort (e.g. Container With Most Water).
+- When any formula uses index arithmetic (e.g. `R − L` as a width), show the full substitution: `R − L = 8 − 1 = 7`. Never display a bare number without tracing it to its source indices.

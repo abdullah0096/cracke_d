@@ -134,17 +134,17 @@
     .tag-space { background: var(--bg-success); color: var(--text-success); border: 0.5px solid var(--border-success); }
 
     /* ─── ARRAY VISUALIZATION ─── */
-    #arr-con { display: flex; gap: 7px; flex-wrap: wrap; margin: 0 0 .75rem; }
+    #arr-con { display: flex; gap: 7px; flex-wrap: wrap; margin: 0 0 1rem; }
     .arr-wrap { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
     .aidx {
       font-size: 11px; color: var(--text3); margin-bottom: 3px;
-      height: 15px; font-family: var(--mono); text-align: center; width: 46px;
+      height: 15px; font-family: var(--mono); text-align: center; width: 52px;
     }
     .acell {
-      width: 46px; height: 46px; border-radius: 8px;
+      width: 52px; height: 52px; border-radius: 8px;
       border: 0.5px solid var(--border);
       display: flex; align-items: center; justify-content: center;
-      font-family: var(--mono); font-size: 15px; font-weight: 500;
+      font-family: var(--mono); font-size: 16px; font-weight: 600;
       color: var(--text); background: var(--bg); transition: all .2s;
     }
     .acell.ai { background: var(--bg-info); border-color: var(--border-info); color: var(--text-info); }
@@ -154,26 +154,45 @@
     .acell.sk { opacity: .35; }
     .plbl {
       font-size: 11px; font-weight: 500; margin-top: 3px;
-      height: 15px; color: transparent; text-align: center; width: 46px;
+      height: 15px; color: transparent; text-align: center; width: 52px;
     }
     .plbl.pi { color: var(--text-info); }
     .plbl.pl { color: var(--text-success); }
     .plbl.pr { color: var(--text-warn); }
 
-    /* ─── SUM ROW ─── */
-    .sum-row { font-size: 14px; color: var(--text3); min-height: 22px; margin-bottom: 8px; font-family: var(--mono); }
+    /* ─── FORMULA PANEL ─── */
+    .formula-panel {
+      background: var(--bg2); border: 0.5px solid var(--border2);
+      border-radius: var(--r); padding: 1rem 1.25rem; margin-bottom: .875rem;
+      transition: background .2s, border-color .2s;
+    }
+    .formula-panel.is-found { border-color: var(--border-success); background: var(--bg-success); }
+    .formula-panel.is-small  { border-color: var(--border-info);    background: var(--bg-info); }
+    .formula-panel.is-big    { border-color: var(--border-warn);    background: var(--bg-warn); }
+    .formula-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: .875rem;
+    }
+    .fitem-label { font-size: 11px; color: var(--text3); font-family: var(--mono); margin: 0 0 4px; }
+    .fitem-val   { font-size: 24px; font-weight: 600; font-family: var(--mono); color: var(--text); margin: 0; }
+    .fitem-sub   { font-size: 12px; color: var(--text3); font-family: var(--mono); margin: 2px 0 0; }
+    .formula-eq  {
+      border-top: 0.5px solid var(--border); padding-top: .75rem;
+      font-size: 14px; font-family: var(--mono); color: var(--text2); line-height: 1.9;
+    }
+    .eq-highlight { color: var(--text-success); font-weight: 600; }
 
     /* ─── STEP PANEL ─── */
     .step-panel {
       border-radius: var(--r); padding: .875rem 1rem;
       border: 0.5px solid var(--border2); background: var(--bg2);
-      min-height: 54px; margin: 0 0 .75rem; transition: background .2s, border-color .2s;
+      min-height: 70px; margin: 0 0 .75rem; transition: background .2s, border-color .2s;
     }
     .step-panel.found { background: var(--bg-success); border-color: var(--border-success); }
-    .step-panel.small { background: var(--bg-info); border-color: var(--border-info); }
-    .step-panel.big { background: var(--bg-warn); border-color: var(--border-warn); }
-    .step-panel.done { background: var(--bg-success); border-color: var(--border-success); }
-    #step-text { font-size: 14px; color: var(--text2); margin: 0; }
+    .step-panel.small { background: var(--bg-info);    border-color: var(--border-info); }
+    .step-panel.big   { background: var(--bg-warn);    border-color: var(--border-warn); }
+    .step-panel.done  { background: var(--bg-success); border-color: var(--border-success); }
+    .step-what { font-size: 14px; font-weight: 500; color: var(--text); margin: 0 0 5px; }
+    .step-why  { font-size: 13px; color: var(--text2); margin: 0; line-height: 1.6; }
 
     /* ─── CONTROLS ─── */
     .ctrl-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: .75rem; }
@@ -232,6 +251,7 @@
     @media (max-width: 520px) {
       .three-col { grid-template-columns: 1fr; }
       .cplx-grid { grid-template-columns: 1fr; }
+      .formula-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -340,15 +360,40 @@
   </div>
 
   <div id="arr-con"></div>
-  <div class="sum-row" id="sum-row"></div>
+
+  <!-- Formula breakdown panel -->
+  <div class="formula-panel" id="formula-panel">
+    <div class="formula-grid">
+      <div>
+        <p class="fitem-label" style="color:var(--text-info)">nums[i = <span id="f-ii">—</span>]</p>
+        <p class="fitem-val" id="f-vi">—</p>
+        <p class="fitem-sub">anchor</p>
+      </div>
+      <div>
+        <p class="fitem-label" style="color:var(--text-success)">nums[L = <span id="f-li">—</span>]</p>
+        <p class="fitem-val" id="f-vl">—</p>
+        <p class="fitem-sub">left pointer</p>
+      </div>
+      <div>
+        <p class="fitem-label" style="color:var(--text-warn)">nums[R = <span id="f-ri">—</span>]</p>
+        <p class="fitem-val" id="f-vr">—</p>
+        <p class="fitem-sub">right pointer</p>
+      </div>
+    </div>
+    <div class="formula-eq" id="formula-eq">Select an example to begin.</div>
+  </div>
+
+  <!-- Structured step panel -->
   <div class="step-panel" id="step-panel">
-    <p id="step-text">Select an example above, then step through the animation.</p>
+    <p class="step-what" id="step-what">—</p>
+    <p class="step-why"  id="step-why">Use the controls below to step through the animation.</p>
   </div>
 
   <div class="ctrl-row">
     <button class="ctrl-btn" id="bp" onclick="prevS()">← Prev</button>
     <button class="ctrl-btn pri" id="bplay" onclick="togglePlay()">▶ Auto</button>
     <button class="ctrl-btn" id="bn" onclick="nextS()">Next →</button>
+    <button class="ctrl-btn" onclick="resetAnim()">↺ Reset</button>
     <span id="sctr"></span>
   </div>
 
@@ -531,47 +576,77 @@ function genSteps(nums) {
   const arr = [...nums].sort((a, b) => a - b);
   const n = arr.length;
   const found = [], skI = new Set(), out = [];
-  const snap = (i, l, r, msg, phase) =>
-    out.push({ arr: [...arr], i, l, r, msg, phase, found: [...found], skI: [...skI] });
 
-  snap(-1, -1, -1, `Sorted array: [${arr.join(', ')}]. Starting two-pointer search.`, 'init');
+  const snap = (i, l, r, what, why, phase) =>
+    out.push({ arr: [...arr], i, l, r, what, why, phase, found: [...found], skI: [...skI] });
+
+  snap(-1, -1, -1,
+    `Sorted array: [${arr.join(', ')}]. Two-pointer search begins.`,
+    `Sorting enables the monotonic squeeze — every move of L right raises the sum, every move of R left lowers it.`,
+    'init');
 
   for (let i = 0; i < n - 2; i++) {
     if (i > 0 && arr[i] === arr[i - 1]) {
       skI.add(i);
-      snap(i, -1, -1, `i=${i}: value ${arr[i]} same as previous — skip to avoid duplicate triplets.`, 'skipi');
+      snap(i, -1, -1,
+        `Skip i=${i}: nums[${i}] = ${arr[i]} equals nums[${i-1}] = ${arr[i-1]}.`,
+        `Using the same anchor value would reproduce triplets already found. Outer-loop duplicate skip prevents repeated output.`,
+        'skipi');
       continue;
     }
-    snap(i, i + 1, n - 1, `Fix i=${i} (value ${arr[i]}). Set L=${i+1}, R=${n-1}. Need two values summing to ${-arr[i]}.`, 'setlr');
+    snap(i, i + 1, n - 1,
+      `Fix i=${i} (nums[i] = ${arr[i]}). Place L=${i+1}, R=${n-1}.`,
+      `Need two values in the remaining window summing to ${-arr[i]}. L starts at the smallest remaining element; R starts at the largest.`,
+      'setlr');
     let L = i + 1, R = n - 1;
     while (L < R) {
       const s = arr[i] + arr[L] + arr[R];
       if (s === 0) {
         found.push([arr[i], arr[L], arr[R]]);
-        snap(i, L, R, `✓ Found! ${arr[i]} + ${arr[L]} + ${arr[R]} = 0 → record [${arr[i]}, ${arr[L]}, ${arr[R]}].`, 'found');
+        snap(i, L, R,
+          `✓ sum = ${arr[i]} + ${arr[L]} + ${arr[R]} = 0 → triplet [${arr[i]}, ${arr[L]}, ${arr[R]}] recorded.`,
+          `Both pointers will now squeeze inward. Duplicates at L and R must be skipped first to avoid re-emitting this triplet.`,
+          'found');
         let lN = L, rN = R;
         while (lN < rN && arr[lN] === arr[lN + 1]) lN++;
         while (lN < rN && arr[rN] === arr[rN - 1]) rN--;
-        if (lN !== L || rN !== R)
-          snap(i, lN, rN, `Skip duplicate L/R values. L: ${L}→${lN+1}, R: ${R}→${rN-1}.`, 'skipdup');
+        if (lN !== L || rN !== R) {
+          snap(i, lN, rN,
+            `Skip duplicate values: L advanced ${L}→${lN}, R retreated ${R}→${rN}.`,
+            `Repeating the same L or R value would re-emit an already-found triplet. Skip past all equal values before squeezing.`,
+            'skipdup');
+        }
         L = lN + 1; R = rN - 1;
-        if (L < R) snap(i, L, R, `Squeeze complete. Continue with L=${L}, R=${R}.`, 'cont');
+        if (L < R) {
+          snap(i, L, R,
+            `Squeeze complete. Continue with L=${L}, R=${R}.`,
+            `Both pointers moved inward past all duplicates. The search narrows and continues within the reduced window.`,
+            'cont');
+        }
       } else if (s < 0) {
-        snap(i, L, R, `${arr[i]}+${arr[L]}+${arr[R]} = ${s} < 0 → too small. Move L right: ${L} → ${L+1}.`, 'small');
+        snap(i, L, R,
+          `sum = ${arr[i]} + ${arr[L]} + ${arr[R]} = ${s} → too small (< 0).`,
+          `Move L right: ${L} → ${L+1}. nums[L] = ${arr[L]} is the smallest available value in the window — increasing it is the only move that raises the sum while keeping i and R fixed.`,
+          'small');
         L++;
       } else {
-        snap(i, L, R, `${arr[i]}+${arr[L]}+${arr[R]} = ${s} > 0 → too big. Move R left: ${R} → ${R-1}.`, 'big');
+        snap(i, L, R,
+          `sum = ${arr[i]} + ${arr[L]} + ${arr[R]} = ${s} → too large (> 0).`,
+          `Move R left: ${R} → ${R-1}. nums[R] = ${arr[R]} is the largest available value in the window — decreasing it is the only move that lowers the sum while keeping i and L fixed.`,
+          'big');
         R--;
       }
     }
   }
   snap(-1, -1, -1,
-    `Done! Found ${found.length} unique triplet${found.length !== 1 ? 's' : ''}: ${found.map(t => '[' + t.join(',') + ']').join(', ') || 'none'}.`,
+    `Done! Found ${found.length} unique triplet${found.length !== 1 ? 's' : ''}: ${found.map(t => '[' + t.join(', ') + ']').join(', ') || 'none'}.`,
+    `Every valid triplet has been enumerated without duplicates. The outer loop exhausted all non-duplicate anchors.`,
     'done');
   return out;
 }
 
 function render(s) {
+  // Array cells
   const con = document.getElementById('arr-con');
   con.innerHTML = '';
   const sk = new Set(s.skI);
@@ -611,19 +686,40 @@ function render(s) {
     con.appendChild(wrap);
   });
 
+  // Formula panel
+  const fp = document.getElementById('formula-panel');
+  const hasPointers = s.i >= 0 && s.l >= 0 && s.r >= 0 && s.l < s.arr.length && s.r < s.arr.length;
+  if (hasPointers) {
+    document.getElementById('f-ii').textContent = s.i;
+    document.getElementById('f-vi').textContent = s.arr[s.i];
+    document.getElementById('f-li').textContent = s.l;
+    document.getElementById('f-vl').textContent = s.arr[s.l];
+    document.getElementById('f-ri').textContent = s.r;
+    document.getElementById('f-vr').textContent = s.arr[s.r];
+    const sv = s.arr[s.i] + s.arr[s.l] + s.arr[s.r];
+    const isFound = s.phase === 'found' || s.phase === 'skipdup';
+    const sumStr = isFound
+      ? `<span class="eq-highlight">${sv} ✓ match!</span>`
+      : `${sv}`;
+    document.getElementById('formula-eq').innerHTML =
+      `sum = nums[i] + nums[L] + nums[R]<br>` +
+      `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= ${s.arr[s.i]} + ${s.arr[s.l]} + ${s.arr[s.r]} = ${sumStr}`;
+    fp.className = 'formula-panel' +
+      (isFound ? ' is-found' : s.phase === 'small' ? ' is-small' : s.phase === 'big' ? ' is-big' : '');
+  } else {
+    ['f-ii','f-vi','f-li','f-vl','f-ri','f-vr'].forEach(id => document.getElementById(id).textContent = '—');
+    document.getElementById('formula-eq').textContent = s.what || 'Select an example to begin.';
+    fp.className = 'formula-panel';
+  }
+
+  // Step panel
   const phaseMap = { found: 'found', small: 'small', big: 'big', done: 'done', skipdup: 'found', skipi: '', setlr: '', init: '', cont: '' };
   const panel = document.getElementById('step-panel');
   panel.className = 'step-panel ' + (phaseMap[s.phase] || '');
-  document.getElementById('step-text').textContent = s.msg;
+  document.getElementById('step-what').textContent = s.what || '—';
+  document.getElementById('step-why').textContent  = s.why  || '';
 
-  const sumEl = document.getElementById('sum-row');
-  if (s.i >= 0 && s.l >= 0 && s.r >= 0 && s.l < s.arr.length && s.r < s.arr.length) {
-    const sv = s.arr[s.i] + s.arr[s.l] + s.arr[s.r];
-    sumEl.textContent = `nums[${s.i}] + nums[${s.l}] + nums[${s.r}]  =  ${s.arr[s.i]} + ${s.arr[s.l]} + ${s.arr[s.r]}  =  ${sv}`;
-  } else {
-    sumEl.textContent = '';
-  }
-
+  // Found triplets
   const fl = document.getElementById('found-list');
   fl.innerHTML = '';
   if (!s.found.length) {
@@ -656,6 +752,7 @@ function stopPlay() {
   clearInterval(timer); timer = null;
   document.getElementById('bplay').textContent = '▶ Auto';
 }
+function resetAnim() { stopPlay(); cur = 0; render(steps[0]); }
 
 function loadEx(idx) {
   stopPlay(); cur = 0;
