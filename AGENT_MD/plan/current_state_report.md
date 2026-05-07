@@ -16,6 +16,15 @@
   - Key files created/modified
 -->
 
+## Update — 2026-05-07 [PLAN-002: POC 3Sum Lesson — Completed, pending user go/no-go]
+- `skills/ds/array.md` written: box convention, index labels above, pointer labels below, 4 animation rules, 4 pitfalls
+- `skills/patterns/two_pointers.md` written: L/R marker colours, decision labels, Python template, duplicate-skip framing
+- `lessons/3sum/plan.md` written: problem metadata, 5-section lesson outline, dry-run walkthrough, corner cases table
+- `lessons/3sum/lesson.html` generated: 683-line self-contained offline lesson, 3 interactive examples, two approach tabs (Sort+Two Pointers / HashSet), Reveal Code toggle
+- All four files committed at `be3dd3f`
+- REPORT-002 written; PLAN-002 status flipped to Completed
+- G7 (user go/no-go quality review) pending
+
 ## Update — 2026-05-07 [PLAN-001: Pre-Work Setup — Completed]
 - Git repository initialised on `master` branch; one clean commit (`e722f5d`)
 - `.gitignore` created: ignores `__pycache__/`, `*.pyc`, `*.pyo`, `.DS_Store`
@@ -104,7 +113,7 @@ This file is the import source for `scripts/import_problems.py` → `data/proble
 | Feature | Plan | Status |
 |---|---|---|
 | 0 — Pre-Work: Setup | PLAN-001 | ✅ Complete |
-| 1 — POC: 3Sum lesson | PLAN-002 | ⬜ Not started — **next up** |
+| 1 — POC: 3Sum lesson | PLAN-002 | ⏳ Files committed — **awaiting user go/no-go (G7)** |
 | 2 — POC: skill reuse on 2nd problem | PLAN-003 | ⬜ Not started |
 | 3 — Parse HTML → JSON | PLAN-004 | ⬜ Not started |
 | 4 — Dashboard skeleton | PLAN-005 | ⬜ Not started |
@@ -123,9 +132,7 @@ This file is the import source for `scripts/import_problems.py` → `data/proble
 
 ## 8. Next actions (for the next agent session)
 
-1. Write PLAN-002: POC end-to-end lesson on 3Sum.
-2. Hand-author `skills/ds/array.md` following the skill file template (What it is / Visual convention / Animation rules / Common pitfalls).
-3. Hand-author `skills/patterns/two_pointers.md` (same template).
-4. Hand-author `lessons/3sum/plan.md` with problem metadata, skill file references, and lesson section outline.
-5. Prompt Claude in VS Code: *"Read `lessons/3sum/plan.md`, plus `skills/ds/array.md` and `skills/patterns/two_pointers.md`. Generate `lessons/3sum/lesson.html` — self-contained, offline, matching the 3Sum reference quality bar."*
-6. Verify lesson offline and do a go/no-go against the reference.
+1. **User go/no-go:** Open `http://localhost:8000/lessons/3sum/lesson.html` (run `python3 -m http.server 8000` from project root), compare against `referenceHTML/three_sum_interactive_lesson.html`, and issue explicit go or no-go.
+   - If **no-go**: identify which section falls short, revise `lessons/3sum/lesson.html` (or skill files if the gap is in visual convention), and re-review.
+   - If **go**: begin PLAN-003.
+2. **PLAN-003:** Validate skill reuse on a second problem — recommended: Container With Most Water (LC #11, Arrays, Medium). Hand-author `lessons/container-with-most-water/plan.md`, generate `lesson.html` using the *unchanged* `array.md` and `two_pointers.md`, verify skill files need no edits.

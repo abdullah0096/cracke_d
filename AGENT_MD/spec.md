@@ -14,8 +14,8 @@
 ## Current Focus
 <!-- The agent updates this at the start of each session. -->
 
-- **PLAN-001 complete.** Repo initialised, skeleton committed, Python 3.13.11 confirmed.
-- **Next:** PLAN-002 — POC end-to-end lesson on 3Sum (Feature 1). Hand-author `skills/ds/array.md`, `skills/patterns/two_pointers.md`, `lessons/3sum/plan.md`, then prompt Claude in VS Code to generate `lessons/3sum/lesson.html`.
+- **PLAN-002 complete (pending user go/no-go on lesson quality — G7).** `skills/ds/array.md`, `skills/patterns/two_pointers.md`, `lessons/3sum/plan.md`, and `lessons/3sum/lesson.html` committed. Lesson is offline-capable, interactive, and matches reference structure.
+- **Next:** User reviews `lessons/3sum/lesson.html` against `referenceHTML/three_sum_interactive_lesson.html` and issues go/no-go. If go: begin PLAN-003 (validate skill reuse on Container With Most Water, LC #11).
 
 ---
 
@@ -148,6 +148,12 @@ Mostly greenfield with one important asset: `problems/finalrepList.HTML` — a c
 | `lessons/.gitkeep` | Placeholder — tracks empty dir in git | ✅ Active | 2026-05-07 |
 | `AGENT_MD/plan/plans/PLAN-001_setup.md` | Setup plan (completed) | ✅ Active | 2026-05-07 |
 | `AGENT_MD/plan/reports/REPORT-001_setup.md` | Setup report | ✅ Active | 2026-05-07 |
+| `skills/ds/array.md` | Array DS skill file — visual convention, animation rules, pitfalls | ✅ Active | 2026-05-07 |
+| `skills/patterns/two_pointers.md` | Two Pointers pattern skill file — L/R markers, decision labels, Python template, pitfalls | ✅ Active | 2026-05-07 |
+| `lessons/3sum/plan.md` | Lesson spec for LC #15 — dry-run outline, corner cases, approach tabs | ✅ Active | 2026-05-07 |
+| `lessons/3sum/lesson.html` | Self-contained offline lesson for 3Sum — interactive dry run, two approach tabs, Reveal Code | ✅ Active | 2026-05-07 |
+| `AGENT_MD/plan/plans/PLAN-002_poc_3sum_lesson.md` | POC plan (completed pending G7) | ✅ Active | 2026-05-07 |
+| `AGENT_MD/plan/reports/REPORT-002_poc_3sum_lesson.md` | POC report | ✅ Active | 2026-05-07 |
 
 ---
 
@@ -156,7 +162,7 @@ Mostly greenfield with one important asset: `problems/finalrepList.HTML` — a c
 | # | Feature | Status | Priority | Notes |
 |---|---|---|---|---|
 | 0 | Pre-Work: Setup | ✅ | P0 | git init, dirs, Python 3.13 confirmed — PLAN-001/REPORT-001 |
-| 1 | **POC: end-to-end lesson on 1 problem (3Sum)** | [ ] | P0 | Hand-authored plan.md + Array + Two Pointers skills; Claude generates lesson.html; view via http.server |
+| 1 | **POC: end-to-end lesson on 1 problem (3Sum)** | ⏳ | P0 | Files committed (PLAN-002/REPORT-002). Pending user go/no-go quality review (G7). |
 | 2 | **POC: validate skill reuse on a 2nd problem** | [ ] | P0 | Pick a 2nd problem using the same skills; lesson generated using the *unchanged* skill files |
 | 3 | Parse `problems/finalrepList.HTML` → `data/problems.json` | [ ] | P0 | One-shot Python stdlib script; preserves order, LC#, name, link, topic, difficulty, status |
 | 4 | Dashboard skeleton (read-only) | [ ] | P0 | Renders problems, DS skills, pattern skills from disk |

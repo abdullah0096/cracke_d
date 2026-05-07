@@ -1,7 +1,7 @@
 # PLAN-002: POC — End-to-End Lesson on 3Sum
 
 **Created:** 2026-05-07
-**Status:** Draft
+**Status:** Completed
 **Addresses:** Feature 1 in `AGENT_MD/spec.md` — prove the complete workflow (skill files → plan.md → Claude generates lesson.html → user views offline) on a single problem with zero tooling before any dashboard or server is built.
 
 ---
