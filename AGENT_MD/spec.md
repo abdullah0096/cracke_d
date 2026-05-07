@@ -14,7 +14,8 @@
 ## Current Focus
 <!-- The agent updates this at the start of each session. -->
 
-- POC first: end-to-end loop on **one** problem (3Sum), with one DS skill (Array) and one pattern skill (Two Pointers), zero tooling. Once that lesson meets the quality bar, scale to a second problem with the *same* skill files to prove reuse, then build bulk-enablement (parser, dashboard, file-writer).
+- **PLAN-001 complete.** Repo initialised, skeleton committed, Python 3.13.11 confirmed.
+- **Next:** PLAN-002 — POC end-to-end lesson on 3Sum (Feature 1). Hand-author `skills/ds/array.md`, `skills/patterns/two_pointers.md`, `lessons/3sum/plan.md`, then prompt Claude in VS Code to generate `lessons/3sum/lesson.html`.
 
 ---
 
@@ -138,6 +139,15 @@ Mostly greenfield with one important asset: `problems/finalrepList.HTML` — a c
 | `AGENT_MD/README.md` | Agent system docs | ✅ Active | 2026-05-07 |
 | `AGENT_MD/plan/rules.md` | AI agent authoring conventions | ✅ Active | 2026-05-07 |
 | `problems/finalrepList.HTML` | Curated 150-problem Google prep list (import source) | ✅ Active | 2026-05-07 |
+| `.gitignore` | Ignores `__pycache__/`, `*.pyc`, `*.pyo`, `.DS_Store` | ✅ Active | 2026-05-07 |
+| `dashboard/.gitkeep` | Placeholder — tracks empty dir in git | ✅ Active | 2026-05-07 |
+| `scripts/.gitkeep` | Placeholder — tracks empty dir in git | ✅ Active | 2026-05-07 |
+| `data/.gitkeep` | Placeholder — tracks empty dir in git | ✅ Active | 2026-05-07 |
+| `skills/ds/.gitkeep` | Placeholder — tracks empty dir in git | ✅ Active | 2026-05-07 |
+| `skills/patterns/.gitkeep` | Placeholder — tracks empty dir in git | ✅ Active | 2026-05-07 |
+| `lessons/.gitkeep` | Placeholder — tracks empty dir in git | ✅ Active | 2026-05-07 |
+| `AGENT_MD/plan/plans/PLAN-001_setup.md` | Setup plan (completed) | ✅ Active | 2026-05-07 |
+| `AGENT_MD/plan/reports/REPORT-001_setup.md` | Setup report | ✅ Active | 2026-05-07 |
 
 ---
 
@@ -145,7 +155,7 @@ Mostly greenfield with one important asset: `problems/finalrepList.HTML` — a c
 
 | # | Feature | Status | Priority | Notes |
 |---|---|---|---|---|
-| 0 | Pre-Work: Setup | [ ] | P0 | git init, dirs, Python check |
+| 0 | Pre-Work: Setup | ✅ | P0 | git init, dirs, Python 3.13 confirmed — PLAN-001/REPORT-001 |
 | 1 | **POC: end-to-end lesson on 1 problem (3Sum)** | [ ] | P0 | Hand-authored plan.md + Array + Two Pointers skills; Claude generates lesson.html; view via http.server |
 | 2 | **POC: validate skill reuse on a 2nd problem** | [ ] | P0 | Pick a 2nd problem using the same skills; lesson generated using the *unchanged* skill files |
 | 3 | Parse `problems/finalrepList.HTML` → `data/problems.json` | [ ] | P0 | One-shot Python stdlib script; preserves order, LC#, name, link, topic, difficulty, status |
@@ -186,6 +196,7 @@ Mostly greenfield with one important asset: `problems/finalrepList.HTML` — a c
 | 2026-05-07 | **v1.1: Python (stdlib) instead of Node.js** for tooling | Python already installed; stdlib `http.server` and `html.parser` are enough; one fewer runtime to manage | Node.js (fine but extra setup for this user) |
 | 2026-05-07 | **v1.1: POC milestone before any tooling** | Avoid building parsers/dashboards on an unproven workflow; validate skill reuse on a 2nd problem before scaling | Build dashboard first (rejected — risks shipping tooling around a broken loop) |
 | 2026-05-07 | **v1.1: `problems/finalrepList.HTML` is the import source** | User already curated 150 problems; re-entering would be redundant | Manual entry, fresh CSV (rejected — duplicates existing work) |
+| 2026-05-07 | Committed `.gitkeep` placeholders for six empty directories | git does not track empty dirs; placeholders keep the skeleton reproducible | Not committing them (dirs would need re-creating in every clone) |
 
 ---
 

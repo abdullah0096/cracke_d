@@ -1,96 +1,131 @@
-# [Project Name] — Current State Report
+# crack_d — Current State Report
 
-**Date:** YYYY-MM-DD
-**Prepared for:** _[audience — e.g., project re-onboarding, sprint planning, AI agent context]_
-**Scope:** _[what was audited — e.g., full source scan of `src/`, `web/`, config, tests]_
+**Date:** 2026-05-07
+**Prepared for:** Session re-onboarding / next AI agent context
+**Scope:** Full project audit after PLAN-001 (Pre-Work Setup) completion
 
 ---
 
 <!-- 
-  HOW TO USE THIS FILE:
-  
-  This is a LIVING DOCUMENT. Update it after every major phase of work.
-  New updates go at the TOP (reverse chronological), below this comment block.
+  LIVING DOCUMENT — new updates go at the TOP below this comment block.
   
   Format each update as:
   
   ## Update — YYYY-MM-DD [Phase/Plan Name]
   - Bullet summary of what changed
-  - Test results: X passed, Y failed
   - Key files created/modified
-  
-  The numbered sections below (1–6) represent the BASELINE audit.
-  Update them periodically to stay current.
 -->
+
+## Update — 2026-05-07 [PLAN-001: Pre-Work Setup — Completed]
+- Git repository initialised on `master` branch; one clean commit (`e722f5d`)
+- `.gitignore` created: ignores `__pycache__/`, `*.pyc`, `*.pyo`, `.DS_Store`
+- Six skeleton directories created with `.gitkeep` placeholders: `dashboard/`, `scripts/`, `data/`, `skills/ds/`, `skills/patterns/`, `lessons/`
+- Python 3.13.11 confirmed on path
+- `PLAN-001_setup.md` → Completed; `REPORT-001_setup.md` written
+- `spec.md` bumped to v1.1 (Python instead of Node, POC-first ordering, `problems/finalrepList.HTML` as import source)
 
 ---
 
 ## 1. Executive summary
 
-<!-- One paragraph: overall health of the codebase. Is it deployable? What's the biggest risk? -->
+`crack_d` is a greenfield personal DSA intuition tool. As of 2026-05-07, the project has a clean git skeleton and a fully articulated spec (v1.1) but **no working code, no lessons, and no skill files yet**. The sole existing asset beyond scaffolding is `problems/finalrepList.HTML` — a curated 150-problem Google L5 prep list with topic, difficulty, and per-problem done/new status. The immediate next step is PLAN-002 (POC): hand-author two skill files and a `plan.md` for 3Sum, then prompt Claude in VS Code to generate the first `lesson.html`. No infrastructure work should begin before this POC loop is validated.
 
-_[Describe the current state of the project — what works, what's broken, what's risky.]_
+Risk level: **Low** — no deployed system, no credentials, no dependencies. The only risk is that the POC lesson does not meet the quality bar; the spec explicitly gates all tooling work on this validation.
 
 ---
 
 ## 2. Source code inventory
 
-<!-- List all significant files/modules with LOC and role. -->
-<!-- Tip: run `find src/ -name '*.py' | xargs wc -l | sort -rn` to get LOC counts. -->
+### Project structure
 
-### Core files by size
+| Path | Contents | Status |
+|---|---|---|
+| `AGENT_MD/spec.md` | Living spec v1.1 — 8 features fully defined | ✅ Active |
+| `AGENT_MD/plan/plans/PLAN-001_setup.md` | Pre-work plan | ✅ Completed |
+| `AGENT_MD/plan/reports/REPORT-001_setup.md` | Pre-work report | ✅ Written |
+| `AGENT_MD/plan/rules.md` | Plan/report authoring conventions | ✅ Active |
+| `problems/finalrepList.HTML` | 150-problem curated Google prep list | ✅ Source of truth |
+| `dashboard/` | Empty (`.gitkeep`) | ⬜ Not started |
+| `scripts/` | Empty (`.gitkeep`) | ⬜ Not started |
+| `data/` | Empty (`.gitkeep`) | ⬜ Not started |
+| `skills/ds/` | Empty (`.gitkeep`) | ⬜ Not started |
+| `skills/patterns/` | Empty (`.gitkeep`) | ⬜ Not started |
+| `lessons/` | Empty (`.gitkeep`) | ⬜ Not started |
 
-| File | LOC | Role |
-|---|---:|---|
-| _`src/main.py`_ | _—_ | _Entrypoint_ |
-| _`src/config.py`_ | _—_ | _Configuration_ |
+### Key data in `problems/finalrepList.HTML`
 
-### Web / API layer
+The HTML file contains a 150-problem table with the following per-row fields:
+- Order # (1–150)
+- LC number (e.g. `15` for 3Sum)
+- Problem name + LeetCode URL
+- Topic / pattern tag (e.g. `Arrays`, `Sliding Window`, `Binary Search`)
+- Difficulty badge (`Easy` / `Medium` / `Hard`)
+- Status badge (`✓ Done` on `done-row` class rows, `New` otherwise)
 
-| Component | Count | Key files |
-|---|---:|---|
-| Services | _—_ | _..._ |
-| Routers | _—_ | _..._ |
-| Tests | _—_ | _..._ |
+This file is the import source for `scripts/import_problems.py` → `data/problems.json` (Feature 3 / PLAN-004).
 
 ---
 
 ## 3. Configuration audit
 
-<!-- List actual config values, defaults, and any dangerous settings. -->
-
-| Setting | Default | Source | Notes |
-|---|---|---|---|
-| _`DATABASE_URL`_ | _`sqlite:///local.db`_ | _env var_ | _..._ |
+| Setting | Value | Notes |
+|---|---|---|
+| Python version | 3.13.11 | Exceeds 3.10+ requirement |
+| Git branch | `master` | Single branch; no remotes |
+| File-writer port (planned) | `localhost:5173` | `scripts/server.py` — not yet written |
+| HTTP server port (planned) | `localhost:8000` | `python3 -m http.server 8000` from project root |
+| Environment variables | None | No `.env` needed — local tool with no secrets |
 
 ---
 
 ## 4. Test suite status
 
-<!-- Run tests and record results. -->
-
-| Suite | Passed | Failed | Skipped | Notes |
-|---|---:|---:|---:|---|
-| _Unit tests_ | _—_ | _—_ | _—_ | _..._ |
-| _Integration_ | _—_ | _—_ | _—_ | _..._ |
+| Suite | Passed | Failed | Notes |
+|---|---:|---:|---|
+| PLAN-001 verification commands | 5 | 0 | All goals confirmed by shell output |
+| Unit tests | — | — | None exist yet; will add when `scripts/server.py` and `scripts/import_problems.py` are written |
 
 ---
 
 ## 5. Infrastructure & deployment
 
-<!-- Docker images, CI pipelines, deployment targets. -->
-
 | Component | Status | Notes |
 |---|---|---|
-| _Docker Compose_ | _..._ | _..._ |
-| _CI pipeline_ | _..._ | _..._ |
-| _Production deploy_ | _..._ | _..._ |
+| Git repository | ✅ Initialised | Local only; no remote configured |
+| CI/CD | ⬜ None | Personal local tool — not planned for v1 |
+| Deployment | ⬜ None | Runs via `python3 -m http.server` locally |
+| Python file-writer | ⬜ Not started | `scripts/server.py` — Feature 5 / PLAN-006 |
+| Dashboard | ⬜ Not started | `dashboard/index.html` — Feature 4 / PLAN-005 |
 
 ---
 
-## 6. Known issues & technical debt
+## 6. Feature progress
 
-<!-- Bullet list of known problems. Reference plan numbers if fixes are planned. -->
+| Feature | Plan | Status |
+|---|---|---|
+| 0 — Pre-Work: Setup | PLAN-001 | ✅ Complete |
+| 1 — POC: 3Sum lesson | PLAN-002 | ⬜ Not started — **next up** |
+| 2 — POC: skill reuse on 2nd problem | PLAN-003 | ⬜ Not started |
+| 3 — Parse HTML → JSON | PLAN-004 | ⬜ Not started |
+| 4 — Dashboard skeleton | PLAN-005 | ⬜ Not started |
+| 5 — Python file-writer | PLAN-006 | ⬜ Not started |
+| 6 — Plan generation + prompt | PLAN-007 | ⬜ Not started |
+| 7 — Bulk skills authoring | PLAN-008 | ⬜ Not started |
+| 8 — Lesson viewer + status + add-by-link | PLAN-009 | ⬜ Not started |
 
-- _Example: No rate limiting on public API endpoints (see PLAN-003)_
-- _Example: Legacy module `old_handler.py` duplicates logic from `handler.py`_
+---
+
+## 7. Known issues & technical debt
+
+- None. Fresh project. No issues discovered during PLAN-001.
+
+---
+
+## 8. Next actions (for the next agent session)
+
+1. Write PLAN-002: POC end-to-end lesson on 3Sum.
+2. Hand-author `skills/ds/array.md` following the skill file template (What it is / Visual convention / Animation rules / Common pitfalls).
+3. Hand-author `skills/patterns/two_pointers.md` (same template).
+4. Hand-author `lessons/3sum/plan.md` with problem metadata, skill file references, and lesson section outline.
+5. Prompt Claude in VS Code: *"Read `lessons/3sum/plan.md`, plus `skills/ds/array.md` and `skills/patterns/two_pointers.md`. Generate `lessons/3sum/lesson.html` — self-contained, offline, matching the 3Sum reference quality bar."*
+6. Verify lesson offline and do a go/no-go against the reference.
