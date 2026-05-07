@@ -16,6 +16,13 @@
   - Key files created/modified
 -->
 
+## Update — 2026-05-07 [PLAN-008: Bulk Skills Authoring — Completed]
+- 6 skill files authored: `skills/ds/linked_list.md`, `skills/ds/binary_tree.md`, `skills/patterns/sliding_window.md`, `skills/patterns/binary_search.md`, `skills/patterns/bfs_dfs.md`, `skills/patterns/dynamic_programming.md`
+- All 8 skill files now exist; all 25 topics in `data/problems.json` fully mapped with no "not yet authored" gaps
+- `dashboard/index.html` `EXISTING_SKILL_FILES` updated to list all 8 files
+- 10 C++ algorithmic templates, 40 common pitfalls documented across 4 pattern files
+- REPORT-008 written
+
 ## Update — 2026-05-07 [PLAN-007: Plan Generation + Copy-Paste Prompt — Completed]
 - `dashboard/index.html`: checkbox column per row + per-section select-all checkbox
 - Sticky action bar appears when ≥1 problem checked; "Generate Plan" button
@@ -158,7 +165,7 @@ This file is the import source for `scripts/import_problems.py` → `data/proble
 | 4 — Dashboard skeleton | PLAN-005 | ✅ Complete |
 | 5 — Python file-writer | PLAN-006 | ✅ Complete |
 | 6 — Plan generation + prompt | PLAN-007 | ✅ Complete |
-| 7 — Bulk skills authoring | PLAN-008 | ⬜ Not started |
+| 7 — Bulk skills authoring | PLAN-008 | ✅ Complete |
 | 8 — Lesson viewer + status + add-by-link | PLAN-009 | ⬜ Not started |
 
 ---
