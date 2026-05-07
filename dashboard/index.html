@@ -156,6 +156,29 @@
     }
     .open-btn:hover { background: var(--text-info); color: #fff; }
 
+    /* ── STATUS TOGGLE BUTTON ── */
+    .status-toggle {
+      font-size: 11px; padding: 2px 7px; border-radius: 20px; font-weight: 500;
+      border: 0.5px solid; cursor: pointer; white-space: nowrap;
+      transition: opacity .1s;
+    }
+    .status-toggle:hover { opacity: .75; }
+    .status-toggle.is-done {
+      background: var(--bg-success); color: var(--text-success); border-color: var(--border-success);
+    }
+    .status-toggle.is-new {
+      background: var(--bg2); color: var(--text3); border-color: var(--border);
+    }
+
+    /* ── TOAST ── */
+    #toast {
+      position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: var(--text); color: var(--bg); font-size: 13px; padding: 8px 18px;
+      border-radius: var(--r); opacity: 0; pointer-events: none;
+      transition: opacity .2s, transform .2s; z-index: 999; white-space: nowrap;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
     /* ── EMPTY STATE ── */
     .empty-state {
       text-align: center; padding: 60px 20px; color: var(--text3); font-size: 14px;
@@ -225,6 +248,8 @@
   <div class="loading">Loading problems…</div>
 </div>
 
+<div id="toast"></div>
+
 <script>
 let ALL = [];
 let filters = { search: '', topic: '', diff: '', status: '', lesson: '' };
@@ -238,7 +263,7 @@ async function init() {
   } catch (e) {
     document.getElementById('content').innerHTML =
       `<div class="empty-state">Could not load problems.json.<br>
-       Run <code>python3 -m http.server 8000</code> from the project root, then open
+       Run <code>python3 scripts/server.py</code> from the project root, then open
        <code>http://localhost:8000/dashboard/</code></div>`;
     return;
   }
@@ -374,11 +399,9 @@ function renderTable(visible) {
 function buildRow(p) {
   const tr = document.createElement('tr');
   tr.className = 'prob-row' + (p.status === 'done' ? ' done-row' : '');
+  tr.dataset.slug = p.slug;
 
   const diffClass = { Easy: 'badge-easy', Medium: 'badge-medium', Hard: 'badge-hard' }[p.difficulty] || '';
-  const statusBadge = p.status === 'done'
-    ? '<span class="badge badge-done">✓ Done</span>'
-    : '<span class="badge badge-new">New</span>';
   const lessonCell = p.lesson_status === 'generated'
     ? `<a class="open-btn" href="../lessons/${p.slug}/lesson.html" target="_blank">Open ↗</a>`
     : `<span style="font-size:12px;color:var(--text3)">—</span>`;
@@ -391,9 +414,61 @@ function buildRow(p) {
     </td>
     <td class="col-topic"><span class="badge badge-topic">${p.topic}</span></td>
     <td class="col-diff"><span class="badge ${diffClass}">${p.difficulty}</span></td>
-    <td class="col-status">${statusBadge}</td>
+    <td class="col-status"></td>
     <td class="col-lesson">${lessonCell}</td>`;
+
+  // Build toggle button (not via innerHTML to attach handler safely)
+  const btn = document.createElement('button');
+  btn.className = 'status-toggle ' + (p.status === 'done' ? 'is-done' : 'is-new');
+  btn.textContent = p.status === 'done' ? '✓ Done' : 'New';
+  btn.addEventListener('click', () => toggleStatus(p, tr, btn));
+  tr.querySelector('.col-status').appendChild(btn);
+
   return tr;
+}
+
+// ── STATUS TOGGLE ─────────────────────────────────────────────────────────
+async function toggleStatus(p, tr, btn) {
+  const newStatus = p.status === 'done' ? 'new' : 'done';
+  btn.disabled = true;
+  try {
+    const res = await fetch('/api/status', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ slug: p.slug, status: newStatus })
+    });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || 'unknown error');
+
+    // Update in-memory record
+    p.status = newStatus;
+
+    // Update button appearance
+    btn.textContent = newStatus === 'done' ? '✓ Done' : 'New';
+    btn.className = 'status-toggle ' + (newStatus === 'done' ? 'is-done' : 'is-new');
+
+    // Update row stripe
+    tr.classList.toggle('done-row', newStatus === 'done');
+
+    // Refresh stats with current visible set
+    applyFilters();
+    showToast(newStatus === 'done' ? `✓ Marked done` : `↩ Marked new`);
+  } catch (e) {
+    showToast(`Error: ${e.message}`, true);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// ── TOAST ─────────────────────────────────────────────────────────────────
+let _toastTimer = null;
+function showToast(msg, isError = false) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.background = isError ? 'var(--text-danger)' : 'var(--text)';
+  el.classList.add('show');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
 }
 
 function toggleSection(hdr) {
