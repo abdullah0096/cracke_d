@@ -6,21 +6,21 @@
   <title>3Sum — Interactive Lesson</title>
   <style>
     :root {
-      --bg: #ffffff;
-      --bg2: #f3f4f6;
-      --bg-info: #eff6ff;
-      --bg-success: #f0fdf4;
-      --bg-warn: #fffbeb;
-      --bg-danger: #fef2f2;
-      --text: #111827;
-      --text2: #6b7280;
-      --text3: #9ca3af;
+      --bg: #efede8;
+      --bg2: #e5e2dc;
+      --bg-info: #dbeafe;
+      --bg-success: #dcfce7;
+      --bg-warn: #fef3c7;
+      --bg-danger: #fee2e2;
+      --text: #0d0d0d;
+      --text2: #2e2e2e;
+      --text3: #666660;
       --text-info: #1d4ed8;
       --text-success: #15803d;
-      --text-warn: #b45309;
-      --text-danger: #b91c1c;
-      --border: #e5e7eb;
-      --border2: #d1d5db;
+      --text-warn: #92400e;
+      --text-danger: #991b1b;
+      --border: #d0cdc7;
+      --border2: #c4c1bb;
       --border-info: #93c5fd;
       --border-success: #86efac;
       --border-warn: #fcd34d;
@@ -41,12 +41,12 @@
 
     /* ─── HEADER ─── */
     .header { margin-bottom: 2rem; }
-    .header h1 { font-size: 24px; font-weight: 600; margin-bottom: 6px; }
+    .header h1 { font-size: 26px; font-weight: 600; margin-bottom: 6px; }
     .header-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .header-meta a { font-size: 12px; color: var(--text-info); text-decoration: none; }
+    .header-meta a { font-size: 13px; color: var(--text-info); text-decoration: none; }
     .header-meta a:hover { text-decoration: underline; }
     .badge {
-      display: inline-block; font-size: 11px; padding: 2px 8px;
+      display: inline-block; font-size: 12px; padding: 2px 8px;
       border-radius: 4px; font-weight: 500;
     }
     .badge-medium { background: var(--bg-warn); color: var(--text-warn); border: 0.5px solid var(--border-warn); }
@@ -59,18 +59,18 @@
       font-size: 11px; font-weight: 500; letter-spacing: .07em;
       color: var(--text3); text-transform: uppercase; margin: 0 0 .4rem;
     }
-    .sec-title { font-size: 17px; font-weight: 500; color: var(--text); margin: 0 0 1rem; }
+    .sec-title { font-size: 19px; font-weight: 500; color: var(--text); margin: 0 0 1rem; }
 
     /* ─── INFOBOX ─── */
     .infobox {
       background: var(--bg2); border-radius: var(--r); padding: .875rem 1rem;
       border: 0.5px solid var(--border2); margin: .625rem 0;
     }
-    .infobox-t { font-size: 13px; font-weight: 500; color: var(--text); margin: 0 0 5px; }
-    .infobox-d { font-size: 12px; color: var(--text2); line-height: 1.6; margin: 0; }
+    .infobox-t { font-size: 15px; font-weight: 500; color: var(--text); margin: 0 0 5px; }
+    .infobox-d { font-size: 14px; color: var(--text2); line-height: 1.7; margin: 0; }
 
     /* ─── TEXT ─── */
-    p.body { font-size: 13px; color: var(--text2); line-height: 1.7; margin: 0 0 .75rem; }
+    p.body { font-size: 15px; color: var(--text2); line-height: 1.7; margin: 0 0 .75rem; }
     p.body:last-child { margin-bottom: 0; }
 
     /* ─── RULE CARDS ─── */
@@ -82,31 +82,31 @@
     .rule-card.ri { border-left-color: var(--border-info); }
     .rule-card.rs { border-left-color: var(--border-success); }
     .rule-card.rw { border-left-color: var(--border-warn); }
-    .rule-t { font-size: 11px; font-weight: 500; margin: 0 0 3px; }
+    .rule-t { font-size: 12px; font-weight: 500; margin: 0 0 3px; }
     .rule-t.ti { color: var(--text-info); }
     .rule-t.ts { color: var(--text-success); }
     .rule-t.tw { color: var(--text-warn); }
-    .rule-d { font-size: 12px; color: var(--text2); margin: 0; line-height: 1.5; }
+    .rule-d { font-size: 13px; color: var(--text2); margin: 0; line-height: 1.5; }
 
     /* ─── CODE ─── */
     code {
-      font-family: var(--mono); font-size: 11px; background: var(--bg2);
+      font-family: var(--mono); font-size: 12.5px; background: var(--bg2);
       padding: 2px 5px; border-radius: 4px; color: var(--text2);
     }
     pre.cb {
-      font-family: var(--mono); font-size: 11.5px; background: var(--bg2);
+      font-family: var(--mono); font-size: 13px; background: var(--bg2);
       border: 0.5px solid var(--border2); border-radius: var(--r);
       padding: .875rem 1rem; overflow-x: auto; line-height: 1.7; color: var(--text2);
     }
-    .kw { color: #7B6FF0; }
-    .fn { color: #2EA676; }
+    .kw { color: #6d5ae0; }
+    .fn { color: #1a8f5e; }
     .cm { color: var(--text3); }
-    .nu { color: #D07B2C; }
-    .st { color: #2EA676; }
+    .nu { color: #b85f0a; }
+    .tp { color: #0d6e8a; }
 
     /* ─── REVEAL TOGGLE ─── */
     .reveal-btn {
-      font-size: 12px; padding: 6px 14px; border-radius: 6px;
+      font-size: 13px; padding: 6px 14px; border-radius: 6px;
       border: 0.5px solid var(--border); background: transparent;
       color: var(--text2); cursor: pointer; margin-bottom: .75rem; display: inline-block;
     }
@@ -117,7 +117,7 @@
     /* ─── APPROACH TABS ─── */
     .tab-bar { display: flex; gap: 4px; margin-bottom: .875rem; border-bottom: 0.5px solid var(--border2); padding-bottom: .625rem; }
     .tab-btn {
-      font-size: 12px; padding: 5px 14px; border-radius: 6px;
+      font-size: 13px; padding: 5px 14px; border-radius: 6px;
       border: 0.5px solid transparent; background: transparent;
       color: var(--text2); cursor: pointer;
     }
@@ -129,9 +129,7 @@
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
     .approach-meta { display: flex; gap: 8px; margin-bottom: .875rem; flex-wrap: wrap; }
-    .tag {
-      font-size: 11px; padding: 3px 8px; border-radius: 4px; font-weight: 500;
-    }
+    .tag { font-size: 12px; padding: 3px 8px; border-radius: 4px; font-weight: 500; }
     .tag-time { background: var(--bg-info); color: var(--text-info); border: 0.5px solid var(--border-info); }
     .tag-space { background: var(--bg-success); color: var(--text-success); border: 0.5px solid var(--border-success); }
 
@@ -139,8 +137,8 @@
     #arr-con { display: flex; gap: 7px; flex-wrap: wrap; margin: 0 0 .75rem; }
     .arr-wrap { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
     .aidx {
-      font-size: 10px; color: var(--text3); margin-bottom: 3px;
-      height: 14px; font-family: var(--mono); text-align: center; width: 46px;
+      font-size: 11px; color: var(--text3); margin-bottom: 3px;
+      height: 15px; font-family: var(--mono); text-align: center; width: 46px;
     }
     .acell {
       width: 46px; height: 46px; border-radius: 8px;
@@ -155,32 +153,32 @@
     .acell.af { background: var(--bg-success); border-color: var(--border-success); color: var(--text-success); }
     .acell.sk { opacity: .35; }
     .plbl {
-      font-size: 10px; font-weight: 500; margin-top: 3px;
-      height: 14px; color: transparent; text-align: center; width: 46px;
+      font-size: 11px; font-weight: 500; margin-top: 3px;
+      height: 15px; color: transparent; text-align: center; width: 46px;
     }
     .plbl.pi { color: var(--text-info); }
     .plbl.pl { color: var(--text-success); }
     .plbl.pr { color: var(--text-warn); }
 
     /* ─── SUM ROW ─── */
-    .sum-row { font-size: 13px; color: var(--text3); min-height: 20px; margin-bottom: 8px; font-family: var(--mono); }
+    .sum-row { font-size: 14px; color: var(--text3); min-height: 22px; margin-bottom: 8px; font-family: var(--mono); }
 
     /* ─── STEP PANEL ─── */
     .step-panel {
       border-radius: var(--r); padding: .875rem 1rem;
       border: 0.5px solid var(--border2); background: var(--bg2);
-      min-height: 52px; margin: 0 0 .75rem; transition: background .2s, border-color .2s;
+      min-height: 54px; margin: 0 0 .75rem; transition: background .2s, border-color .2s;
     }
     .step-panel.found { background: var(--bg-success); border-color: var(--border-success); }
     .step-panel.small { background: var(--bg-info); border-color: var(--border-info); }
     .step-panel.big { background: var(--bg-warn); border-color: var(--border-warn); }
     .step-panel.done { background: var(--bg-success); border-color: var(--border-success); }
-    #step-text { font-size: 13px; color: var(--text2); margin: 0; }
+    #step-text { font-size: 14px; color: var(--text2); margin: 0; }
 
     /* ─── CONTROLS ─── */
     .ctrl-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: .75rem; }
     .ctrl-btn {
-      font-size: 12px; padding: 5px 14px; border-radius: var(--r);
+      font-size: 13px; padding: 5px 14px; border-radius: var(--r);
       border: 0.5px solid var(--border); background: transparent;
       color: var(--text); cursor: pointer;
     }
@@ -188,25 +186,25 @@
     .ctrl-btn:disabled { opacity: .3; cursor: default; }
     .ctrl-btn.pri { background: var(--bg-info); color: var(--text-info); border-color: var(--border-info); }
     .ex-btn {
-      font-size: 12px; padding: 4px 10px; border-radius: 6px;
+      font-size: 13px; padding: 4px 10px; border-radius: 6px;
       border: 0.5px solid var(--border); background: transparent;
       color: var(--text2); cursor: pointer;
     }
     .ex-btn.active, .ex-btn:hover { background: var(--bg2); color: var(--text); }
-    #sctr { font-size: 12px; color: var(--text3); margin-left: 6px; }
+    #sctr { font-size: 13px; color: var(--text3); margin-left: 6px; }
 
     /* ─── LEGEND ─── */
     .legend { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: .75rem; }
     .leg-item { display: flex; align-items: center; gap: 5px; }
     .leg-dot { width: 13px; height: 13px; border-radius: 3px; flex-shrink: 0; }
-    .leg-label { font-size: 12px; color: var(--text2); }
+    .leg-label { font-size: 13px; color: var(--text2); }
 
     /* ─── FOUND BADGES ─── */
     .tbadge {
       display: inline-flex; align-items: center;
       background: var(--bg-success); border: 0.5px solid var(--border-success);
       border-radius: 6px; padding: 3px 8px;
-      font-family: var(--mono); font-size: 12px; color: var(--text-success); margin: 3px;
+      font-family: var(--mono); font-size: 13px; color: var(--text-success); margin: 3px;
     }
 
     /* ─── CORNER CASES ─── */
@@ -219,17 +217,17 @@
       width: 22px; height: 22px; border-radius: 50%;
       background: var(--bg2); border: 0.5px solid var(--border);
       display: flex; align-items: center; justify-content: center;
-      font-size: 11px; font-weight: 500; color: var(--text2); flex-shrink: 0;
+      font-size: 12px; font-weight: 500; color: var(--text2); flex-shrink: 0;
     }
-    .corner-title { font-size: 13px; font-weight: 500; color: var(--text); margin: 0 0 2px; }
-    .corner-body { font-size: 12px; color: var(--text2); margin: 0; line-height: 1.6; }
+    .corner-title { font-size: 15px; font-weight: 500; color: var(--text); margin: 0 0 2px; }
+    .corner-body { font-size: 14px; color: var(--text2); margin: 0; line-height: 1.6; }
 
     /* ─── COMPLEXITY ─── */
     .cplx-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .ccard { background: var(--bg2); border-radius: var(--r); padding: .875rem 1rem; }
-    .ccard-l { font-size: 11px; color: var(--text3); margin: 0 0 3px; }
+    .ccard-l { font-size: 12px; color: var(--text3); margin: 0 0 3px; }
     .ccard-v { font-size: 20px; font-weight: 500; font-family: var(--mono); color: var(--text); margin: 0 0 4px; }
-    .ccard-n { font-size: 12px; color: var(--text2); line-height: 1.5; }
+    .ccard-n { font-size: 13px; color: var(--text2); line-height: 1.5; }
 
     @media (max-width: 520px) {
       .three-col { grid-template-columns: 1fr; }
@@ -278,25 +276,30 @@
 
   <button class="reveal-btn" id="reveal-btn" onclick="toggleCode()">▶ Reveal Code</button>
   <div class="code-block" id="code-block">
-<pre class="cb"><span class="kw">def</span> <span class="fn">threeSum</span>(nums):
-    nums.sort()                               <span class="cm"># sort first — enables monotonic squeeze</span>
-    result = []
-    <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="fn">len</span>(nums) - <span class="nu">2</span>):
-        <span class="kw">if</span> i > <span class="nu">0</span> <span class="kw">and</span> nums[i] == nums[i - <span class="nu">1</span>]:    <span class="cm"># skip outer duplicate</span>
-            <span class="kw">continue</span>
-        L, R = i + <span class="nu">1</span>, <span class="fn">len</span>(nums) - <span class="nu">1</span>
-        <span class="kw">while</span> L < R:
-            s = nums[i] + nums[L] + nums[R]
-            <span class="kw">if</span> s == <span class="nu">0</span>:
-                result.append([nums[i], nums[L], nums[R]])
-                <span class="kw">while</span> L < R <span class="kw">and</span> nums[L] == nums[L + <span class="nu">1</span>]: L += <span class="nu">1</span>  <span class="cm"># skip L dup</span>
-                <span class="kw">while</span> L < R <span class="kw">and</span> nums[R] == nums[R - <span class="nu">1</span>]: R -= <span class="nu">1</span>  <span class="cm"># skip R dup</span>
-                L += <span class="nu">1</span>; R -= <span class="nu">1</span>                <span class="cm"># squeeze both inward</span>
-            <span class="kw">elif</span> s < <span class="nu">0</span>:
-                L += <span class="nu">1</span>                        <span class="cm"># too small → move L right</span>
-            <span class="kw">else</span>:
-                R -= <span class="nu">1</span>                        <span class="cm"># too big  → move R left</span>
-    <span class="kw">return</span> result</pre>
+<pre class="cb"><span class="tp">vector</span>&lt;<span class="tp">vector</span>&lt;<span class="kw">int</span>&gt;&gt; <span class="fn">threeSum</span>(<span class="tp">vector</span>&lt;<span class="kw">int</span>&gt;&amp; nums) {
+    <span class="fn">sort</span>(nums.<span class="fn">begin</span>(), nums.<span class="fn">end</span>());       <span class="cm">// sort first — enables monotonic squeeze</span>
+    <span class="tp">vector</span>&lt;<span class="tp">vector</span>&lt;<span class="kw">int</span>&gt;&gt; ans;
+    <span class="kw">int</span> n = nums.<span class="fn">size</span>();
+
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="nu">0</span>; i &lt; n - <span class="nu">2</span>; i++) {
+        <span class="kw">if</span> (i &gt; <span class="nu">0</span> &amp;&amp; nums[i] == nums[i-<span class="nu">1</span>]) <span class="kw">continue</span>; <span class="cm">// skip outer dup</span>
+        <span class="kw">int</span> L = i + <span class="nu">1</span>, R = n - <span class="nu">1</span>;
+        <span class="kw">while</span> (L &lt; R) {
+            <span class="kw">int</span> sum = nums[i] + nums[L] + nums[R];
+            <span class="kw">if</span> (sum == <span class="nu">0</span>) {
+                ans.<span class="fn">push_back</span>({nums[i], nums[L], nums[R]});
+                <span class="kw">while</span> (L &lt; R &amp;&amp; nums[L] == nums[L+<span class="nu">1</span>]) L++;  <span class="cm">// skip L dup</span>
+                <span class="kw">while</span> (L &lt; R &amp;&amp; nums[R] == nums[R-<span class="nu">1</span>]) R--;  <span class="cm">// skip R dup</span>
+                L++; R--;                              <span class="cm">// squeeze both inward</span>
+            } <span class="kw">else if</span> (sum &lt; <span class="nu">0</span>) {
+                L++;                                   <span class="cm">// too small → move L right</span>
+            } <span class="kw">else</span> {
+                R--;                                   <span class="cm">// too big  → move R left</span>
+            }
+        }
+    }
+    <span class="kw">return</span> ans;
+}</pre>
   </div>
 
   <div class="three-col">
@@ -339,7 +342,7 @@
   <div id="arr-con"></div>
   <div class="sum-row" id="sum-row"></div>
   <div class="step-panel" id="step-panel">
-    <p id="step-text" style="font-size:13px;color:var(--text2);margin:0">Select an example above, then step through the animation.</p>
+    <p id="step-text">Select an example above, then step through the animation.</p>
   </div>
 
   <div class="ctrl-row">
@@ -350,7 +353,7 @@
   </div>
 
   <div>
-    <p style="font-size:12px;color:var(--text3);margin:0 0 5px">Found triplets:</p>
+    <p style="font-size:13px;color:var(--text3);margin:0 0 5px">Found triplets:</p>
     <div id="found-list" style="display:flex;flex-wrap:wrap;min-height:28px"></div>
   </div>
 </div>
@@ -364,14 +367,14 @@
     <div class="cnum">1</div>
     <div>
       <p class="corner-title">Array shorter than 3 elements</p>
-      <p class="corner-body">Input <code>[]</code>, <code>[1]</code>, or <code>[1,2]</code> → return <code>[]</code>. The loop bound <code>range(len(nums) - 2)</code> is empty when <code>n &lt; 3</code> — no explicit guard needed, but interviewers expect you to name it.</p>
+      <p class="corner-body">Input <code>[]</code>, <code>{1}</code>, or <code>{1,2}</code> → return <code>{}</code>. The loop bound <code>i &lt; n-2</code> is never entered when <code>n &lt; 3</code> — no explicit guard needed, but interviewers expect you to name it.</p>
     </div>
   </div>
 
   <div class="corner">
     <div class="cnum">2</div>
     <div>
-      <p class="corner-title">All zeros — [0, 0, 0]</p>
+      <p class="corner-title">All zeros — {0, 0, 0}</p>
       <p class="corner-body">Only one triplet <code>[0,0,0]</code> should appear. The dup-skip after the match prevents emitting it again. Tip: run Ex 2 above and confirm exactly one triplet is found.</p>
     </div>
   </div>
@@ -380,23 +383,23 @@
     <div class="cnum">3</div>
     <div>
       <p class="corner-title">All positives or all negatives</p>
-      <p class="corner-body">E.g. <code>[1,2,3,4]</code>. After sorting, once <code>nums[i] &gt; 0</code>, all values are positive and the sum can never reach 0 — add <code>if nums[i] &gt; 0: break</code> as a free early-exit optimisation.</p>
+      <p class="corner-body">E.g. <code>{1,2,3,4}</code>. After sorting, once <code>nums[i] &gt; 0</code>, all values are positive and the sum can never reach 0 — add <code>if (nums[i] &gt; 0) break;</code> as a free early-exit optimisation.</p>
     </div>
   </div>
 
   <div class="corner">
     <div class="cnum">4</div>
     <div>
-      <p class="corner-title">Heavy duplicates — e.g. [-2, -2, -2, 1, 1, 1]</p>
-      <p class="corner-body">All three skip loops (at <code>i</code>, <code>L</code>, and <code>R</code>) must cooperate. The L/R skips run <em>before</em> the final <code>L += 1; R -= 1</code> squeeze — swapping this order produces wrong output.</p>
+      <p class="corner-title">Heavy duplicates — e.g. {-2, -2, -2, 1, 1, 1}</p>
+      <p class="corner-body">All three skip loops (at <code>i</code>, <code>L</code>, and <code>R</code>) must cooperate. The L/R skips run <em>before</em> the final <code>L++; R--</code> squeeze — swapping this order produces wrong output.</p>
     </div>
   </div>
 
   <div class="corner">
     <div class="cnum">5</div>
     <div>
-      <p class="corner-title">Integer overflow (C++/Java)</p>
-      <p class="corner-body">If values approach INT_MIN/INT_MAX, summing three ints can overflow 32-bit. Cast to <code>long long</code> in C++: <code>(long long)nums[i] + nums[L] + nums[R]</code>. Python integers are arbitrary precision — no issue.</p>
+      <p class="corner-title">Integer overflow</p>
+      <p class="corner-body">If values approach <code>INT_MIN</code>/<code>INT_MAX</code>, summing three <code>int</code>s overflows 32-bit. Cast to <code>long long</code>: <code>(long long)nums[i] + nums[L] + nums[R]</code>. LeetCode's constraints typically avoid this, but worth naming in an interview.</p>
     </div>
   </div>
 </div>
@@ -418,23 +421,27 @@
       <span class="tag tag-space">Space: O(1) auxiliary</span>
     </div>
     <p class="body">This is the canonical approach. Sort the array in O(n log n), then for each anchor <code>i</code> run a two-pointer sweep over the remaining elements in O(n). Total: O(n log n + n²) = O(n²).</p>
-    <p class="body">Space is O(1) auxiliary — only three index variables. The output list is not counted in space complexity.</p>
-<pre class="cb"><span class="kw">def</span> <span class="fn">threeSum</span>(nums):
-    nums.sort()
-    result = []
-    <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="fn">len</span>(nums) - <span class="nu">2</span>):
-        <span class="kw">if</span> i > <span class="nu">0</span> <span class="kw">and</span> nums[i] == nums[i - <span class="nu">1</span>]: <span class="kw">continue</span>   <span class="cm"># skip outer dup</span>
-        L, R = i + <span class="nu">1</span>, <span class="fn">len</span>(nums) - <span class="nu">1</span>
-        <span class="kw">while</span> L < R:
-            s = nums[i] + nums[L] + nums[R]
-            <span class="kw">if</span> s == <span class="nu">0</span>:
-                result.append([nums[i], nums[L], nums[R]])
-                <span class="kw">while</span> L < R <span class="kw">and</span> nums[L] == nums[L+<span class="nu">1</span>]: L += <span class="nu">1</span>
-                <span class="kw">while</span> L < R <span class="kw">and</span> nums[R] == nums[R-<span class="nu">1</span>]: R -= <span class="nu">1</span>
-                L += <span class="nu">1</span>; R -= <span class="nu">1</span>
-            <span class="kw">elif</span> s < <span class="nu">0</span>: L += <span class="nu">1</span>
-            <span class="kw">else</span>:      R -= <span class="nu">1</span>
-    <span class="kw">return</span> result</pre>
+    <p class="body">Space is O(1) auxiliary — only three index variables. The output vector is not counted in space complexity.</p>
+<pre class="cb"><span class="tp">vector</span>&lt;<span class="tp">vector</span>&lt;<span class="kw">int</span>&gt;&gt; <span class="fn">threeSum</span>(<span class="tp">vector</span>&lt;<span class="kw">int</span>&gt;&amp; nums) {
+    <span class="fn">sort</span>(nums.<span class="fn">begin</span>(), nums.<span class="fn">end</span>());
+    <span class="tp">vector</span>&lt;<span class="tp">vector</span>&lt;<span class="kw">int</span>&gt;&gt; ans;
+    <span class="kw">int</span> n = nums.<span class="fn">size</span>();
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="nu">0</span>; i &lt; n - <span class="nu">2</span>; i++) {
+        <span class="kw">if</span> (i &gt; <span class="nu">0</span> &amp;&amp; nums[i] == nums[i-<span class="nu">1</span>]) <span class="kw">continue</span>;  <span class="cm">// skip outer dup</span>
+        <span class="kw">int</span> L = i + <span class="nu">1</span>, R = n - <span class="nu">1</span>;
+        <span class="kw">while</span> (L &lt; R) {
+            <span class="kw">int</span> sum = nums[i] + nums[L] + nums[R];
+            <span class="kw">if</span> (sum == <span class="nu">0</span>) {
+                ans.<span class="fn">push_back</span>({nums[i], nums[L], nums[R]});
+                <span class="kw">while</span> (L &lt; R &amp;&amp; nums[L] == nums[L+<span class="nu">1</span>]) L++;
+                <span class="kw">while</span> (L &lt; R &amp;&amp; nums[R] == nums[R-<span class="nu">1</span>]) R--;
+                L++; R--;
+            } <span class="kw">else if</span> (sum &lt; <span class="nu">0</span>) { L++; }
+            <span class="kw">else</span>               { R--; }
+        }
+    }
+    <span class="kw">return</span> ans;
+}</pre>
   </div>
 
   <!-- Tab 1: HashSet -->
@@ -443,21 +450,28 @@
       <span class="tag tag-time">Time: O(n²)</span>
       <span class="tag tag-space">Space: O(n)</span>
     </div>
-    <p class="body">Sort the array, then for each pair <code>(i, j)</code> check whether <code>−nums[i]−nums[j]</code> exists in a set. Use a set of frozensets as the result container to automatically deduplicate triplets.</p>
-    <p class="body">Both approaches are O(n²). In practice the two-pointer approach is cleaner: the duplicate-skip logic in the hashset version is subtle and easy to get wrong. Interviewers typically expect the two-pointer approach.</p>
-<pre class="cb"><span class="kw">def</span> <span class="fn">threeSum_hash</span>(nums):
-    nums.sort()
-    result = <span class="fn">set</span>()
-    num_set = <span class="fn">set</span>(nums)
-    <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="fn">len</span>(nums)):
-        <span class="kw">if</span> i > <span class="nu">0</span> <span class="kw">and</span> nums[i] == nums[i-<span class="nu">1</span>]: <span class="kw">continue</span>
-        <span class="kw">for</span> j <span class="kw">in</span> <span class="fn">range</span>(i + <span class="nu">1</span>, <span class="fn">len</span>(nums)):
-            target = -(nums[i] + nums[j])
-            <span class="kw">if</span> target <span class="kw">in</span> num_set:
-                t = <span class="fn">tuple</span>(<span class="fn">sorted</span>([nums[i], nums[j], target]))
-                result.add(t)
-    <span class="kw">return</span> [<span class="fn">list</span>(t) <span class="kw">for</span> t <span class="kw">in</span> result]</pre>
-    <p class="body" style="margin-top:.75rem">Note: the naïve hashset version above has O(n) space for the set. The deduplication relies on sorting each candidate triplet before inserting into the result set — without this, <code>(-1,0,1)</code> and <code>(0,-1,1)</code> would be counted as different.</p>
+    <p class="body">Sort the array, then for each pair <code>(i, j)</code> check whether <code>-(nums[i]+nums[j])</code> exists in an <code>unordered_set</code>. Use a <code>set&lt;vector&lt;int&gt;&gt;</code> as the result container — its natural ordering automatically deduplicates triplets.</p>
+    <p class="body">Both approaches are O(n²). In practice the two-pointer approach is cleaner and preferred in interviews — the hashset duplicate-avoidance is subtle and easy to get wrong.</p>
+<pre class="cb"><span class="tp">vector</span>&lt;<span class="tp">vector</span>&lt;<span class="kw">int</span>&gt;&gt; <span class="fn">threeSum_hash</span>(<span class="tp">vector</span>&lt;<span class="kw">int</span>&gt;&amp; nums) {
+    <span class="fn">sort</span>(nums.<span class="fn">begin</span>(), nums.<span class="fn">end</span>());
+    <span class="tp">set</span>&lt;<span class="tp">vector</span>&lt;<span class="kw">int</span>&gt;&gt; result;
+    <span class="kw">int</span> n = nums.<span class="fn">size</span>();
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="nu">0</span>; i &lt; n; i++) {
+        <span class="kw">if</span> (i &gt; <span class="nu">0</span> &amp;&amp; nums[i] == nums[i-<span class="nu">1</span>]) <span class="kw">continue</span>;
+        <span class="tp">unordered_set</span>&lt;<span class="kw">int</span>&gt; seen;
+        <span class="kw">for</span> (<span class="kw">int</span> j = i + <span class="nu">1</span>; j &lt; n; j++) {
+            <span class="kw">int</span> target = -(nums[i] + nums[j]);
+            <span class="kw">if</span> (seen.<span class="fn">count</span>(target)) {
+                <span class="tp">vector</span>&lt;<span class="kw">int</span>&gt; t = {nums[i], target, nums[j]};
+                <span class="fn">sort</span>(t.<span class="fn">begin</span>(), t.<span class="fn">end</span>());
+                result.<span class="fn">insert</span>(t);
+            }
+            seen.<span class="fn">insert</span>(nums[j]);
+        }
+    }
+    <span class="kw">return</span> <span class="tp">vector</span>&lt;<span class="tp">vector</span>&lt;<span class="kw">int</span>&gt;&gt;(result.<span class="fn">begin</span>(), result.<span class="fn">end</span>());
+}</pre>
+    <p class="body" style="margin-top:.75rem">The <code>set&lt;vector&lt;int&gt;&gt;</code> result container deduplicates by value automatically because vectors are compared lexicographically. The candidate triplet must be sorted before insertion, otherwise <code>{-1,0,1}</code> and <code>{-1,1,0}</code> would be treated as distinct.</p>
   </div>
 </div>
 
@@ -474,21 +488,21 @@
     <div class="ccard">
       <p class="ccard-l">Space complexity</p>
       <p class="ccard-v">O(1)</p>
-      <p class="ccard-n">Only <code>i</code>, <code>L</code>, <code>R</code> pointers. Output list not counted. Sort is in-place.</p>
+      <p class="ccard-n">Only <code>i</code>, <code>L</code>, <code>R</code> variables. Output vector not counted. Sort is in-place.</p>
     </div>
   </div>
   <div class="infobox" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
     <div>
-      <p style="font-size:11px;color:var(--text-danger);font-weight:500;margin:0 0 4px">Brute force</p>
-      <p style="font-size:12px;font-family:var(--mono);color:var(--text2);margin:0">Time: O(n³) — TLE</p>
-      <p style="font-size:12px;font-family:var(--mono);color:var(--text2);margin:0">Space: O(1)</p>
-      <p style="font-size:11px;color:var(--text-danger);margin:4px 0 0">+ produces duplicate triplets</p>
+      <p style="font-size:12px;color:var(--text-danger);font-weight:500;margin:0 0 4px">Brute force</p>
+      <p style="font-size:13px;font-family:var(--mono);color:var(--text2);margin:0">Time: O(n³) — TLE</p>
+      <p style="font-size:13px;font-family:var(--mono);color:var(--text2);margin:0">Space: O(1)</p>
+      <p style="font-size:12px;color:var(--text-danger);margin:4px 0 0">+ produces duplicate triplets</p>
     </div>
     <div>
-      <p style="font-size:11px;color:var(--text-success);font-weight:500;margin:0 0 4px">Sort + two pointers</p>
-      <p style="font-size:12px;font-family:var(--mono);color:var(--text2);margin:0">Time: O(n²) ✓</p>
-      <p style="font-size:12px;font-family:var(--mono);color:var(--text2);margin:0">Space: O(1) ✓</p>
-      <p style="font-size:11px;color:var(--text-success);margin:4px 0 0">Passes all LeetCode test cases</p>
+      <p style="font-size:12px;color:var(--text-success);font-weight:500;margin:0 0 4px">Sort + two pointers</p>
+      <p style="font-size:13px;font-family:var(--mono);color:var(--text2);margin:0">Time: O(n²) ✓</p>
+      <p style="font-size:13px;font-family:var(--mono);color:var(--text2);margin:0">Space: O(1) ✓</p>
+      <p style="font-size:12px;color:var(--text-success);margin:4px 0 0">Passes all LeetCode test cases</p>
     </div>
   </div>
 </div>
@@ -505,7 +519,6 @@
 </div>
 
 <script>
-/* ── Examples ── */
 const EXPS = [
   [-1, 0, 1, 2, -1, -4],
   [0, 0, 0],
@@ -514,7 +527,6 @@ const EXPS = [
 
 let steps = [], cur = 0, timer = null;
 
-/* ── Step generator ── */
 function genSteps(nums) {
   const arr = [...nums].sort((a, b) => a - b);
   const n = arr.length;
@@ -559,7 +571,6 @@ function genSteps(nums) {
   return out;
 }
 
-/* ── Render frame ── */
 function render(s) {
   const con = document.getElementById('arr-con');
   con.innerHTML = '';
@@ -568,12 +579,10 @@ function render(s) {
     const wrap = document.createElement('div');
     wrap.className = 'arr-wrap';
 
-    /* index label */
     const idx_el = document.createElement('div');
     idx_el.className = 'aidx';
     idx_el.textContent = idx;
 
-    /* cell */
     const cell = document.createElement('div');
     cell.className = 'acell';
     cell.textContent = v;
@@ -584,7 +593,6 @@ function render(s) {
     if (idx === s.r && s.l !== s.r) cell.classList.add(isFound ? 'af' : 'ar');
     if (idx === s.r && s.l === s.r) cell.classList.add(isFound ? 'af' : 'ar');
 
-    /* pointer label */
     const lbl = document.createElement('div');
     lbl.className = 'plbl';
     const pts = [];
@@ -603,13 +611,11 @@ function render(s) {
     con.appendChild(wrap);
   });
 
-  /* step panel colour */
   const phaseMap = { found: 'found', small: 'small', big: 'big', done: 'done', skipdup: 'found', skipi: '', setlr: '', init: '', cont: '' };
   const panel = document.getElementById('step-panel');
   panel.className = 'step-panel ' + (phaseMap[s.phase] || '');
   document.getElementById('step-text').textContent = s.msg;
 
-  /* sum row */
   const sumEl = document.getElementById('sum-row');
   if (s.i >= 0 && s.l >= 0 && s.r >= 0 && s.l < s.arr.length && s.r < s.arr.length) {
     const sv = s.arr[s.i] + s.arr[s.l] + s.arr[s.r];
@@ -618,11 +624,10 @@ function render(s) {
     sumEl.textContent = '';
   }
 
-  /* found list */
   const fl = document.getElementById('found-list');
   fl.innerHTML = '';
   if (!s.found.length) {
-    fl.innerHTML = '<span style="font-size:12px;color:var(--text3)">none yet</span>';
+    fl.innerHTML = '<span style="font-size:13px;color:var(--text3)">none yet</span>';
   } else {
     s.found.forEach(t => {
       const b = document.createElement('span');
@@ -637,7 +642,6 @@ function render(s) {
   document.getElementById('bn').disabled = cur === steps.length - 1;
 }
 
-/* ── Navigation ── */
 function nextS() { if (cur < steps.length - 1) { cur++; render(steps[cur]); } else stopPlay(); }
 function prevS() { if (cur > 0) { cur--; render(steps[cur]); } }
 
@@ -660,7 +664,6 @@ function loadEx(idx) {
   render(steps[0]);
 }
 
-/* ── Reveal code ── */
 function toggleCode() {
   const block = document.getElementById('code-block');
   const btn = document.getElementById('reveal-btn');
@@ -668,7 +671,6 @@ function toggleCode() {
   btn.textContent = open ? '▼ Hide Code' : '▶ Reveal Code';
 }
 
-/* ── Tabs ── */
 function switchTab(idx) {
   [0, 1].forEach(i => {
     document.getElementById('tab' + i).classList.toggle('active', i === idx);
@@ -676,7 +678,6 @@ function switchTab(idx) {
   });
 }
 
-/* ── Init ── */
 loadEx(0);
 </script>
 </body>
