@@ -16,6 +16,14 @@
   - Key files created/modified
 -->
 
+## Update — 2026-05-07 [PLAN-005: Dashboard Skeleton — Completed]
+- `dashboard/index.html` written: 421 lines, zero deps, works via `python3 -m http.server 8000`
+- Filter bar: search by name/LC#, topic dropdown (25 topics), difficulty/status/lesson pills
+- Stats bar: total, done/new, Easy/Medium/Hard, generated — all update live on filter change
+- Problems grouped by section (36 sections), headers collapsible
+- "Open ↗" button for problems with lesson_status=generated (currently 3sum + CWMW)
+- Visual style matches lessons; REPORT-005 written
+
 ## Update — 2026-05-07 [PLAN-004: Parse Problems HTML → JSON — Completed]
 - `scripts/import_problems.py` written and committed (112 lines, stdlib only)
 - `data/problems.json` generated: 150 problems, 37 done / 113 new, 2 generated
@@ -132,7 +140,7 @@ This file is the import source for `scripts/import_problems.py` → `data/proble
 | 1 — POC: 3Sum lesson | PLAN-002 | ✅ Complete — user approved |
 | 2 — POC: skill reuse (CWMW) | PLAN-003 | ✅ Complete — user approved |
 | 3 — Parse HTML → JSON | PLAN-004 | ✅ Complete |
-| 4 — Dashboard skeleton | PLAN-005 | ⬜ Not started |
+| 4 — Dashboard skeleton | PLAN-005 | ✅ Complete |
 | 5 — Python file-writer | PLAN-006 | ⬜ Not started |
 | 6 — Plan generation + prompt | PLAN-007 | ⬜ Not started |
 | 7 — Bulk skills authoring | PLAN-008 | ⬜ Not started |
@@ -148,6 +156,6 @@ This file is the import source for `scripts/import_problems.py` → `data/proble
 
 ## 8. Next actions (for the next agent session)
 
-1. **PLAN-005 — Dashboard skeleton:** `dashboard/index.html` reads `data/problems.json` and renders a filterable problem grid (by topic, difficulty, status, lesson_status). Static HTML + vanilla JS; no build step.
-2. **PLAN-006 — Python file-writer server:** `scripts/server.py` — a small HTTP server that accepts POST requests to write files to disk, enabling the plan-generator (PLAN-007) to save `lesson.html` without manual copy-paste.
-3. **Skill file gaps (low priority, PLAN-008):** Already resolved in skills/; no immediate action needed.
+1. **PLAN-006 — Python file-writer service:** `scripts/server.py` — POST endpoint to write `lessons/<slug>/plan.md`, PATCH endpoint to update problem status in `data/problems.json`. Enables "Mark Done" and "Generate Plan" dashboard actions.
+2. **PLAN-007 — Plan generation + copy-paste prompt:** Dashboard "Generate Plan" click writes `lessons/<slug>/plan.md` and shows the Claude prompt to copy-paste in VS Code.
+3. **PLAN-008 — Bulk skills authoring:** Add Linked List, Binary Tree DS skill files; Sliding Window, Binary Search, BFS/DFS, DP pattern skill files.
