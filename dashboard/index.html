@@ -344,10 +344,16 @@ let ALL = [];
 let filters = { search: '', topic: '', diff: '', status: '', lesson: '' };
 const SELECTED = new Set();
 
-// Skill files that currently exist on disk (update when PLAN-008 adds more)
+// Skill files that currently exist on disk (update when new skill files are added)
 const EXISTING_SKILL_FILES = new Set([
   'skills/ds/array.md',
+  'skills/ds/linked_list.md',
+  'skills/ds/binary_tree.md',
   'skills/patterns/two_pointers.md',
+  'skills/patterns/sliding_window.md',
+  'skills/patterns/binary_search.md',
+  'skills/patterns/bfs_dfs.md',
+  'skills/patterns/dynamic_programming.md',
 ]);
 
 // Topic → { ds: [...paths], patterns: [...paths] }
