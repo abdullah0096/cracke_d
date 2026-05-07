@@ -79,6 +79,24 @@
     .plbl { font-size: 11px; font-weight: 500; margin-top: 3px; height: 15px; color: transparent; text-align: center; width: 46px; }
     .plbl.pl { color: var(--text-success); } .plbl.pr { color: var(--text-warn); }
 
+    /* ─── PANELS FIXED WRAPPER — locks controls in place ─── */
+    .panels-fixed {
+      display: grid;
+      grid-template-rows: 175px 120px;
+      gap: .875rem;
+      margin-bottom: .875rem;
+    }
+    .panels-fixed .formula-panel { margin-bottom: 0; overflow: hidden; }
+    .panels-fixed .step-panel    { margin-bottom: 0; overflow: hidden; }
+
+    /* ─── KEYBOARD HINT ─── */
+    .kbd-hint { font-size: 12px; color: var(--text3); margin-top: .5rem; }
+    .kbd-hint kbd {
+      display: inline-block; padding: 1px 5px; border-radius: 3px;
+      border: 0.5px solid var(--border); background: var(--bg);
+      font-size: 11px; font-family: var(--mono); color: var(--text2); margin: 0 1px;
+    }
+
     /* ─── FORMULA BREAKDOWN PANEL ─── */
     .formula-panel {
       background: var(--bg2); border: 0.5px solid var(--border2); border-radius: var(--r);
@@ -93,6 +111,7 @@
     .formula-eq {
       border-top: 0.5px solid var(--border); padding-top: .75rem;
       font-size: 14px; font-family: var(--mono); color: var(--text2); line-height: 1.9;
+      min-height: 54px; /* always reserve 2 line heights so panel never shrinks */
     }
     .formula-eq .eq-highlight { color: var(--text-success); font-weight: 600; }
     .formula-panel.is-better { border-color: var(--border-success); background: var(--bg-success); }
@@ -206,6 +225,8 @@
 
   <div id="arr-con"></div>
 
+  <div class="panels-fixed">
+
   <!-- Formula breakdown panel -->
   <div class="formula-panel" id="formula-panel">
     <div class="formula-grid">
@@ -234,6 +255,8 @@
     <p class="step-why"  id="step-why">Use the controls below to step through the animation.</p>
   </div>
 
+  </div><!-- /.panels-fixed -->
+
   <div class="ctrl-row">
     <button class="ctrl-btn" id="bp" onclick="prevS()">← Prev</button>
     <button class="ctrl-btn pri" id="bplay" onclick="togglePlay()">▶ Auto</button>
@@ -241,6 +264,7 @@
     <button class="ctrl-btn" onclick="resetAnim()">↺ Reset</button>
     <span id="sctr"></span>
   </div>
+  <p class="kbd-hint"><kbd>←</kbd><kbd>→</kbd> step &nbsp; <kbd>Space</kbd> auto/pause &nbsp; <kbd>R</kbd> reset</p>
 </div>
 
 <!-- ═══ CORNER CASES ═══ -->
@@ -440,6 +464,14 @@ function switchTab(idx){
   });
 }
 loadEx(0);
+
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if (e.key === 'ArrowLeft')  { e.preventDefault(); prevS(); }
+  if (e.key === 'ArrowRight') { e.preventDefault(); nextS(); }
+  if (e.key === ' ')          { e.preventDefault(); togglePlay(); }
+  if (e.key === 'r' || e.key === 'R' || e.key === 'Escape') { resetAnim(); }
+});
 </script>
 </body>
 </html>

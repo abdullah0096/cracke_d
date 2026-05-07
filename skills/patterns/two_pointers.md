@@ -29,6 +29,37 @@ Every animated dry run must include **four controls**:
 - **Next →** — step forward one frame.
 - **↺ Reset** — return to frame 0 of the currently loaded example without reloading the page.
 
+Below the control row show a keyboard hint line styled with `<kbd>` tags:
+```
+← → step   Space auto/pause   R reset
+```
+
+Keyboard listener (add once at page bottom, after `loadEx(0)`):
+```js
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if (e.key === 'ArrowLeft')  { e.preventDefault(); prevS(); }
+  if (e.key === 'ArrowRight') { e.preventDefault(); nextS(); }
+  if (e.key === ' ')          { e.preventDefault(); togglePlay(); }
+  if (e.key === 'r' || e.key === 'R' || e.key === 'Escape') { resetAnim(); }
+});
+```
+
+### Stable panel layout — controls must not shift
+Wrap the formula-panel and step-panel in a `.panels-fixed` grid container with explicit row heights.  
+This locks the controls' vertical position regardless of content changes:
+```css
+.panels-fixed {
+  display: grid;
+  grid-template-rows: 175px 120px; /* adjust per-lesson if fitem-val size differs */
+  gap: .875rem;
+  margin-bottom: .875rem;
+}
+.panels-fixed .formula-panel,
+.panels-fixed .step-panel { margin-bottom: 0; overflow: hidden; }
+```
+Also set `min-height: 54px` on `.formula-eq` to reserve two line-heights even in single-line states (init / done frames), preventing the formula-panel from shrinking between frames.
+
 ### Formula breakdown panel — required on every lesson
 Between the array and the step panel, render a **formula breakdown panel** that shows every variable used in the current frame's computation, labeled by name and index. Each entry shows: variable name (coloured to match its pointer), current index in brackets, and the value at that index.
 
@@ -99,7 +130,8 @@ int maxArea(vector<int>& height) {
 ```
 
 ## Common pitfalls
-- Forgetting to include a **Reset** button — users need to replay the animation without reloading.
+- Forgetting to include a **Reset** button and **keyboard shortcuts** (← → Space R/Esc) — users need both mouse and keyboard navigation.
+- Not wrapping formula-panel + step-panel in a `.panels-fixed` grid — without fixed row heights the controls jump up and down as panel content changes size.
 - Not showing the formula breakdown panel — never display a bare arithmetic result; always label every operand.
 - Omitting the sort-step frame for problems that require sorting (3Sum); or incorrectly adding a sort frame for problems that do not (CWMW).
 - Omitting the `i` anchor pointer when the problem has one (3Sum); or incorrectly showing `i` when the problem has no outer anchor (CWMW).
