@@ -575,12 +575,7 @@ async function toggleStatus(p, tr, btn) {
   const newStatus = p.status === 'done' ? 'new' : 'done';
   btn.disabled = true;
   try {
-    const res = await fetch('/api/status', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ slug: p.slug, status: newStatus })
-    });
-    const data = await res.json();
+    const data = await apiCall('PATCH', '/api/status', { slug: p.slug, status: newStatus });
     if (!data.ok) throw new Error(data.error || 'unknown error');
 
     // Update in-memory record
@@ -751,6 +746,22 @@ The lesson must be:
 - Follow all animation rules and visual conventions from the skill files`;
 }
 
+async function apiCall(method, path, body) {
+  const res = await fetch(path, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  const ct = res.headers.get('content-type') || '';
+  if (!ct.includes('application/json')) {
+    throw new Error(
+      `Server returned HTTP ${res.status} (not JSON). ` +
+      `Make sure you started the server with: python3 scripts/server.py`
+    );
+  }
+  return res.json();
+}
+
 async function generatePlans() {
   const btn = document.getElementById('gen-btn');
   btn.disabled = true;
@@ -762,12 +773,8 @@ async function generatePlans() {
   for (const p of problems) {
     const content = buildPlanMd(p);
     try {
-      const res = await fetch('/api/write', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ path: `lessons/${p.slug}/plan.md`, content })
-      });
-      const data = await res.json();
+      const data = await apiCall('POST', '/api/write',
+        { path: `lessons/${p.slug}/plan.md`, content });
       results.push({ p, ok: data.ok, error: data.error || null });
     } catch (e) {
       results.push({ p, ok: false, error: e.message });
