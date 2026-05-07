@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Container With Most Water — Interactive Lesson</title>
+  <style>
+    :root {
+      --bg: #efede8;
+      --bg2: #e5e2dc;
+      --bg-info: #dbeafe;
+      --bg-success: #dcfce7;
+      --bg-warn: #fef3c7;
+      --bg-danger: #fee2e2;
+      --text: #0d0d0d;
+      --text2: #2e2e2e;
+      --text3: #666660;
+      --text-info: #1d4ed8;
+      --text-success: #15803d;
+      --text-warn: #92400e;
+      --text-danger: #991b1b;
+      --border: #d0cdc7;
+      --border2: #c4c1bb;
+      --border-info: #93c5fd;
+      --border-success: #86efac;
+      --border-warn: #fcd34d;
+      --border-danger: #fca5a5;
+      --mono: 'SF Mono', 'Fira Code', Consolas, 'Courier New', monospace;
+      --r: 8px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 4rem;
+      line-height: 1.5;
+    }
+
+    /* ─── HEADER ─── */
+    .header { margin-bottom: 2rem; }
+    .header h1 { font-size: 26px; font-weight: 600; margin-bottom: 6px; }
+    .header-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .header-meta a { font-size: 13px; color: var(--text-info); text-decoration: none; }
+    .header-meta a:hover { text-decoration: underline; }
+    .badge { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 4px; font-weight: 500; }
+    .badge-medium { background: var(--bg-warn); color: var(--text-warn); border: 0.5px solid var(--border-warn); }
+    .badge-arrays { background: var(--bg-info); color: var(--text-info); border: 0.5px solid var(--border-info); }
+
+    /* ─── SECTIONS ─── */
+    .section { padding: 1.5rem 0; border-bottom: 0.5px solid var(--border2); }
+    .section:last-child { border-bottom: none; }
+    .sec-label { font-size: 11px; font-weight: 500; letter-spacing: .07em; color: var(--text3); text-transform: uppercase; margin: 0 0 .4rem; }
+    .sec-title { font-size: 19px; font-weight: 500; color: var(--text); margin: 0 0 1rem; }
+
+    /* ─── INFOBOX ─── */
+    .infobox { background: var(--bg2); border-radius: var(--r); padding: .875rem 1rem; border: 0.5px solid var(--border2); margin: .625rem 0; }
+    .infobox-t { font-size: 15px; font-weight: 500; color: var(--text); margin: 0 0 5px; }
+    .infobox-d { font-size: 14px; color: var(--text2); line-height: 1.7; margin: 0; }
+
+    /* ─── TEXT ─── */
+    p.body { font-size: 15px; color: var(--text2); line-height: 1.7; margin: 0 0 .75rem; }
+    p.body:last-child { margin-bottom: 0; }
+
+    /* ─── RULE CARDS ─── */
+    .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: .75rem; }
+    .rule-card { background: var(--bg2); border-radius: var(--r); padding: .75rem; border-left: 2px solid transparent; }
+    .rule-card.ri { border-left-color: var(--border-info); }
+    .rule-card.rs { border-left-color: var(--border-success); }
+    .rule-card.rw { border-left-color: var(--border-warn); }
+    .rule-t { font-size: 12px; font-weight: 500; margin: 0 0 3px; }
+    .rule-t.ti { color: var(--text-info); } .rule-t.ts { color: var(--text-success); } .rule-t.tw { color: var(--text-warn); }
+    .rule-d { font-size: 13px; color: var(--text2); margin: 0; line-height: 1.5; }
+
+    /* ─── CODE ─── */
+    code { font-family: var(--mono); font-size: 12.5px; background: var(--bg2); padding: 2px 5px; border-radius: 4px; color: var(--text2); }
+    pre.cb { font-family: var(--mono); font-size: 13px; background: var(--bg2); border: 0.5px solid var(--border2); border-radius: var(--r); padding: .875rem 1rem; overflow-x: auto; line-height: 1.7; color: var(--text2); }
+    .kw { color: #6d5ae0; } .fn { color: #1a8f5e; } .cm { color: var(--text3); } .nu { color: #b85f0a; } .tp { color: #0d6e8a; }
+
+    /* ─── REVEAL TOGGLE ─── */
+    .reveal-btn { font-size: 13px; padding: 6px 14px; border-radius: 6px; border: 0.5px solid var(--border); background: transparent; color: var(--text2); cursor: pointer; margin-bottom: .75rem; display: inline-block; }
+    .reveal-btn:hover { background: var(--bg2); color: var(--text); }
+    .code-block { display: none; }
+    .code-block.open { display: block; }
+
+    /* ─── APPROACH TABS ─── */
+    .tab-bar { display: flex; gap: 4px; margin-bottom: .875rem; border-bottom: 0.5px solid var(--border2); padding-bottom: .625rem; }
+    .tab-btn { font-size: 13px; padding: 5px 14px; border-radius: 6px; border: 0.5px solid transparent; background: transparent; color: var(--text2); cursor: pointer; }
+    .tab-btn.active { background: var(--bg2); color: var(--text); border-color: var(--border); }
+    .tab-btn:hover:not(.active) { background: var(--bg2); }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .approach-meta { display: flex; gap: 8px; margin-bottom: .875rem; flex-wrap: wrap; }
+    .tag { font-size: 12px; padding: 3px 8px; border-radius: 4px; font-weight: 500; }
+    .tag-time { background: var(--bg-info); color: var(--text-info); border: 0.5px solid var(--border-info); }
+    .tag-space { background: var(--bg-success); color: var(--text-success); border: 0.5px solid var(--border-success); }
+
+    /* ─── ARRAY VISUALIZATION ─── */
+    #arr-con { display: flex; gap: 7px; flex-wrap: wrap; margin: 0 0 .75rem; }
+    .arr-wrap { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
+    .aidx { font-size: 11px; color: var(--text3); margin-bottom: 3px; height: 15px; font-family: var(--mono); text-align: center; width: 46px; }
+    .acell { width: 46px; height: 46px; border-radius: 8px; border: 0.5px solid var(--border); display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 15px; font-weight: 500; color: var(--text); background: var(--bg); transition: all .2s; }
+    .acell.al { background: var(--bg-success); border-color: var(--border-success); color: var(--text-success); }
+    .acell.ar { background: var(--bg-warn); border-color: var(--border-warn); color: var(--text-warn); }
+    .acell.af { background: var(--bg-success); border-color: var(--border-success); color: var(--text-success); }
+    .plbl { font-size: 11px; font-weight: 500; margin-top: 3px; height: 15px; color: transparent; text-align: center; width: 46px; }
+    .plbl.pl { color: var(--text-success); }
+    .plbl.pr { color: var(--text-warn); }
+
+    /* ─── AREA DISPLAY ─── */
+    .area-row { display: flex; gap: 16px; margin-bottom: 8px; flex-wrap: wrap; }
+    .area-box { background: var(--bg2); border: 0.5px solid var(--border2); border-radius: var(--r); padding: 6px 14px; }
+    .area-box-l { font-size: 11px; color: var(--text3); margin: 0 0 2px; }
+    .area-box-v { font-size: 18px; font-weight: 500; font-family: var(--mono); color: var(--text); margin: 0; }
+    .area-box.highlight .area-box-v { color: var(--text-success); }
+
+    /* ─── STEP PANEL ─── */
+    .step-panel { border-radius: var(--r); padding: .875rem 1rem; border: 0.5px solid var(--border2); background: var(--bg2); min-height: 54px; margin: 0 0 .75rem; transition: background .2s, border-color .2s; }
+    .step-panel.better { background: var(--bg-success); border-color: var(--border-success); }
+    .step-panel.movel  { background: var(--bg-info); border-color: var(--border-info); }
+    .step-panel.mover  { background: var(--bg-warn); border-color: var(--border-warn); }
+    .step-panel.done   { background: var(--bg-success); border-color: var(--border-success); }
+    #step-text { font-size: 14px; color: var(--text2); margin: 0; }
+
+    /* ─── CONTROLS ─── */
+    .ctrl-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: .75rem; }
+    .ctrl-btn { font-size: 13px; padding: 5px 14px; border-radius: var(--r); border: 0.5px solid var(--border); background: transparent; color: var(--text); cursor: pointer; }
+    .ctrl-btn:hover { background: var(--bg2); }
+    .ctrl-btn:disabled { opacity: .3; cursor: default; }
+    .ctrl-btn.pri { background: var(--bg-info); color: var(--text-info); border-color: var(--border-info); }
+    .ex-btn { font-size: 13px; padding: 4px 10px; border-radius: 6px; border: 0.5px solid var(--border); background: transparent; color: var(--text2); cursor: pointer; }
+    .ex-btn.active, .ex-btn:hover { background: var(--bg2); color: var(--text); }
+    #sctr { font-size: 13px; color: var(--text3); margin-left: 6px; }
+
+    /* ─── LEGEND ─── */
+    .legend { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: .75rem; }
+    .leg-item { display: flex; align-items: center; gap: 5px; }
+    .leg-dot { width: 13px; height: 13px; border-radius: 3px; flex-shrink: 0; }
+    .leg-label { font-size: 13px; color: var(--text2); }
+
+    /* ─── CORNER CASES ─── */
+    .corner { display: flex; gap: 10px; padding: .75rem 0; border-bottom: 0.5px solid var(--border2); align-items: flex-start; }
+    .corner:last-child { border-bottom: none; }
+    .cnum { width: 22px; height: 22px; border-radius: 50%; background: var(--bg2); border: 0.5px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; color: var(--text2); flex-shrink: 0; }
+    .corner-title { font-size: 15px; font-weight: 500; color: var(--text); margin: 0 0 2px; }
+    .corner-body { font-size: 14px; color: var(--text2); margin: 0; line-height: 1.6; }
+
+    /* ─── COMPLEXITY ─── */
+    .cplx-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .ccard { background: var(--bg2); border-radius: var(--r); padding: .875rem 1rem; }
+    .ccard-l { font-size: 12px; color: var(--text3); margin: 0 0 3px; }
+    .ccard-v { font-size: 20px; font-weight: 500; font-family: var(--mono); color: var(--text); margin: 0 0 4px; }
+    .ccard-n { font-size: 13px; color: var(--text2); line-height: 1.5; }
+
+    @media (max-width: 520px) {
+      .three-col { grid-template-columns: 1fr; }
+      .cplx-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══ HEADER ═══ -->
+<div class="header">
+  <h1>Container With Most Water</h1>
+  <div class="header-meta">
+    <a href="https://leetcode.com/problems/container-with-most-water/" target="_blank">LC #11</a>
+    <span class="badge badge-medium">Medium</span>
+    <span class="badge badge-arrays">Arrays · Two Pointers</span>
+  </div>
+</div>
+
+<!-- ═══ INTUITION ═══ -->
+<div class="section" style="padding-top:.5rem">
+  <p class="sec-label">Step 1</p>
+  <p class="sec-title">Why does moving the shorter line work?</p>
+
+  <p class="body">Brute force checks every pair in O(n²) — too slow. The key insight comes from the area formula:</p>
+
+  <div class="infobox">
+    <p class="infobox-t">area = min(height[L], height[R]) × (R − L)</p>
+    <p class="infobox-d">
+      The area is limited by the <strong>shorter</strong> line — the taller one is irrelevant beyond that cap.<br><br>
+      Moving the <strong>taller</strong> line inward shrinks the width (R−L decreases) while the height cap stays the same or gets smaller — area can only decrease. It is a provably wasted move.<br><br>
+      Moving the <strong>shorter</strong> line inward also shrinks the width, but gives the height cap a chance to increase. It is the only move that can possibly find a larger area.
+    </p>
+  </div>
+
+  <p class="body">This greedy argument means we never need to check the discarded pointer's other pairs — they are all dominated. The full sweep is O(n).</p>
+  <p class="body">Unlike 3Sum, <strong>no sort step is needed</strong>. The two-pointer technique works directly on the given array order.</p>
+</div>
+
+<!-- ═══ ALGORITHM ═══ -->
+<div class="section">
+  <p class="sec-label">Step 2</p>
+  <p class="sec-title">Correct solution — two pointers</p>
+
+  <button class="reveal-btn" id="reveal-btn" onclick="toggleCode()">▶ Reveal Code</button>
+  <div class="code-block" id="code-block">
+<pre class="cb"><span class="kw">int</span> <span class="fn">maxArea</span>(<span class="tp">vector</span>&lt;<span class="kw">int</span>&gt;&amp; height) {
+    <span class="kw">int</span> L = <span class="nu">0</span>, R = (<span class="kw">int</span>)height.<span class="fn">size</span>() - <span class="nu">1</span>, best = <span class="nu">0</span>;
+    <span class="kw">while</span> (L &lt; R) {
+        best = <span class="fn">max</span>(best, <span class="fn">min</span>(height[L], height[R]) * (R - L));
+        <span class="kw">if</span> (height[L] &lt; height[R]) L++;  <span class="cm">// shorter side left  → move L right</span>
+        <span class="kw">else</span>                        R--;  <span class="cm">// shorter side right (or equal) → move R left</span>
+    }
+    <span class="kw">return</span> best;
+}</pre>
+  </div>
+
+  <div class="three-col">
+    <div class="rule-card ri"><p class="rule-t ti">h[L] &lt; h[R]</p><p class="rule-d">Left is shorter — move L right. Only chance to increase the cap.</p></div>
+    <div class="rule-card rw"><p class="rule-t tw">h[L] &gt; h[R]</p><p class="rule-d">Right is shorter — move R left. Only chance to increase the cap.</p></div>
+    <div class="rule-card rs"><p class="rule-t ts">h[L] == h[R]</p><p class="rule-d">Either move is valid. Convention: move L right.</p></div>
+  </div>
+</div>
+
+<!-- ═══ DRY RUN ═══ -->
+<div class="section">
+  <p class="sec-label">Step 3</p>
+  <p class="sec-title">Interactive dry run</p>
+
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:.875rem">
+    <button class="ex-btn active" id="ex0" onclick="loadEx(0)">Ex 1: [1,8,6,2,5,4,8,3,7]</button>
+    <button class="ex-btn" id="ex1" onclick="loadEx(1)">Ex 2: [1,1]</button>
+    <button class="ex-btn" id="ex2" onclick="loadEx(2)">Ex 3: [4,3,2,1,4]</button>
+  </div>
+
+  <div class="legend">
+    <div class="leg-item">
+      <div class="leg-dot" style="background:var(--bg-success);border:0.5px solid var(--border-success)"></div>
+      <span class="leg-label">L — left pointer</span>
+    </div>
+    <div class="leg-item">
+      <div class="leg-dot" style="background:var(--bg-warn);border:0.5px solid var(--border-warn)"></div>
+      <span class="leg-label">R — right pointer</span>
+    </div>
+    <div class="leg-item">
+      <div class="leg-dot" style="background:var(--bg-success);border:2px solid var(--border-success)"></div>
+      <span class="leg-label">both green — new max area</span>
+    </div>
+  </div>
+
+  <div id="arr-con"></div>
+
+  <div class="area-row">
+    <div class="area-box" id="cur-box">
+      <p class="area-box-l">Current area</p>
+      <p class="area-box-v" id="cur-val">—</p>
+    </div>
+    <div class="area-box" id="max-box">
+      <p class="area-box-l">Max area</p>
+      <p class="area-box-v" id="max-val">0</p>
+    </div>
+  </div>
+
+  <div class="step-panel" id="step-panel">
+    <p id="step-text">Select an example above, then step through the animation.</p>
+  </div>
+
+  <div class="ctrl-row">
+    <button class="ctrl-btn" id="bp" onclick="prevS()">← Prev</button>
+    <button class="ctrl-btn pri" id="bplay" onclick="togglePlay()">▶ Auto</button>
+    <button class="ctrl-btn" id="bn" onclick="nextS()">Next →</button>
+    <span id="sctr"></span>
+  </div>
+</div>
+
+<!-- ═══ CORNER CASES ═══ -->
+<div class="section">
+  <p class="sec-label">Step 4</p>
+  <p class="sec-title">Corner cases to remember</p>
+
+  <div class="corner">
+    <div class="cnum">1</div>
+    <div>
+      <p class="corner-title">Minimum input — {1, 1}</p>
+      <p class="corner-body">Only one pair is possible: L=0, R=1, area = min(1,1)×1 = 1. The loop runs exactly once. The constraint guarantees <code>n ≥ 2</code>, so no empty-array guard is needed.</p>
+    </div>
+  </div>
+
+  <div class="corner">
+    <div class="cnum">2</div>
+    <div>
+      <p class="corner-title">All same height — {5,5,5,5}</p>
+      <p class="corner-body">Best is always the outermost pair: min(5,5)×3 = 15. Because heights are equal at every step, L always moves right. Pointer meet at centre — no pair is skipped.</p>
+    </div>
+  </div>
+
+  <div class="corner">
+    <div class="cnum">3</div>
+    <div>
+      <p class="corner-title">Monotone increasing — {1,2,3,4,5}</p>
+      <p class="corner-body">Outermost pair gives area = min(1,5)×4 = 4. But the best is actually L=1,R=4: min(2,5)×3 = 6. The greedy correctly discards the short left line and finds it. Do not assume outermost is always best.</p>
+    </div>
+  </div>
+
+  <div class="corner">
+    <div class="cnum">4</div>
+    <div>
+      <p class="corner-title">Tall centre line — {1,100,1}</p>
+      <p class="corner-body">L=0 h=1, R=2 h=1: area = min(1,1)×2 = 2. Heights are equal → move L. L=1 ≥ R=2 is false; L=1, R=2: area = min(100,1)×1 = 1. Answer = 2. The tall centre is irrelevant — it's the outer lines that bound the water.</p>
+    </div>
+  </div>
+
+  <div class="corner">
+    <div class="cnum">5</div>
+    <div>
+      <p class="corner-title">Equal-height outer pair — {4,3,2,1,4}</p>
+      <p class="corner-body">First step: L=0 h=4, R=4 h=4, area = 16. Heights equal → move L by convention. All subsequent pairs have smaller area. Answer = 16. Run Ex 3 above to verify.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ APPROACHES ═══ -->
+<div class="section">
+  <p class="sec-label">Step 5</p>
+  <p class="sec-title">Approaches</p>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" id="tab0" onclick="switchTab(0)">Two Pointers — O(n)</button>
+    <button class="tab-btn" id="tab1" onclick="switchTab(1)">Brute Force — O(n²)</button>
+  </div>
+
+  <!-- Tab 0 -->
+  <div class="tab-pane active" id="pane0">
+    <div class="approach-meta">
+      <span class="tag tag-time">Time: O(n)</span>
+      <span class="tag tag-space">Space: O(1)</span>
+    </div>
+    <p class="body">Each pointer moves inward exactly once. Total moves ≤ n−1. One pass, constant space.</p>
+<pre class="cb"><span class="kw">int</span> <span class="fn">maxArea</span>(<span class="tp">vector</span>&lt;<span class="kw">int</span>&gt;&amp; height) {
+    <span class="kw">int</span> L = <span class="nu">0</span>, R = (<span class="kw">int</span>)height.<span class="fn">size</span>() - <span class="nu">1</span>, best = <span class="nu">0</span>;
+    <span class="kw">while</span> (L &lt; R) {
+        best = <span class="fn">max</span>(best, <span class="fn">min</span>(height[L], height[R]) * (R - L));
+        <span class="kw">if</span> (height[L] &lt; height[R]) L++;
+        <span class="kw">else</span>                        R--;
+    }
+    <span class="kw">return</span> best;
+}</pre>
+  </div>
+
+  <!-- Tab 1 -->
+  <div class="tab-pane" id="pane1">
+    <div class="approach-meta">
+      <span class="tag tag-time">Time: O(n²)</span>
+      <span class="tag tag-space">Space: O(1)</span>
+    </div>
+    <p class="body">Check every pair (i, j). Correct but TLEs on large inputs. Useful to understand why the greedy is an improvement — each pair the two-pointer skips is provably suboptimal.</p>
+<pre class="cb"><span class="kw">int</span> <span class="fn">maxArea_brute</span>(<span class="tp">vector</span>&lt;<span class="kw">int</span>&gt;&amp; height) {
+    <span class="kw">int</span> best = <span class="nu">0</span>, n = height.<span class="fn">size</span>();
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="nu">0</span>; i &lt; n; i++)
+        <span class="kw">for</span> (<span class="kw">int</span> j = i + <span class="nu">1</span>; j &lt; n; j++)
+            best = <span class="fn">max</span>(best, <span class="fn">min</span>(height[i], height[j]) * (j - i));
+    <span class="kw">return</span> best;
+}</pre>
+    <p class="body" style="margin-top:.75rem">For n = 10⁵, brute force makes ~5×10⁹ comparisons. The two-pointer approach makes exactly n−1.</p>
+  </div>
+</div>
+
+<!-- ═══ COMPLEXITY ═══ -->
+<div class="section">
+  <p class="sec-label">Step 6</p>
+  <p class="sec-title">Complexity</p>
+  <div class="cplx-grid" style="margin-bottom:1rem">
+    <div class="ccard">
+      <p class="ccard-l">Time complexity</p>
+      <p class="ccard-v">O(n)</p>
+      <p class="ccard-n">Each pointer moves inward at most n−1 times total. Single pass.</p>
+    </div>
+    <div class="ccard">
+      <p class="ccard-l">Space complexity</p>
+      <p class="ccard-v">O(1)</p>
+      <p class="ccard-n">Only <code>L</code>, <code>R</code>, <code>best</code>. No extra data structures.</p>
+    </div>
+  </div>
+  <div class="infobox" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+    <div>
+      <p style="font-size:12px;color:var(--text-danger);font-weight:500;margin:0 0 4px">Brute force</p>
+      <p style="font-size:13px;font-family:var(--mono);color:var(--text2);margin:0">Time: O(n²) — TLE</p>
+      <p style="font-size:13px;font-family:var(--mono);color:var(--text2);margin:0">Space: O(1)</p>
+    </div>
+    <div>
+      <p style="font-size:12px;color:var(--text-success);font-weight:500;margin:0 0 4px">Two pointers</p>
+      <p style="font-size:13px;font-family:var(--mono);color:var(--text2);margin:0">Time: O(n) ✓</p>
+      <p style="font-size:13px;font-family:var(--mono);color:var(--text2);margin:0">Space: O(1) ✓</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TAKEAWAY ═══ -->
+<div class="section">
+  <p class="sec-label">Take home message</p>
+  <p class="sec-title">What to remember for similar problems</p>
+  <div style="border-left:2px solid var(--border-info);padding-left:1rem">
+    <p class="body">Two pointers from opposite ends work whenever there is a <strong>monotonic trade-off</strong> between what L moving right gains and what R moving left gains. Here: shrinking the width is unavoidable, so always move the pointer that gives the height cap a chance to grow.</p>
+    <p class="body">This differs from 3Sum in two ways: <strong>no sort needed</strong> (the greedy works on any order), and the decision is based on relative heights rather than a sum comparison.</p>
+    <p class="body">Related problems using the same "move the worse side" greedy: Trapping Rain Water (the harder sibling — think about why it needs a different approach despite looking similar).</p>
+  </div>
+</div>
+
+<script>
+const EXPS = [
+  [1, 8, 6, 2, 5, 4, 8, 3, 7],
+  [1, 1],
+  [4, 3, 2, 1, 4]
+];
+
+let steps = [], cur = 0, timer = null;
+
+function genSteps(nums) {
+  const n = nums.length;
+  let best = 0;
+  const out = [];
+  const snap = (l, r, msg, phase, area, curBest) =>
+    out.push({ arr: [...nums], l, r, msg, phase, area, best: curBest });
+
+  snap(0, n - 1, `Array loaded. L=0, R=${n-1}. Starting two-pointer sweep.`, 'init', -1, 0);
+
+  let L = 0, R = n - 1;
+  while (L < R) {
+    const area = Math.min(nums[L], nums[R]) * (R - L);
+    const isBetter = area > best;
+    if (isBetter) best = area;
+
+    if (nums[L] < nums[R]) {
+      snap(L, R,
+        `area = min(${nums[L]},${nums[R]}) × ${R-L} = ${area}${isBetter ? ' ★ new max!' : ''}. h[L] < h[R] → move L right.`,
+        isBetter ? 'better' : 'movel', area, best);
+      L++;
+    } else if (nums[L] > nums[R]) {
+      snap(L, R,
+        `area = min(${nums[R]},${nums[L]}) × ${R-L} = ${area}${isBetter ? ' ★ new max!' : ''}. h[L] > h[R] → move R left.`,
+        isBetter ? 'better' : 'mover', area, best);
+      R--;
+    } else {
+      snap(L, R,
+        `area = min(${nums[L]},${nums[R]}) × ${R-L} = ${area}${isBetter ? ' ★ new max!' : ''}. h[L] == h[R] → move L right (either is valid).`,
+        isBetter ? 'better' : 'movel', area, best);
+      L++;
+    }
+  }
+  snap(-1, -1, `Done! Maximum area = ${best}.`, 'done', -1, best);
+  return out;
+}
+
+function render(s) {
+  const con = document.getElementById('arr-con');
+  con.innerHTML = '';
+  s.arr.forEach((v, idx) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'arr-wrap';
+
+    const idx_el = document.createElement('div');
+    idx_el.className = 'aidx';
+    idx_el.textContent = idx;
+
+    const cell = document.createElement('div');
+    cell.className = 'acell';
+    cell.textContent = v;
+    const isBetter = s.phase === 'better';
+    if (idx === s.l) cell.classList.add(isBetter ? 'af' : 'al');
+    if (idx === s.r && s.l !== s.r) cell.classList.add(isBetter ? 'af' : 'ar');
+
+    const lbl = document.createElement('div');
+    lbl.className = 'plbl';
+    const pts = [];
+    if (idx === s.l) pts.push({ t: 'L', c: 'pl' });
+    if (idx === s.r && s.l !== idx) pts.push({ t: 'R', c: 'pr' });
+    if (pts.length) {
+      lbl.className = 'plbl ' + pts.map(p => p.c).join(' ');
+      lbl.textContent = pts.map(p => p.t).join('/');
+    }
+
+    wrap.appendChild(idx_el);
+    wrap.appendChild(cell);
+    wrap.appendChild(lbl);
+    con.appendChild(wrap);
+  });
+
+  const phaseMap = { better: 'better', movel: 'movel', mover: 'mover', done: 'done', init: '' };
+  document.getElementById('step-panel').className = 'step-panel ' + (phaseMap[s.phase] || '');
+  document.getElementById('step-text').textContent = s.msg;
+
+  const curBox = document.getElementById('cur-box');
+  const curVal = document.getElementById('cur-val');
+  if (s.area >= 0) {
+    curVal.textContent = s.area;
+    curBox.classList.toggle('highlight', s.phase === 'better');
+  } else {
+    curVal.textContent = '—';
+    curBox.classList.remove('highlight');
+  }
+  document.getElementById('max-val').textContent = s.best;
+  document.getElementById('max-box').classList.toggle('highlight', s.phase === 'better' || s.phase === 'done');
+
+  document.getElementById('sctr').textContent = `Step ${cur + 1} / ${steps.length}`;
+  document.getElementById('bp').disabled = cur === 0;
+  document.getElementById('bn').disabled = cur === steps.length - 1;
+}
+
+function nextS() { if (cur < steps.length - 1) { cur++; render(steps[cur]); } else stopPlay(); }
+function prevS() { if (cur > 0) { cur--; render(steps[cur]); } }
+
+function togglePlay() {
+  if (timer) { stopPlay(); }
+  else {
+    document.getElementById('bplay').textContent = '⏸ Pause';
+    timer = setInterval(() => { if (cur < steps.length - 1) nextS(); else stopPlay(); }, 1100);
+  }
+}
+function stopPlay() {
+  clearInterval(timer); timer = null;
+  document.getElementById('bplay').textContent = '▶ Auto';
+}
+
+function loadEx(idx) {
+  stopPlay(); cur = 0;
+  [0, 1, 2].forEach(i => document.getElementById('ex' + i).classList.toggle('active', i === idx));
+  steps = genSteps(EXPS[idx]);
+  render(steps[0]);
+}
+
+function toggleCode() {
+  const block = document.getElementById('code-block');
+  const btn = document.getElementById('reveal-btn');
+  const open = block.classList.toggle('open');
+  btn.textContent = open ? '▼ Hide Code' : '▶ Reveal Code';
+}
+
+function switchTab(idx) {
+  [0, 1].forEach(i => {
+    document.getElementById('tab' + i).classList.toggle('active', i === idx);
+    document.getElementById('pane' + i).classList.toggle('active', i === idx);
+  });
+}
+
+loadEx(0);
+</script>
+</body>
+</html>
