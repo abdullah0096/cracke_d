@@ -179,6 +179,77 @@
     }
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+    /* ── CHECKBOX COLUMN ── */
+    .col-check { width: 32px; text-align: center; }
+    .row-check { cursor: pointer; accent-color: var(--text); width: 14px; height: 14px; }
+
+    /* ── ACTION BAR ── */
+    .action-bar {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: var(--text); color: var(--bg);
+      display: flex; align-items: center; gap: 14px; padding: 12px 28px;
+      z-index: 200; transform: translateY(100%); transition: transform .2s;
+    }
+    .action-bar.visible { transform: translateY(0); }
+    .action-bar-label { font-size: 13px; flex: 1; }
+    .action-bar-btn {
+      font-size: 13px; font-weight: 600; padding: 7px 20px; border-radius: var(--r);
+      border: none; background: var(--bg); color: var(--text);
+      cursor: pointer; white-space: nowrap;
+    }
+    .action-bar-btn:hover { background: var(--bg2); }
+    .action-bar-btn:disabled { opacity: .5; cursor: default; }
+    .action-bar-clear {
+      font-size: 12px; color: var(--bg2); background: none; border: none;
+      cursor: pointer; text-decoration: underline; padding: 0;
+    }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,.45);
+      display: flex; align-items: flex-start; justify-content: center;
+      z-index: 300; padding: 48px 16px; overflow-y: auto;
+    }
+    .modal-overlay.hidden { display: none; }
+    .modal {
+      background: var(--bg); border-radius: var(--r); width: 100%; max-width: 680px;
+      box-shadow: 0 8px 40px rgba(0,0,0,.25);
+    }
+    .modal-header {
+      display: flex; align-items: center; gap: 12px;
+      padding: 18px 22px 14px; border-bottom: 1px solid var(--border);
+    }
+    .modal-title { font-size: 15px; font-weight: 700; flex: 1; }
+    .modal-close {
+      font-size: 18px; background: none; border: none; cursor: pointer;
+      color: var(--text3); padding: 0 4px; line-height: 1;
+    }
+    .modal-close:hover { color: var(--text); }
+    .modal-body { padding: 18px 22px 24px; display: flex; flex-direction: column; gap: 20px; }
+    .plan-result { border: 0.5px solid var(--border); border-radius: var(--r); overflow: hidden; }
+    .plan-result-header {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 14px; background: var(--bg2); border-bottom: 1px solid var(--border);
+    }
+    .plan-result-name { font-size: 13px; font-weight: 600; flex: 1; }
+    .plan-result-status { font-size: 12px; }
+    .plan-result-body { padding: 12px 14px; }
+    .prompt-label { font-size: 11px; font-weight: 600; color: var(--text3);
+      text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+    .prompt-text {
+      font-family: var(--mono); font-size: 12px; line-height: 1.55;
+      background: var(--bg3); border-radius: 6px; padding: 10px 12px;
+      white-space: pre-wrap; word-break: break-word; max-height: 220px;
+      overflow-y: auto; border: 0.5px solid var(--border); margin-bottom: 8px;
+    }
+    .copy-btn {
+      font-size: 12px; padding: 4px 14px; border-radius: 6px;
+      border: 0.5px solid var(--border); background: var(--bg2);
+      color: var(--text2); cursor: pointer; font-weight: 500;
+    }
+    .copy-btn:hover { background: var(--bg3); }
+    .copy-btn.copied { background: var(--bg-success); color: var(--text-success); border-color: var(--border-success); }
+
     /* ── EMPTY STATE ── */
     .empty-state {
       text-align: center; padding: 60px 20px; color: var(--text3); font-size: 14px;
@@ -250,9 +321,63 @@
 
 <div id="toast"></div>
 
+<!-- ── ACTION BAR ── -->
+<div class="action-bar" id="action-bar">
+  <span class="action-bar-label" id="action-label">0 problems selected</span>
+  <button class="action-bar-clear" onclick="clearSelection()">Clear</button>
+  <button class="action-bar-btn" id="gen-btn" onclick="generatePlans()">Generate Plan</button>
+</div>
+
+<!-- ── MODAL ── -->
+<div class="modal-overlay hidden" id="modal-overlay" onclick="handleOverlayClick(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-title">Plans generated</span>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
 <script>
 let ALL = [];
 let filters = { search: '', topic: '', diff: '', status: '', lesson: '' };
+const SELECTED = new Set();
+
+// Skill files that currently exist on disk (update when PLAN-008 adds more)
+const EXISTING_SKILL_FILES = new Set([
+  'skills/ds/array.md',
+  'skills/patterns/two_pointers.md',
+]);
+
+// Topic → { ds: [...paths], patterns: [...paths] }
+const TOPIC_SKILL_MAP = {
+  'Arrays':            { ds: ['skills/ds/array.md'], patterns: ['skills/patterns/two_pointers.md'] },
+  'Sliding Window':    { ds: ['skills/ds/array.md'], patterns: ['skills/patterns/sliding_window.md'] },
+  'Binary Search':     { ds: ['skills/ds/array.md'], patterns: ['skills/patterns/binary_search.md'] },
+  'Linked Lists':      { ds: ['skills/ds/linked_list.md'], patterns: [] },
+  'Trees':             { ds: ['skills/ds/binary_tree.md'], patterns: ['skills/patterns/bfs_dfs.md'] },
+  'BST':               { ds: ['skills/ds/binary_tree.md'], patterns: ['skills/patterns/binary_search.md'] },
+  'Graphs':            { ds: ['skills/ds/graph.md'], patterns: ['skills/patterns/bfs_dfs.md'] },
+  'Heaps':             { ds: ['skills/ds/heap.md'], patterns: [] },
+  'Stack':             { ds: ['skills/ds/stack.md'], patterns: [] },
+  'Tries':             { ds: ['skills/ds/trie.md'], patterns: [] },
+  'Backtracking':      { ds: ['skills/ds/array.md'], patterns: ['skills/patterns/backtracking.md'] },
+  'Greedy':            { ds: ['skills/ds/array.md'], patterns: [] },
+  'DP / Greedy':       { ds: ['skills/ds/array.md'], patterns: ['skills/patterns/dynamic_programming.md'] },
+  'DP — 0/1 Knapsack': { ds: ['skills/ds/array.md'], patterns: ['skills/patterns/dynamic_programming.md'] },
+  'DP — 1D':           { ds: ['skills/ds/array.md'], patterns: ['skills/patterns/dynamic_programming.md'] },
+  'DP — 2D':           { ds: ['skills/ds/array.md'], patterns: ['skills/patterns/dynamic_programming.md'] },
+  'DP — Grid':         { ds: ['skills/ds/array.md'], patterns: ['skills/patterns/dynamic_programming.md'] },
+  'DP — Interval':     { ds: ['skills/ds/array.md'], patterns: ['skills/patterns/dynamic_programming.md'] },
+  'DP — Palindrome':   { ds: ['skills/ds/array.md'], patterns: ['skills/patterns/dynamic_programming.md'] },
+  'DP — Stock':        { ds: ['skills/ds/array.md'], patterns: ['skills/patterns/dynamic_programming.md'] },
+  'DP — Subsequence':  { ds: ['skills/ds/array.md'], patterns: ['skills/patterns/dynamic_programming.md'] },
+  'DP — Unbounded':    { ds: ['skills/ds/array.md'], patterns: ['skills/patterns/dynamic_programming.md'] },
+  'Design':            { ds: [], patterns: [] },
+  'Math':              { ds: [], patterns: [] },
+  'Bits':              { ds: [], patterns: [] },
+};
 
 // ── DATA LOAD ─────────────────────────────────────────────────────────────
 async function init() {
@@ -374,6 +499,7 @@ function renderTable(visible) {
     const tbl = document.createElement('table');
     tbl.className = 'prob-table';
     tbl.innerHTML = `<thead><tr>
+      <th class="col-check"><input type="checkbox" class="row-check" id="chk-all-${CSS.escape(sec)}" title="Select all in section"></th>
       <th class="col-order">#</th>
       <th class="col-lc">LC</th>
       <th class="col-name">Problem</th>
@@ -382,6 +508,15 @@ function renderTable(visible) {
       <th class="col-status">Status</th>
       <th class="col-lesson">Lesson</th>
     </tr></thead>`;
+    // Wire up section select-all checkbox
+    const allChk = tbl.querySelector('thead .row-check');
+    allChk.checked = rows.every(p => SELECTED.has(p.slug));
+    allChk.addEventListener('change', () => {
+      rows.forEach(p => toggleRowCheck(p.slug, allChk.checked, false));
+      // Sync visible row checkboxes in this tbody
+      tbl.querySelectorAll('tbody .row-check').forEach(c => c.checked = allChk.checked);
+      updateActionBar();
+    });
 
     const tbody = document.createElement('tbody');
     for (const p of rows) {
@@ -407,6 +542,7 @@ function buildRow(p) {
     : `<span style="font-size:12px;color:var(--text3)">—</span>`;
 
   tr.innerHTML = `
+    <td class="col-check"></td>
     <td class="col-order">${p.order}</td>
     <td class="col-lc">${p.lc_num}</td>
     <td class="col-name">
@@ -417,7 +553,14 @@ function buildRow(p) {
     <td class="col-status"></td>
     <td class="col-lesson">${lessonCell}</td>`;
 
-  // Build toggle button (not via innerHTML to attach handler safely)
+  // Checkbox
+  const cb = document.createElement('input');
+  cb.type = 'checkbox'; cb.className = 'row-check';
+  cb.checked = SELECTED.has(p.slug);
+  cb.addEventListener('change', () => toggleRowCheck(p.slug, cb.checked));
+  tr.querySelector('.col-check').appendChild(cb);
+
+  // Status toggle button
   const btn = document.createElement('button');
   btn.className = 'status-toggle ' + (p.status === 'done' ? 'is-done' : 'is-new');
   btn.textContent = p.status === 'done' ? '✓ Done' : 'New';
@@ -477,6 +620,218 @@ function toggleSection(hdr) {
   if (!body) return;
   const collapsed = hdr.classList.toggle('collapsed');
   body.style.display = collapsed ? 'none' : '';
+}
+
+// ── SELECTION ─────────────────────────────────────────────────────────────
+function toggleRowCheck(slug, checked, doUpdate = true) {
+  if (checked) SELECTED.add(slug); else SELECTED.delete(slug);
+  if (doUpdate) updateActionBar();
+}
+
+function updateActionBar() {
+  const n = SELECTED.size;
+  const bar = document.getElementById('action-bar');
+  document.getElementById('action-label').textContent =
+    `${n} problem${n !== 1 ? 's' : ''} selected`;
+  bar.classList.toggle('visible', n > 0);
+}
+
+function clearSelection() {
+  SELECTED.clear();
+  document.querySelectorAll('.row-check').forEach(c => c.checked = false);
+  updateActionBar();
+}
+
+// ── PLAN GENERATION ───────────────────────────────────────────────────────
+function topicToSkills(topic) {
+  return TOPIC_SKILL_MAP[topic] || { ds: [], patterns: [] };
+}
+
+function buildPlanMd(p) {
+  const { ds, patterns } = topicToSkills(p.topic);
+  const allSkills = [...ds, ...patterns];
+
+  const dsLines = ds.length
+    ? ds.map(f => `- **DS:** ${f.split('/').pop().replace('.md','').replace(/_/g,' ')} → load \`${f}\``).join('\n')
+    : '- **DS:** (identify from problem)';
+  const patLines = patterns.length
+    ? patterns.map(f => `- **Pattern:** ${f.split('/').pop().replace('.md','').replace(/_/g,' ')} → load \`${f}\``).join('\n')
+    : '- **Pattern:** (identify from problem)';
+  const skillList = allSkills.length
+    ? allSkills.map((f, i) => `${i+1}. \`${f}\``).join('\n')
+    : '(no skill files mapped for this topic yet — add manually)';
+
+  return `# Lesson Plan: ${p.name} (LC #${p.lc_num})
+
+## Problem
+- **Name:** ${p.name}
+- **Number:** ${p.lc_num}
+- **Link:** ${p.url}
+- **Difficulty:** ${p.difficulty}
+- **Topic:** ${p.topic}
+
+## Data structures & patterns
+${dsLines}
+${patLines}
+
+## Skill files to load into context
+${skillList}
+
+## Output file
+\`lessons/${p.slug}/lesson.html\` — self-contained, offline-capable, no CDN dependencies.
+
+## Lesson sections (produce all of these)
+
+### 1. Intuition
+[Explain the key insight that makes this approach work over brute force. Cover: brute-force cost, the invariant or structure that enables the optimal approach, and why the pattern applies here.]
+
+### 2. Animated dry run
+[Choose 2–3 representative inputs (one typical, one edge, one tricky). Walk through every step: data structure state, pointer/variable positions, decision made, result update. Use the visual conventions from the DS skill file.]
+
+### 3. Corner cases
+| Case | Input | Expected | Why |
+|---|---|---|---|
+| Empty input | ... | ... | ... |
+| Single element | ... | ... | ... |
+| All same value | ... | ... | ... |
+| [add more relevant cases] | ... | ... | ... |
+
+### 4. Code (C++ — revealed after attempt)
+[Canonical C++ solution. Include type declarations, one comment per logical step, complexity analysis at the end. Code hidden behind "Reveal Code" toggle by default.]
+
+### 5. Approaches (two tabs)
+**Tab 1 — [Primary approach name]**
+Time: O(?). Space: O(?).
+[Brief description — why this complexity, what the key insight is.]
+
+**Tab 2 — [Alternative approach name]**
+Time: O(?). Space: O(?).
+[Brief description. Provide code if it's concise; otherwise a text sketch.]
+
+## Quality bar
+Follow the visual conventions in the skill files and match the style of existing lessons:
+- Self-contained HTML/CSS/JS, no CDN dependencies
+- \`.panels-fixed\` layout (grid-template-rows: 175px 120px) to prevent control shift
+- Formula breakdown panel showing variable values + full substitution per step
+- Step panel split: \`.step-what\` (computed result) + \`.step-why\` (decision reasoning)
+- Keyboard shortcuts: ← → Space R/Esc
+- ↺ Reset button, Reveal Code toggle (hidden by default), approach tabs
+`;
+}
+
+function buildPrompt(p) {
+  const { ds, patterns } = topicToSkills(p.topic);
+  const allSkills = [...ds, ...patterns];
+  const existingSkills = allSkills.filter(f => EXISTING_SKILL_FILES.has(f));
+  const missingSkills  = allSkills.filter(f => !EXISTING_SKILL_FILES.has(f));
+
+  const fileLines = [
+    `lessons/${p.slug}/plan.md`,
+    ...existingSkills,
+  ].map(f => `  ${f}`).join('\n');
+
+  const missingNote = missingSkills.length
+    ? `\nNote: these skill files are not yet authored (PLAN-008) — omit them for now:\n${missingSkills.map(f => `  ${f}`).join('\n')}`
+    : '';
+
+  return `Read the following files into your context, then generate the lesson HTML:
+
+${fileLines}${missingNote}
+
+Generate: lessons/${p.slug}/lesson.html
+
+The lesson must be:
+- Self-contained HTML/CSS/JS (no CDN, everything inline)
+- Visual style: warm grey background (#efede8), dark near-black text, same CSS variables as existing lessons
+- .panels-fixed layout (grid-template-rows: 175px 120px) to prevent control shift on content resize
+- Formula breakdown panel with full per-step substitution (show variable name + index + value)
+- Step panel split: .step-what (computed result this step) + .step-why (decision / greedy reasoning)
+- Keyboard shortcuts: ← → for prev/next, Space for auto-play, R or Esc for reset
+- ↺ Reset button, Reveal Code toggle (hidden by default), tabs for multiple approaches
+- Follow all animation rules and visual conventions from the skill files`;
+}
+
+async function generatePlans() {
+  const btn = document.getElementById('gen-btn');
+  btn.disabled = true;
+  btn.textContent = 'Generating…';
+
+  const problems = ALL.filter(p => SELECTED.has(p.slug));
+  const results = [];
+
+  for (const p of problems) {
+    const content = buildPlanMd(p);
+    try {
+      const res = await fetch('/api/write', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ path: `lessons/${p.slug}/plan.md`, content })
+      });
+      const data = await res.json();
+      results.push({ p, ok: data.ok, error: data.error || null });
+    } catch (e) {
+      results.push({ p, ok: false, error: e.message });
+    }
+  }
+
+  btn.disabled = false;
+  btn.textContent = 'Generate Plan';
+  showModal(results);
+}
+
+function showModal(results) {
+  const ok = results.filter(r => r.ok).length;
+  document.getElementById('modal-title').textContent =
+    `Plan${ok !== 1 ? 's' : ''} created for ${ok} of ${results.length} problem${results.length !== 1 ? 's' : ''}`;
+
+  const body = document.getElementById('modal-body');
+  body.innerHTML = '';
+
+  for (const { p, ok: writeOk, error } of results) {
+    const block = document.createElement('div');
+    block.className = 'plan-result';
+
+    const statusIcon = writeOk ? '✓' : '✗';
+    const statusColor = writeOk ? 'var(--text-success)' : 'var(--text-danger)';
+    const statusText = writeOk ? 'plan.md created' : `failed: ${error}`;
+    const prompt = writeOk ? buildPrompt(p) : null;
+
+    block.innerHTML = `
+      <div class="plan-result-header">
+        <span class="plan-result-name">${p.name} <span style="font-weight:400;color:var(--text3)">LC #${p.lc_num}</span></span>
+        <span class="plan-result-status" style="color:${statusColor}">${statusIcon} ${statusText}</span>
+      </div>
+      ${writeOk ? `
+      <div class="plan-result-body">
+        <div class="prompt-label">Claude prompt — paste in VS Code</div>
+        <div class="prompt-text">${escHtml(prompt)}</div>
+        <button class="copy-btn" onclick="copyText(this, ${JSON.stringify(prompt)})">Copy prompt</button>
+      </div>` : ''}`;
+
+    body.appendChild(block);
+  }
+
+  document.getElementById('modal-overlay').classList.remove('hidden');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.add('hidden');
+}
+
+function handleOverlayClick(e) {
+  if (e.target === document.getElementById('modal-overlay')) closeModal();
+}
+
+function escHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function copyText(btn, text) {
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy prompt'; btn.classList.remove('copied'); }, 1800);
+  }).catch(() => showToast('Copy failed — select text manually', true));
 }
 
 // ── PILL GROUPS ───────────────────────────────────────────────────────────
