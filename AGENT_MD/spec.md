@@ -14,8 +14,8 @@
 ## Current Focus
 <!-- The agent updates this at the start of each session. -->
 
-- **PLAN-002 complete (pending user go/no-go on lesson quality — G7).** `skills/ds/array.md`, `skills/patterns/two_pointers.md`, `lessons/3sum/plan.md`, and `lessons/3sum/lesson.html` committed. Lesson is offline-capable, interactive, and matches reference structure.
-- **Next:** User reviews `lessons/3sum/lesson.html` against `referenceHTML/three_sum_interactive_lesson.html` and issues go/no-go. If go: begin PLAN-003 (validate skill reuse on Container With Most Water, LC #11).
+- **PLAN-002 ✅ complete.** 3Sum lesson approved by user. Style confirmed: warm grey bg, dark text, C++ code, 15px body font.
+- **Next:** PLAN-003 — validate skill reuse on Container With Most Water (LC #11, Arrays, Medium). Use unchanged `array.md` + `two_pointers.md`.
 
 ---
 
@@ -162,7 +162,7 @@ Mostly greenfield with one important asset: `problems/finalrepList.HTML` — a c
 | # | Feature | Status | Priority | Notes |
 |---|---|---|---|---|
 | 0 | Pre-Work: Setup | ✅ | P0 | git init, dirs, Python 3.13 confirmed — PLAN-001/REPORT-001 |
-| 1 | **POC: end-to-end lesson on 1 problem (3Sum)** | ⏳ | P0 | Files committed (PLAN-002/REPORT-002). Pending user go/no-go quality review (G7). |
+| 1 | **POC: end-to-end lesson on 1 problem (3Sum)** | ✅ | P0 | PLAN-002/REPORT-002 complete. Lesson approved by user 2026-05-07. |
 | 2 | **POC: validate skill reuse on a 2nd problem** | [ ] | P0 | Pick a 2nd problem using the same skills; lesson generated using the *unchanged* skill files |
 | 3 | Parse `problems/finalrepList.HTML` → `data/problems.json` | [ ] | P0 | One-shot Python stdlib script; preserves order, LC#, name, link, topic, difficulty, status |
 | 4 | Dashboard skeleton (read-only) | [ ] | P0 | Renders problems, DS skills, pattern skills from disk |
