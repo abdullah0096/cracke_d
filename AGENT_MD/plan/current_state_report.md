@@ -16,6 +16,14 @@
   - Key files created/modified
 -->
 
+## Update — 2026-05-07 [PLAN-007: Plan Generation + Copy-Paste Prompt — Completed]
+- `dashboard/index.html`: checkbox column per row + per-section select-all checkbox
+- Sticky action bar appears when ≥1 problem checked; "Generate Plan" button
+- `generatePlans()`: POSTs `lessons/<slug>/plan.md` via `POST /api/write` for each selected problem
+- `buildPlanMd()`: generates plan template with problem metadata, DS+patterns inferred from `TOPIC_SKILL_MAP` (25 topics mapped), skill-file list, 5 lesson-section outlines, quality bar
+- `buildPrompt()`: ready-to-paste Claude prompt listing only existing skill files; missing ones noted as PLAN-008
+- Modal shows per-problem write status + copy-able prompt; REPORT-007 written
+
 ## Update — 2026-05-07 [PLAN-006: Python File-Writer Service — Completed]
 - `scripts/server.py` written: 115 lines, stdlib only; subclasses `SimpleHTTPRequestHandler` with `directory=PROJECT_ROOT`
 - `PATCH /api/status` — reads `data/problems.json`, updates slug's status, writes back atomically under lock
@@ -149,7 +157,7 @@ This file is the import source for `scripts/import_problems.py` → `data/proble
 | 3 — Parse HTML → JSON | PLAN-004 | ✅ Complete |
 | 4 — Dashboard skeleton | PLAN-005 | ✅ Complete |
 | 5 — Python file-writer | PLAN-006 | ✅ Complete |
-| 6 — Plan generation + prompt | PLAN-007 | ⬜ Not started |
+| 6 — Plan generation + prompt | PLAN-007 | ✅ Complete |
 | 7 — Bulk skills authoring | PLAN-008 | ⬜ Not started |
 | 8 — Lesson viewer + status + add-by-link | PLAN-009 | ⬜ Not started |
 
