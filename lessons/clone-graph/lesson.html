@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Clone Graph — crack_d</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#efede8;color:#2c2825;font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh}
+header{padding:18px 32px 14px;border-bottom:1px solid #d8d3cc}
+h1{font-size:1.35rem;font-weight:700;letter-spacing:-.3px}
+.badge{display:inline-block;font-size:.72rem;font-weight:600;padding:2px 9px;border-radius:20px;margin-left:10px;vertical-align:middle;background:#f0c040;color:#5a4a00}
+.lc-link{font-size:.78rem;color:#888;text-decoration:none;margin-left:12px;vertical-align:middle}
+.lc-link:hover{color:#555}
+.tabs{display:flex;gap:0;padding:0 32px;border-bottom:1px solid #d8d3cc;background:#e8e4de}
+.tab{padding:9px 20px;font-size:.82rem;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;color:#888;transition:color .15s}
+.tab.active{color:#2c2825;border-bottom-color:#2c2825}
+.code-panel{padding:18px 32px;background:#1e1c1a;display:none;overflow-x:auto}
+.code-panel.active{display:block}
+pre{font-size:.8rem;line-height:1.6;font-family:'Fira Code','Cascadia Code',monospace;color:#ccc}
+.kw{color:#c792ea}.tp{color:#82aaff}.cm{color:#546e7a;font-style:italic}.fn{color:#82aaff}.str{color:#c3e88d}.nm{color:#f78c6c}
+
+.viz-area{padding:16px 32px 0;display:flex;gap:16px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+.graph-section{display:flex;flex-direction:column;gap:6px}
+.gs-label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#999}
+svg.graph{width:200px;height:200px;border:1px solid #d0cbc4;border-radius:8px;background:#faf8f5}
+.map-section{flex:1;max-width:220px;background:#faf8f5;border:1px solid #d0cbc4;border-radius:8px;padding:12px}
+.ms-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#999;margin-bottom:6px}
+.map-rows{display:flex;flex-direction:column;gap:5px}
+.map-row{display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:5px;font-size:.82rem;font-family:'Fira Code',monospace;background:#efede8}
+.map-row.active{background:#fff8dc}
+.map-key{font-weight:700;color:#2c2825;width:20px}
+.map-arr{color:#aaa}
+.map-val{font-weight:700;color:#5cb85c}
+
+.node-orig{fill:#d4cfc9;stroke:#b0aba4}
+.node-active{fill:#f0c040;stroke:#d4a800}
+.node-cached{fill:#e8d8a0;stroke:#c8b060}
+.node-done{fill:#5cb85c;stroke:#3a9a3a}
+.node-clone{fill:#6ab0e8;stroke:#4090c8}
+.edge-orig{stroke:#c0bbb4;stroke-width:2;fill:none}
+.edge-clone{stroke:#6ab0e8;stroke-width:2;fill:none;stroke-dasharray:5 3}
+.nlabel{font-size:13px;font-weight:700;fill:#fff;dominant-baseline:central;text-anchor:middle;pointer-events:none}
+.nlabel.dark{fill:#2c2825}
+
+.panels-fixed{display:grid;grid-template-rows:175px 120px;gap:0;padding:12px 32px 20px}
+.panel{border:1px solid #d0cbc4;border-radius:8px;padding:14px 18px;background:#faf8f5;overflow:hidden}
+.panel+.panel{border-top:none;border-radius:0 0 8px 8px}
+.panel:first-child{border-radius:8px 8px 0 0}
+.panel-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#999;margin-bottom:8px}
+.formula-grid{display:flex;flex-direction:column;gap:5px}
+.formula-row{display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:5px;border:1px solid transparent;transition:background .2s,border-color .2s;font-size:.8rem;font-family:'Fira Code','Cascadia Code',monospace}
+.formula-row.highlight{background:#fff8dc;border-color:#f0c040}
+.formula-row .label{font-size:.68rem;font-weight:700;color:#aaa;width:70px;flex-shrink:0}
+.formula-row .expr{color:#2c2825;flex:1}
+.formula-row .val{margin-left:auto;font-weight:700;color:#c0392b;min-width:80px;text-align:right}
+.step-split{display:grid;grid-template-columns:1fr 1fr;gap:12px;height:100%}
+.step-what,.step-why{display:flex;flex-direction:column;gap:4px}
+.step-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#999}
+.step-text{font-size:.86rem;line-height:1.45;color:#2c2825}
+.controls{display:flex;align-items:center;gap:12px;padding:10px 32px 16px}
+.btn{padding:7px 18px;border:1px solid #c0bbb4;border-radius:6px;background:#faf8f5;cursor:pointer;font-size:.82rem;font-weight:600;color:#2c2825;transition:background .12s}
+.btn:hover{background:#efede8}
+.btn:disabled{opacity:.35;cursor:default}
+.progress{font-size:.78rem;color:#999;margin-left:auto}
+.hint{font-size:.74rem;color:#bbb;margin-left:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Clone Graph <span class="badge">Medium</span>
+    <a class="lc-link" href="https://leetcode.com/problems/clone-graph/" target="_blank">#133 ↗</a>
+  </h1>
+</header>
+<div class="tabs">
+  <div class="tab active" onclick="showTab(0)">DFS + HashMap — O(V+E) / O(V)</div>
+  <div class="tab" onclick="showTab(1)">BFS + HashMap — O(V+E) / O(V)</div>
+</div>
+<div class="code-panel active" id="tab0">
+<pre><span class="tp">Node</span>* <span class="fn">cloneGraph</span>(<span class="tp">Node</span>* node,
+    unordered_map&lt;<span class="tp">Node</span>*,<span class="tp">Node</span>*&gt;&amp; visited) {
+    <span class="kw">if</span> (!node) <span class="kw">return</span> <span class="kw">nullptr</span>;
+    <span class="kw">if</span> (visited.count(node)) <span class="kw">return</span> visited[node]; <span class="cm">// already cloned</span>
+    <span class="tp">Node</span>* clone = <span class="kw">new</span> <span class="tp">Node</span>(node-&gt;val);
+    visited[node] = clone;                          <span class="cm">// register BEFORE recursion</span>
+    <span class="kw">for</span> (<span class="tp">Node</span>* nb : node-&gt;neighbors)
+        clone-&gt;neighbors.push_back(<span class="fn">cloneGraph</span>(nb, visited));
+    <span class="kw">return</span> clone;
+}</pre>
+</div>
+<div class="code-panel" id="tab1">
+<pre><span class="tp">Node</span>* <span class="fn">cloneGraph</span>(<span class="tp">Node</span>* node) {
+    <span class="kw">if</span> (!node) <span class="kw">return</span> <span class="kw">nullptr</span>;
+    unordered_map&lt;<span class="tp">Node</span>*,<span class="tp">Node</span>*&gt; visited;
+    queue&lt;<span class="tp">Node</span>*&gt; q;
+    visited[node] = <span class="kw">new</span> <span class="tp">Node</span>(node-&gt;val);
+    q.push(node);
+    <span class="kw">while</span> (!q.empty()) {
+        <span class="kw">auto</span> cur = q.front(); q.pop();
+        <span class="kw">for</span> (<span class="tp">Node</span>* nb : cur-&gt;neighbors) {
+            <span class="kw">if</span> (!visited.count(nb)) {
+                visited[nb] = <span class="kw">new</span> <span class="tp">Node</span>(nb-&gt;val);
+                q.push(nb);
+            }
+            visited[cur]-&gt;neighbors.push_back(visited[nb]);
+        }
+    }
+    <span class="kw">return</span> visited[node];
+}</pre>
+</div>
+
+<!-- Graph: 1-2-3-4-1 (square cycle). Positions: 1:top-left,2:top-right,3:bottom-right,4:bottom-left -->
+<div class="viz-area">
+  <div class="graph-section">
+    <div class="gs-label">Original Graph</div>
+    <svg class="graph" viewBox="0 0 200 200">
+      <line x1="50" y1="50" x2="150" y2="50" class="edge-orig"/>
+      <line x1="150" y1="50" x2="150" y2="150" class="edge-orig"/>
+      <line x1="150" y1="150" x2="50" y2="150" class="edge-orig"/>
+      <line x1="50" y1="150" x2="50" y2="50" class="edge-orig"/>
+      <circle id="n1" cx="50"  cy="50"  r="22" class="node-orig" stroke-width="2"/>
+      <circle id="n2" cx="150" cy="50"  r="22" class="node-orig" stroke-width="2"/>
+      <circle id="n3" cx="150" cy="150" r="22" class="node-orig" stroke-width="2"/>
+      <circle id="n4" cx="50"  cy="150" r="22" class="node-orig" stroke-width="2"/>
+      <text class="nlabel dark" x="50"  y="50">1</text>
+      <text class="nlabel dark" x="150" y="50">2</text>
+      <text class="nlabel dark" x="150" y="150">3</text>
+      <text class="nlabel dark" x="50"  y="150">4</text>
+    </svg>
+  </div>
+  <div class="map-section">
+    <div class="ms-label">visited map (orig → clone)</div>
+    <div class="map-rows" id="map-rows">
+      <div style="color:#bbb;font-size:.8rem">empty</div>
+    </div>
+  </div>
+  <div class="graph-section">
+    <div class="gs-label">Cloned Graph</div>
+    <svg class="graph" viewBox="0 0 200 200">
+      <line id="ce12" x1="50" y1="50" x2="150" y2="50" class="edge-clone" opacity="0"/>
+      <line id="ce23" x1="150" y1="50" x2="150" y2="150" class="edge-clone" opacity="0"/>
+      <line id="ce34" x1="150" y1="150" x2="50" y2="150" class="edge-clone" opacity="0"/>
+      <line id="ce41" x1="50" y1="150" x2="50" y2="50" class="edge-clone" opacity="0"/>
+      <circle id="c1" cx="50"  cy="50"  r="22" fill="#e8e4de" stroke="#d0cbc4" stroke-width="2" opacity="0"/>
+      <circle id="c2" cx="150" cy="50"  r="22" fill="#e8e4de" stroke="#d0cbc4" stroke-width="2" opacity="0"/>
+      <circle id="c3" cx="150" cy="150" r="22" fill="#e8e4de" stroke="#d0cbc4" stroke-width="2" opacity="0"/>
+      <circle id="c4" cx="50"  cy="150" r="22" fill="#e8e4de" stroke="#d0cbc4" stroke-width="2" opacity="0"/>
+      <text id="ct1" class="nlabel" x="50"  y="50"  opacity="0">1'</text>
+      <text id="ct2" class="nlabel" x="150" y="50"  opacity="0">2'</text>
+      <text id="ct3" class="nlabel" x="150" y="150" opacity="0">3'</text>
+      <text id="ct4" class="nlabel" x="50"  y="150" opacity="0">4'</text>
+    </svg>
+  </div>
+</div>
+
+<div class="panels-fixed">
+  <div class="panel">
+    <div class="panel-label">Formula</div>
+    <div class="formula-grid">
+      <div class="formula-row" id="f0"><span class="label">cached?</span><span class="expr">if (visited.count(node)) return visited[node]</span><span class="val" id="fv0"></span></div>
+      <div class="formula-row" id="f1"><span class="label">clone</span><span class="expr">clone = new Node(val); visited[node]=clone</span><span class="val" id="fv1"></span></div>
+      <div class="formula-row" id="f2"><span class="label">recurse</span><span class="expr">for each neighbor: clone.nb += dfs(nb)</span><span class="val" id="fv2"></span></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="step-split">
+      <div class="step-what"><div class="step-label">What</div><div class="step-text" id="step-what">—</div></div>
+      <div class="step-why"><div class="step-label">Why</div><div class="step-text" id="step-why">—</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="btn" id="btn-prev" onclick="move(-1)" disabled>← Prev</button>
+  <button class="btn" id="btn-next" onclick="move(1)">Next →</button>
+  <button class="btn" onclick="reset()">R Reset</button>
+  <span class="progress" id="progress">Step 1 / 6</span>
+  <span class="hint">← → Space R</span>
+</div>
+
+<script>
+const NCLS={orig:'node-orig',active:'node-active',cached:'node-cached',done:'node-done'};
+const steps=[
+  {
+    nc:{n1:'active',n2:'orig',n3:'orig',n4:'orig'},
+    clones:{c1:true,c2:false,c3:false,c4:false},
+    edges:{ce12:false,ce23:false,ce34:false,ce41:false},
+    mapEntries:[{k:1,v:"1'",active:true}],
+    hl:[1],fvals:{0:'',1:'create 1\'',2:''},
+    what:"DFS(1): not in map. Create clone 1'. Register: visited[1]=1'. Now recurse into neighbors [2,4].",
+    why:"Register BEFORE recursing to handle cycles: if we encounter node 1 again as a neighbor, it's already in the map."
+  },
+  {
+    nc:{n1:'done',n2:'active',n3:'orig',n4:'orig'},
+    clones:{c1:true,c2:true,c3:false,c4:false},
+    edges:{ce12:false,ce23:false,ce34:false,ce41:false},
+    mapEntries:[{k:1,v:"1'"},{k:2,v:"2'",active:true}],
+    hl:[1,2],fvals:{0:'',1:'create 2\'',2:'processing 2\'s neighbors'},
+    what:"DFS(2): not in map. Create 2'. Recurse neighbors [1,3]. DFS(1) → cached → return 1'.",
+    why:"The cached check (visited.count(node)) short-circuits at 1 instead of looping forever. This handles the undirected cycle."
+  },
+  {
+    nc:{n1:'done',n2:'done',n3:'active',n4:'orig'},
+    clones:{c1:true,c2:true,c3:true,c4:false},
+    edges:{ce12:true,ce23:false,ce34:false,ce41:false},
+    mapEntries:[{k:1,v:"1'"},{k:2,v:"2'"},{k:3,v:"3'",active:true}],
+    hl:[1,2],fvals:{0:'1→cached',1:'create 3\'',2:'1\' added as 2\'s neighbor'},
+    what:"DFS(3): create 3'. Edge 1'--2' now complete. DFS(3)'s neighbors: [2,4].",
+    why:"2'→1' edge is wired when DFS(1) returns 1' to the loop processing node 2's neighbors."
+  },
+  {
+    nc:{n1:'done',n2:'done',n3:'done',n4:'active'},
+    clones:{c1:true,c2:true,c3:true,c4:true},
+    edges:{ce12:true,ce23:true,ce34:false,ce41:false},
+    mapEntries:[{k:1,v:"1'"},{k:2,v:"2'"},{k:3,v:"3'"},{k:4,v:"4'",active:true}],
+    hl:[1,2],fvals:{0:'2→cached',1:'create 4\'',2:'2\' added as 3\'s neighbor'},
+    what:"DFS(4): create 4'. Edge 2'--3' complete. DFS(4)'s neighbors: [1,3].",
+    why:"DFS(2) returns cached 2'. Each time a cached node is returned, we're wiring an edge in the clone graph without re-exploring."
+  },
+  {
+    nc:{n1:'done',n2:'done',n3:'done',n4:'done'},
+    clones:{c1:true,c2:true,c3:true,c4:true},
+    edges:{ce12:true,ce23:true,ce34:true,ce41:true},
+    mapEntries:[{k:1,v:"1'"},{k:2,v:"2'"},{k:3,v:"3'"},{k:4,v:"4'"}],
+    hl:[0,2],fvals:{0:'all cached',1:'',2:'all edges wired'},
+    what:"DFS(1)→1' (cached), DFS(3)→3' (cached). All edges complete. Return 1' as root of clone.",
+    why:"Every node was visited exactly once. Every edge is duplicated exactly once (each direction). Clone is structurally identical to original."
+  },
+  {
+    nc:{n1:'done',n2:'done',n3:'done',n4:'done'},
+    clones:{c1:true,c2:true,c3:true,c4:true},
+    edges:{ce12:true,ce23:true,ce34:true,ce41:true},
+    mapEntries:[{k:1,v:"1'"},{k:2,v:"2'"},{k:3,v:"3'"},{k:4,v:"4'"}],
+    hl:[],fvals:{0:'',1:'',2:''},
+    what:"Clone complete. Original: 1--2--3--4--1. Clone: 1'--2'--3'--4'--1'. Separate objects, same structure.",
+    why:"The map approach works for any graph (cyclic or not). Without it, cycles cause infinite recursion."
+  }
+];
+
+let cur=0;
+function render(){
+  const s=steps[cur];
+  ['n1','n2','n3','n4'].forEach(id=>document.getElementById(id).className.baseVal=NCLS[s.nc[id]]||NCLS.orig);
+  ['c1','c2','c3','c4'].forEach(id=>{
+    const el=document.getElementById(id);
+    const txt=document.getElementById('c'+id.slice(1).replace('c','ct'));
+    const show=s.clones[id];
+    el.setAttribute('opacity',show?'1':'0');
+    el.setAttribute('fill','#6ab0e8');
+    el.setAttribute('stroke','#4090c8');
+    document.getElementById('ct'+id.slice(1)).setAttribute('opacity',show?'1':'0');
+  });
+  ['ce12','ce23','ce34','ce41'].forEach(id=>{
+    document.getElementById(id).setAttribute('opacity',s.edges[id]?'1':'0');
+  });
+  document.getElementById('map-rows').innerHTML=s.mapEntries.length?
+    s.mapEntries.map(e=>`<div class="map-row${e.active?' active':''}"><span class="map-key">${e.k}</span><span class="map-arr">→</span><span class="map-val">${e.v}</span></div>`).join('')
+    :'<div style="color:#bbb;font-size:.8rem">empty</div>';
+  for(let i=0;i<3;i++){
+    document.getElementById('f'+i).className='formula-row'+(s.hl.includes(i)?' highlight':'');
+    document.getElementById('fv'+i).textContent=s.fvals[i]||'';
+  }
+  document.getElementById('step-what').textContent=s.what;
+  document.getElementById('step-why').textContent=s.why;
+  document.getElementById('progress').textContent='Step '+(cur+1)+' / '+steps.length;
+  document.getElementById('btn-prev').disabled=cur===0;
+  document.getElementById('btn-next').disabled=cur===steps.length-1;
+}
+function move(d){cur=Math.max(0,Math.min(steps.length-1,cur+d));render();}
+function reset(){cur=0;render();}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp') move(-1);
+  else if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key===' '){e.preventDefault();move(1);}
+  else if(e.key==='r'||e.key==='R'||e.key==='Escape') reset();
+});
+function showTab(i){
+  document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('active',i===j));
+  document.querySelectorAll('.code-panel').forEach((p,j)=>p.classList.toggle('active',i===j));
+}
+render();
+</script>
+</body>
+</html>

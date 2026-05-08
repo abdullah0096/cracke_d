@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Longest Repeating Character Replacement — Interactive Lesson</title>
+  <style>
+    :root{--bg:#efede8;--bg2:#e5e2dc;--bg-info:#dbeafe;--bg-success:#dcfce7;--bg-warn:#fef3c7;--bg-danger:#fee2e2;--text:#0d0d0d;--text2:#2e2e2e;--text3:#666660;--text-info:#1d4ed8;--text-success:#15803d;--text-warn:#92400e;--text-danger:#991b1b;--border:#d0cdc7;--border2:#c4c1bb;--border-info:#93c5fd;--border-success:#86efac;--border-warn:#fcd34d;--border-danger:#fca5a5;--mono:'SF Mono','Fira Code',Consolas,'Courier New',monospace;--r:8px;}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);max-width:780px;margin:0 auto;padding:2.5rem 1.5rem 4rem;line-height:1.5;}
+    .header{margin-bottom:2rem;}.header h1{font-size:26px;font-weight:600;margin-bottom:6px;}
+    .header-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}.header-meta a{font-size:13px;color:var(--text-info);text-decoration:none;}.header-meta a:hover{text-decoration:underline;}
+    .badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:4px;font-weight:500;}
+    .badge-medium{background:var(--bg-warn);color:var(--text-warn);border:0.5px solid var(--border-warn);}
+    .badge-sw{background:var(--bg-info);color:var(--text-info);border:0.5px solid var(--border-info);}
+    .section{padding:1.5rem 0;border-bottom:0.5px solid var(--border2);}.section:last-child{border-bottom:none;}
+    .sec-label{font-size:11px;font-weight:500;letter-spacing:.07em;color:var(--text3);text-transform:uppercase;margin:0 0 .4rem;}
+    .sec-title{font-size:19px;font-weight:500;color:var(--text);margin:0 0 1rem;}
+    .infobox{background:var(--bg2);border-radius:var(--r);padding:.875rem 1rem;border:0.5px solid var(--border2);margin:.625rem 0;}
+    .infobox-t{font-size:15px;font-weight:500;color:var(--text);margin:0 0 5px;}
+    .infobox-d{font-size:14px;color:var(--text2);line-height:1.7;margin:0;}
+    p.body{font-size:15px;color:var(--text2);line-height:1.7;margin:0 0 .75rem;}p.body:last-child{margin-bottom:0;}
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:.75rem;}
+    .rule-card{background:var(--bg2);border-radius:var(--r);padding:.75rem;border-left:2px solid transparent;}
+    .rule-card.rs{border-left-color:var(--border-success);}.rule-card.rw{border-left-color:var(--border-warn);}
+    .rule-t{font-size:12px;font-weight:500;margin:0 0 3px;}.rule-t.ts{color:var(--text-success);}.rule-t.tw{color:var(--text-warn);}
+    .rule-d{font-size:13px;color:var(--text2);margin:0;line-height:1.5;}
+    code{font-family:var(--mono);font-size:12.5px;background:var(--bg2);padding:2px 5px;border-radius:4px;color:var(--text2);}
+    pre.cb{font-family:var(--mono);font-size:13px;background:var(--bg2);border:0.5px solid var(--border2);border-radius:var(--r);padding:.875rem 1rem;overflow-x:auto;line-height:1.7;color:var(--text2);}
+    .kw{color:#6d5ae0;}.fn{color:#1a8f5e;}.cm{color:var(--text3);}.nu{color:#b85f0a;}.tp{color:#0d6e8a;}
+    .reveal-btn{font-size:13px;padding:6px 14px;border-radius:6px;border:0.5px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;margin-bottom:.75rem;display:inline-block;}
+    .reveal-btn:hover{background:var(--bg2);}.code-block{display:none;}.code-block.open{display:block;}
+    .tab-bar{display:flex;gap:4px;margin-bottom:.875rem;border-bottom:0.5px solid var(--border2);padding-bottom:.625rem;}
+    .tab-btn{font-size:13px;padding:5px 14px;border-radius:6px;border:0.5px solid transparent;background:transparent;color:var(--text2);cursor:pointer;}
+    .tab-btn.active{background:var(--bg2);color:var(--text);border-color:var(--border);}
+    .tab-btn:hover:not(.active){background:var(--bg2);}
+    .tab-pane{display:none;}.tab-pane.active{display:block;}
+    .approach-meta{display:flex;gap:8px;margin-bottom:.875rem;flex-wrap:wrap;}
+    .tag{font-size:12px;padding:3px 8px;border-radius:4px;font-weight:500;}
+    .tag-time{background:var(--bg-info);color:var(--text-info);border:0.5px solid var(--border-info);}
+    .tag-space{background:var(--bg-success);color:var(--text-success);border:0.5px solid var(--border-success);}
+    #str-con{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 1rem;}
+    .ch-wrap{display:flex;flex-direction:column;align-items:center;flex-shrink:0;}
+    .ch-idx{font-size:11px;color:var(--text3);margin-bottom:3px;height:15px;font-family:var(--mono);text-align:center;width:32px;}
+    .ch-cell{width:32px;height:36px;border-radius:6px;border:0.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:15px;font-weight:600;color:var(--text);background:var(--bg);transition:all .2s;}
+    .ch-cell.cl{background:var(--bg-info);border-color:var(--border-info);color:var(--text-info);}
+    .ch-cell.cr{background:var(--bg-warn);border-color:var(--border-warn);color:var(--text-warn);}
+    .ch-cell.cw{background:#e0f2fe;border-color:#7dd3fc;color:#0369a1;}
+    .ch-cell.cv{background:var(--bg-success);border-color:var(--border-success);color:var(--text-success);}
+    .ch-lbl{font-size:10px;font-weight:500;margin-top:2px;height:13px;color:transparent;font-family:var(--mono);}
+    .ch-lbl.cl{color:var(--text-info);}.ch-lbl.cr{color:var(--text-warn);}
+    .panels-fixed{display:grid;grid-template-rows:175px 120px;gap:.875rem;margin-bottom:.875rem;}
+    .panels-fixed .formula-panel{margin-bottom:0;overflow:hidden;}
+    .panels-fixed .step-panel{margin-bottom:0;overflow:hidden;}
+    .kbd-hint{font-size:12px;color:var(--text3);margin-top:.5rem;}
+    .kbd-hint kbd{display:inline-block;padding:1px 5px;border-radius:3px;border:0.5px solid var(--border);background:var(--bg);font-size:11px;font-family:var(--mono);color:var(--text2);margin:0 1px;}
+    .formula-panel{background:var(--bg2);border:0.5px solid var(--border2);border-radius:var(--r);padding:1rem 1.25rem;margin-bottom:.875rem;transition:background .2s,border-color .2s;}
+    .formula-panel.is-valid{border-color:var(--border-success);background:var(--bg-success);}
+    .formula-panel.is-shrink{border-color:var(--border-warn);background:var(--bg-warn);}
+    .formula-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:.875rem;}
+    .fitem-label{font-size:11px;color:var(--text3);font-family:var(--mono);margin:0 0 4px;}
+    .fitem-val{font-size:20px;font-weight:600;font-family:var(--mono);color:var(--text);margin:0;}
+    .fitem-sub{font-size:12px;color:var(--text3);font-family:var(--mono);margin:2px 0 0;}
+    .formula-eq{border-top:0.5px solid var(--border);padding-top:.75rem;font-size:14px;font-family:var(--mono);color:var(--text2);line-height:1.9;min-height:54px;}
+    .eq-highlight{color:var(--text-success);font-weight:600;}
+    .step-panel{border-radius:var(--r);padding:.875rem 1rem;border:0.5px solid var(--border2);background:var(--bg2);min-height:70px;margin:0 0 .75rem;transition:background .2s,border-color .2s;}
+    .step-panel.valid{background:var(--bg-success);border-color:var(--border-success);}
+    .step-panel.shrink{background:var(--bg-warn);border-color:var(--border-warn);}
+    .step-what{font-size:14px;font-weight:500;color:var(--text);margin:0 0 5px;}
+    .step-why{font-size:13px;color:var(--text2);margin:0;line-height:1.6;}
+    .ctrl-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:.75rem;}
+    .ctrl-btn{font-size:13px;padding:5px 14px;border-radius:var(--r);border:0.5px solid var(--border);background:transparent;color:var(--text);cursor:pointer;}
+    .ctrl-btn:hover{background:var(--bg2);}.ctrl-btn:disabled{opacity:.3;cursor:default;}
+    .ctrl-btn.pri{background:var(--bg-info);color:var(--text-info);border-color:var(--border-info);}
+    .ex-btn{font-size:13px;padding:4px 10px;border-radius:6px;border:0.5px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;}
+    .ex-btn.active,.ex-btn:hover{background:var(--bg2);color:var(--text);}
+    #sctr{font-size:13px;color:var(--text3);margin-left:6px;}
+    .corner{display:flex;gap:10px;padding:.75rem 0;border-bottom:0.5px solid var(--border2);align-items:flex-start;}
+    .corner:last-child{border-bottom:none;}
+    .cnum{width:22px;height:22px;border-radius:50%;background:var(--bg2);border:0.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;color:var(--text2);flex-shrink:0;}
+    .corner-title{font-size:15px;font-weight:500;color:var(--text);margin:0 0 2px;}
+    .corner-body{font-size:14px;color:var(--text2);margin:0;line-height:1.6;}
+    .cplx-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+    .ccard{background:var(--bg2);border-radius:var(--r);padding:.875rem 1rem;}
+    .ccard-l{font-size:12px;color:var(--text3);margin:0 0 3px;}
+    .ccard-v{font-size:20px;font-weight:500;font-family:var(--mono);color:var(--text);margin:0 0 4px;}
+    .ccard-n{font-size:13px;color:var(--text2);line-height:1.5;}
+    @media(max-width:520px){.two-col,.cplx-grid{grid-template-columns:1fr;}.formula-grid{grid-template-columns:1fr 1fr;}}
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Longest Repeating Character Replacement</h1>
+  <div class="header-meta">
+    <a href="https://leetcode.com/problems/longest-repeating-character-replacement/" target="_blank">LC #424</a>
+    <span class="badge badge-medium">Medium</span>
+    <span class="badge badge-sw">Sliding Window</span>
+  </div>
+</div>
+
+<div class="section" style="padding-top:.5rem">
+  <p class="sec-label">Step 1</p>
+  <p class="sec-title">The key insight: replacements = window_len − max_freq</p>
+
+  <p class="body">You can replace at most <code>k</code> characters in a window. The cheapest strategy: keep the most-frequent character as-is and replace everything else. So the number of replacements needed = <code>window_length − maxFreq</code> where <code>maxFreq</code> is the count of the most common character in the window.</p>
+
+  <div class="infobox">
+    <p class="infobox-t">Window validity condition</p>
+    <p class="infobox-d">
+      A window <code>[L..R]</code> is valid when:<br>
+      <code>(R − L + 1) − maxFreq ≤ k</code><br><br>
+      If the condition holds: record the window length, expand R further.<br>
+      If it breaks (too many replacements needed): shrink L by 1 — the window size stays the same, it just slides right. <strong>We never need to shrink the window below its current best size.</strong>
+    </p>
+  </div>
+
+  <p class="body">The non-obvious trick: <code>maxFreq</code> is never decremented when shrinking. It only ever increases. This means once the window reaches a valid size, it never gets shorter — it slides right as a unit or expands. This guarantees we never miss the optimal answer.</p>
+</div>
+
+<div class="section">
+  <p class="sec-label">Step 2</p>
+  <p class="sec-title">Canonical C++ solution</p>
+
+  <button class="reveal-btn" id="reveal-btn" onclick="toggleCode()">▶ Reveal Code</button>
+  <div class="code-block" id="code-block">
+<pre class="cb"><span class="kw">int</span> <span class="fn">characterReplacement</span>(<span class="tp">string</span> s, <span class="kw">int</span> k) {
+    <span class="kw">int</span> freq[<span class="nu">26</span>] = {}, maxFreq = <span class="nu">0</span>, L = <span class="nu">0</span>, best = <span class="nu">0</span>;
+
+    <span class="kw">for</span> (<span class="kw">int</span> R = <span class="nu">0</span>; R &lt; (<span class="kw">int</span>)s.<span class="fn">size</span>(); R++) {
+        freq[s[R]-<span class="st">'A'</span>]++;
+        maxFreq = <span class="fn">max</span>(maxFreq, freq[s[R]-<span class="st">'A'</span>]);  <span class="cm">// never decremented</span>
+
+        <span class="cm">// replacements needed = window_len - maxFreq</span>
+        <span class="kw">if</span> (R - L + <span class="nu">1</span> - maxFreq &gt; k) {
+            freq[s[L]-<span class="st">'A'</span>]--;  <span class="cm">// slide window: shrink L by 1</span>
+            L++;
+        }
+        best = <span class="fn">max</span>(best, R - L + <span class="nu">1</span>);
+    }
+    <span class="kw">return</span> best;
+}</pre>
+  </div>
+
+  <div class="two-col" style="margin-top:.75rem">
+    <div class="rule-card rs"><p class="rule-t ts">window_len − maxFreq ≤ k</p><p class="rule-d">Valid. Record length. Expand R further — maybe we can do better.</p></div>
+    <div class="rule-card rw"><p class="rule-t tw">window_len − maxFreq > k</p><p class="rule-d">Too many replacements. Slide: shrink L by 1, advance R by 1. Window stays same size.</p></div>
+  </div>
+</div>
+
+<div class="section">
+  <p class="sec-label">Step 3</p>
+  <p class="sec-title">Interactive dry run</p>
+
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:.875rem">
+    <button class="ex-btn active" id="ex0" onclick="loadEx(0)">Ex 1: "AABABBA" k=1</button>
+    <button class="ex-btn" id="ex1" onclick="loadEx(1)">Ex 2: "ABAB" k=2</button>
+    <button class="ex-btn" id="ex2" onclick="loadEx(2)">Ex 3: "AAAA" k=2</button>
+  </div>
+
+  <div id="str-con"></div>
+
+  <div class="panels-fixed">
+  <div class="formula-panel" id="formula-panel">
+    <div class="formula-grid">
+      <div><p class="fitem-label" style="color:var(--text-info)">L</p><p class="fitem-val" id="f-l">—</p><p class="fitem-sub">window left</p></div>
+      <div><p class="fitem-label" style="color:var(--text-warn)">R</p><p class="fitem-val" id="f-r">—</p><p class="fitem-sub">window right</p></div>
+      <div><p class="fitem-label">maxFreq</p><p class="fitem-val" id="f-mf">—</p><p class="fitem-sub">dominant char</p></div>
+      <div><p class="fitem-label">best</p><p class="fitem-val" id="f-best">—</p><p class="fitem-sub">longest so far</p></div>
+    </div>
+    <div class="formula-eq" id="formula-eq">Select an example to begin.</div>
+  </div>
+  <div class="step-panel" id="step-panel">
+    <p class="step-what" id="step-what">—</p>
+    <p class="step-why"  id="step-why">Use the controls below to step through.</p>
+  </div>
+  </div>
+
+  <div class="ctrl-row">
+    <button class="ctrl-btn" id="bp" onclick="prevS()">← Prev</button>
+    <button class="ctrl-btn pri" id="bplay" onclick="togglePlay()">▶ Auto</button>
+    <button class="ctrl-btn" id="bn" onclick="nextS()">Next →</button>
+    <button class="ctrl-btn" onclick="resetAnim()">↺ Reset</button>
+    <span id="sctr"></span>
+  </div>
+  <p class="kbd-hint"><kbd>←</kbd><kbd>→</kbd> step &nbsp; <kbd>Space</kbd> auto/pause &nbsp; <kbd>R</kbd> reset</p>
+  <div style="margin-top:.875rem">
+    <p style="font-size:13px;color:var(--text3);margin:0 0 4px">Longest replaceable window:</p>
+    <p id="result-line" style="font-size:22px;font-weight:600;font-family:var(--mono);color:var(--text)">—</p>
+  </div>
+</div>
+
+<div class="section">
+  <p class="sec-label">Step 4</p>
+  <p class="sec-title">Corner cases to remember</p>
+
+  <div class="corner"><div class="cnum">1</div><div>
+    <p class="corner-title">k ≥ n (replace everything)</p>
+    <p class="corner-body">Window never becomes invalid — replacements needed is at most n−1 ≤ k. The window expands to cover the entire string. Answer = n.</p>
+  </div></div>
+  <div class="corner"><div class="cnum">2</div><div>
+    <p class="corner-title">k = 0 (no replacements)</p>
+    <p class="corner-body">Valid window = longest run of the same character. maxFreq equals window_len only for uniform windows; any mixed window fails immediately and L catches up.</p>
+  </div></div>
+  <div class="corner"><div class="cnum">3</div><div>
+    <p class="corner-title">maxFreq is never decremented — is that correct?</p>
+    <p class="corner-body">Yes. We only care about windows <em>larger</em> than the best seen so far. If maxFreq stays at its historical peak, shrinking cannot produce a window that beats the current best unless a new, higher maxFreq is found later. Correctness proof: the answer is non-decreasing, so we never need to revisit smaller windows.</p>
+  </div></div>
+  <div class="corner"><div class="cnum">4</div><div>
+    <p class="corner-title">All same character — "AAAA" k=2</p>
+    <p class="corner-body">maxFreq = window_len at every step. window_len − maxFreq = 0 ≤ k always. Window expands to full length. Answer = 4.</p>
+  </div></div>
+</div>
+
+<div class="section">
+  <p class="sec-label">Step 5</p>
+  <p class="sec-title">Approaches</p>
+  <div class="tab-bar">
+    <button class="tab-btn active" id="tab0" onclick="switchTab(0)">Sliding window (monotone maxFreq)</button>
+    <button class="tab-btn" id="tab1" onclick="switchTab(1)">Binary search + window check</button>
+  </div>
+  <div class="tab-pane active" id="pane0">
+    <div class="approach-meta"><span class="tag tag-time">Time: O(n)</span><span class="tag tag-space">Space: O(1)</span></div>
+    <p class="body">The monotone-maxFreq trick makes this O(n). The window never shrinks below its best size — it only slides or grows. This is the interview-optimal solution.</p>
+  </div>
+  <div class="tab-pane" id="pane1">
+    <div class="approach-meta"><span class="tag tag-time">Time: O(n log n)</span><span class="tag tag-space">Space: O(1)</span></div>
+    <p class="body">Binary search on the answer length. For a given length <code>mid</code>, slide a fixed window of that size and check if any window satisfies the condition. If yes, try larger; if no, try smaller. Simpler to reason about but slower. Not needed for this problem given the O(n) solution exists.</p>
+  </div>
+</div>
+
+<div class="section">
+  <p class="sec-label">Step 6</p>
+  <p class="sec-title">Complexity</p>
+  <div class="cplx-grid">
+    <div class="ccard"><p class="ccard-l">Time</p><p class="ccard-v">O(n)</p><p class="ccard-n">Each index visited once by R, at most once by L. maxFreq update is O(1). 26-char freq array is constant.</p></div>
+    <div class="ccard"><p class="ccard-l">Space</p><p class="ccard-v">O(1)</p><p class="ccard-n">Fixed 26-int array. maxFreq, L, best — all scalar. No heap or map.</p></div>
+  </div>
+</div>
+
+<div class="section">
+  <p class="sec-label">Take home message</p>
+  <p class="sec-title">What to remember for similar problems</p>
+  <div style="border-left:2px solid var(--border-info);padding-left:1rem">
+    <p class="body">The formula <strong><code>window_len − maxFreq ≤ k</code></strong> is the core of this problem. Internalize it — it lets you convert "how many replacements do I need?" into a single arithmetic check.</p>
+    <p class="body">The monotone-maxFreq trick is subtle: maxFreq never goes down. This is correct because we only care about growing the window — shrinking can't give a better answer. Any time you see "we only care about the max so far", this optimisation may apply.</p>
+    <p class="body">Related: LC 1004 (Max Consecutive Ones III) uses the same pattern with binary values instead of 26 letters.</p>
+  </div>
+</div>
+
+<script>
+const EXPS=[{s:'AABABBA',k:1},{s:'ABAB',k:2},{s:'AAAA',k:2}];
+let steps=[],cur=0,timer=null;
+
+function genSteps({s,k}){
+  const out=[];
+  const freq=new Array(26).fill(0);
+  let maxFreq=0,L=0,best=0;
+
+  const snap=(l,r,mf,b,what,why,phase)=>
+    out.push({s,k,L:l,R:r,maxFreq:mf,best:b,what,why,phase,freq:[...freq]});
+
+  snap(0,-1,0,0,`s="${s}", k=${k}. Window starts empty.`,`Expand R. Each step: update maxFreq, check (len-maxFreq)≤k.`,'init');
+
+  for(let R=0;R<s.length;R++){
+    freq[s.charCodeAt(R)-65]++;
+    maxFreq=Math.max(maxFreq,freq[s.charCodeAt(R)-65]);
+    const len=R-L+1;
+    const replacements=len-maxFreq;
+    if(replacements>k){
+      const phase='shrink';
+      snap(L,R,maxFreq,best,
+        `[${L}..${R}]="${s.slice(L,R+1)}" len=${len}. replacements=${len}−${maxFreq}=${replacements}>k=${k}. Slide L.`,
+        `Too many replacements needed. Slide window right: remove s[${L}]='${s[L]}', advance L to ${L+1}.`,phase);
+      freq[s.charCodeAt(L)-65]--;
+      L++;
+    }
+    best=Math.max(best,R-L+1);
+    snap(L,R,maxFreq,best,
+      `[${L}..${R}]="${s.slice(L,R+1)}" len=${R-L+1}. replacements=${R-L+1}−${maxFreq}=${R-L+1-maxFreq}≤${k}. best=${best}.`,
+      R-L+1-maxFreq<=k?`Valid window. Record best=${best}.`:`(sliding — will be valid after slide)`,
+      R-L+1-maxFreq<=k?'valid':'slide');
+  }
+  snap(L,s.length-1,maxFreq,best,`Done. Longest window = ${best}.`,`Answer: ${best}.`,'done');
+  return out;
+}
+
+function render(s){
+  const con=document.getElementById('str-con');con.innerHTML='';
+  s.s.split('').forEach((c,idx)=>{
+    const wrap=document.createElement('div');wrap.className='ch-wrap';
+    const idxEl=document.createElement('div');idxEl.className='ch-idx';idxEl.textContent=idx;
+    const cell=document.createElement('div');cell.className='ch-cell';cell.textContent=c;
+    const inWin=idx>=s.L&&idx<=s.R;
+    if(inWin){
+      if(s.phase==='valid'||s.phase==='done') cell.classList.add('cv');
+      else if(idx===s.L) cell.classList.add('cl');
+      else if(idx===s.R) cell.classList.add('cr');
+      else cell.classList.add('cw');
+    }
+    const lbl=document.createElement('div');lbl.className='ch-lbl';
+    if(idx===s.L&&s.R>=0){lbl.className='ch-lbl cl';lbl.textContent='L';}
+    if(idx===s.R&&s.R>=0){lbl.className='ch-lbl cr';lbl.textContent='R';}
+    wrap.appendChild(idxEl);wrap.appendChild(cell);wrap.appendChild(lbl);con.appendChild(wrap);
+  });
+
+  const fp=document.getElementById('formula-panel');
+  document.getElementById('f-l').textContent=s.L;
+  document.getElementById('f-r').textContent=s.R>=0?s.R:'—';
+  document.getElementById('f-mf').textContent=s.maxFreq;
+  document.getElementById('f-best').textContent=s.best;
+  const len=s.R-s.L+1;const rep=len-s.maxFreq;
+  const valid=rep<=s.k;
+  const eqStr=valid?`<span class="eq-highlight">(${len})−${s.maxFreq}=${rep}≤k=${s.k} ✓ valid</span>`:`(${len})−${s.maxFreq}=${rep}>k=${s.k} — slide`;
+  document.getElementById('formula-eq').innerHTML=`len−maxFreq ≤ k ?  →  ${eqStr}`;
+  fp.className='formula-panel'+(s.phase==='valid'?' is-valid':s.phase==='shrink'?' is-shrink':'');
+
+  const panel=document.getElementById('step-panel');
+  panel.className='step-panel'+(s.phase==='valid'?' valid':s.phase==='shrink'?' shrink':'');
+  document.getElementById('step-what').textContent=s.what||'—';
+  document.getElementById('step-why').textContent=s.why||'';
+
+  const rl=document.getElementById('result-line');
+  rl.textContent=s.best>0?s.best+' characters':s.phase==='init'?'…':'0';
+  rl.style.color=s.best>0?'var(--text-success)':'var(--text3)';
+
+  document.getElementById('sctr').textContent=`Step ${cur+1} / ${steps.length}`;
+  document.getElementById('bp').disabled=cur===0;
+  document.getElementById('bn').disabled=cur===steps.length-1;
+}
+function nextS(){if(cur<steps.length-1){cur++;render(steps[cur]);}else stopPlay();}
+function prevS(){if(cur>0){cur--;render(steps[cur]);}}
+function togglePlay(){if(timer){stopPlay();}else{document.getElementById('bplay').textContent='⏸ Pause';timer=setInterval(()=>{if(cur<steps.length-1)nextS();else stopPlay();},1100);}}
+function stopPlay(){clearInterval(timer);timer=null;document.getElementById('bplay').textContent='▶ Auto';}
+function resetAnim(){stopPlay();cur=0;render(steps[0]);}
+function loadEx(idx){stopPlay();cur=0;[0,1,2].forEach(i=>document.getElementById('ex'+i).classList.toggle('active',i===idx));steps=genSteps(EXPS[idx]);render(steps[0]);}
+function toggleCode(){const b=document.getElementById('code-block'),btn=document.getElementById('reveal-btn');btn.textContent=b.classList.toggle('open')?'▼ Hide Code':'▶ Reveal Code';}
+function switchTab(idx){[0,1].forEach(i=>{document.getElementById('tab'+i).classList.toggle('active',i===idx);document.getElementById('pane'+i).classList.toggle('active',i===idx);});}
+loadEx(0);
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
+  if(e.key==='ArrowLeft'){e.preventDefault();prevS();}
+  if(e.key==='ArrowRight'){e.preventDefault();nextS();}
+  if(e.key===' '){e.preventDefault();togglePlay();}
+  if(e.key==='r'||e.key==='R'||e.key==='Escape')resetAnim();
+});
+</script>
+</body>
+</html>

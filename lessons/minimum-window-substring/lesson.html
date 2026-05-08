@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minimum Window Substring — Interactive Lesson</title>
+  <style>
+    :root {
+      --bg:#efede8;--bg2:#e5e2dc;--bg-info:#dbeafe;--bg-success:#dcfce7;--bg-warn:#fef3c7;--bg-danger:#fee2e2;
+      --text:#0d0d0d;--text2:#2e2e2e;--text3:#666660;
+      --text-info:#1d4ed8;--text-success:#15803d;--text-warn:#92400e;--text-danger:#991b1b;
+      --border:#d0cdc7;--border2:#c4c1bb;
+      --border-info:#93c5fd;--border-success:#86efac;--border-warn:#fcd34d;--border-danger:#fca5a5;
+      --mono:'SF Mono','Fira Code',Consolas,'Courier New',monospace;--r:8px;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);max-width:780px;margin:0 auto;padding:2.5rem 1.5rem 4rem;line-height:1.5;}
+    .header{margin-bottom:2rem;}.header h1{font-size:26px;font-weight:600;margin-bottom:6px;}
+    .header-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+    .header-meta a{font-size:13px;color:var(--text-info);text-decoration:none;}
+    .header-meta a:hover{text-decoration:underline;}
+    .badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:4px;font-weight:500;}
+    .badge-hard{background:var(--bg-danger);color:var(--text-danger);border:0.5px solid var(--border-danger);}
+    .badge-sw{background:var(--bg-info);color:var(--text-info);border:0.5px solid var(--border-info);}
+    .section{padding:1.5rem 0;border-bottom:0.5px solid var(--border2);}.section:last-child{border-bottom:none;}
+    .sec-label{font-size:11px;font-weight:500;letter-spacing:.07em;color:var(--text3);text-transform:uppercase;margin:0 0 .4rem;}
+    .sec-title{font-size:19px;font-weight:500;color:var(--text);margin:0 0 1rem;}
+    .infobox{background:var(--bg2);border-radius:var(--r);padding:.875rem 1rem;border:0.5px solid var(--border2);margin:.625rem 0;}
+    .infobox-t{font-size:15px;font-weight:500;color:var(--text);margin:0 0 5px;}
+    .infobox-d{font-size:14px;color:var(--text2);line-height:1.7;margin:0;}
+    p.body{font-size:15px;color:var(--text2);line-height:1.7;margin:0 0 .75rem;}
+    p.body:last-child{margin-bottom:0;}
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:.75rem;}
+    .rule-card{background:var(--bg2);border-radius:var(--r);padding:.75rem;border-left:2px solid transparent;}
+    .rule-card.rs{border-left-color:var(--border-success);}.rule-card.rw{border-left-color:var(--border-warn);}
+    .rule-t{font-size:12px;font-weight:500;margin:0 0 3px;}.rule-t.ts{color:var(--text-success);}.rule-t.tw{color:var(--text-warn);}
+    .rule-d{font-size:13px;color:var(--text2);margin:0;line-height:1.5;}
+    code{font-family:var(--mono);font-size:12.5px;background:var(--bg2);padding:2px 5px;border-radius:4px;color:var(--text2);}
+    pre.cb{font-family:var(--mono);font-size:13px;background:var(--bg2);border:0.5px solid var(--border2);border-radius:var(--r);padding:.875rem 1rem;overflow-x:auto;line-height:1.7;color:var(--text2);}
+    .kw{color:#6d5ae0;}.fn{color:#1a8f5e;}.cm{color:var(--text3);}.nu{color:#b85f0a;}.tp{color:#0d6e8a;}.st{color:#b85f0a;}
+    .reveal-btn{font-size:13px;padding:6px 14px;border-radius:6px;border:0.5px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;margin-bottom:.75rem;display:inline-block;}
+    .reveal-btn:hover{background:var(--bg2);}.code-block{display:none;}.code-block.open{display:block;}
+    .tab-bar{display:flex;gap:4px;margin-bottom:.875rem;border-bottom:0.5px solid var(--border2);padding-bottom:.625rem;}
+    .tab-btn{font-size:13px;padding:5px 14px;border-radius:6px;border:0.5px solid transparent;background:transparent;color:var(--text2);cursor:pointer;}
+    .tab-btn.active{background:var(--bg2);color:var(--text);border-color:var(--border);}
+    .tab-btn:hover:not(.active){background:var(--bg2);}
+    .tab-pane{display:none;}.tab-pane.active{display:block;}
+    .approach-meta{display:flex;gap:8px;margin-bottom:.875rem;flex-wrap:wrap;}
+    .tag{font-size:12px;padding:3px 8px;border-radius:4px;font-weight:500;}
+    .tag-time{background:var(--bg-info);color:var(--text-info);border:0.5px solid var(--border-info);}
+    .tag-space{background:var(--bg-success);color:var(--text-success);border:0.5px solid var(--border-success);}
+    #str-con{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 1rem;}
+    .ch-wrap{display:flex;flex-direction:column;align-items:center;flex-shrink:0;}
+    .ch-idx{font-size:11px;color:var(--text3);margin-bottom:3px;height:15px;font-family:var(--mono);text-align:center;width:28px;}
+    .ch-cell{width:28px;height:32px;border-radius:5px;border:0.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:14px;font-weight:600;color:var(--text);background:var(--bg);transition:all .2s;}
+    .ch-cell.cl{background:var(--bg-info);border-color:var(--border-info);color:var(--text-info);}
+    .ch-cell.cr{background:var(--bg-warn);border-color:var(--border-warn);color:var(--text-warn);}
+    .ch-cell.cw{background:#e0f2fe;border-color:#7dd3fc;color:#0369a1;}
+    .ch-cell.cm2{background:var(--bg-success);border-color:var(--border-success);color:var(--text-success);}
+    .ch-cell.cbest{background:var(--bg-success);border-color:var(--border-success);color:var(--text-success);outline:2px solid var(--border-success);}
+    .ch-lbl{font-size:10px;font-weight:500;margin-top:2px;height:13px;color:transparent;font-family:var(--mono);}
+    .ch-lbl.cl{color:var(--text-info);}.ch-lbl.cr{color:var(--text-warn);}
+    .panels-fixed{display:grid;grid-template-rows:175px 120px;gap:.875rem;margin-bottom:.875rem;}
+    .panels-fixed .formula-panel{margin-bottom:0;overflow:hidden;}
+    .panels-fixed .step-panel{margin-bottom:0;overflow:hidden;}
+    .kbd-hint{font-size:12px;color:var(--text3);margin-top:.5rem;}
+    .kbd-hint kbd{display:inline-block;padding:1px 5px;border-radius:3px;border:0.5px solid var(--border);background:var(--bg);font-size:11px;font-family:var(--mono);color:var(--text2);margin:0 1px;}
+    .formula-panel{background:var(--bg2);border:0.5px solid var(--border2);border-radius:var(--r);padding:1rem 1.25rem;margin-bottom:.875rem;transition:background .2s,border-color .2s;}
+    .formula-panel.is-valid{border-color:var(--border-success);background:var(--bg-success);}
+    .formula-panel.is-expand{border-color:var(--border-info);background:var(--bg-info);}
+    .formula-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:.875rem;}
+    .fitem-label{font-size:11px;color:var(--text3);font-family:var(--mono);margin:0 0 4px;}
+    .fitem-val{font-size:20px;font-weight:600;font-family:var(--mono);color:var(--text);margin:0;}
+    .fitem-sub{font-size:12px;color:var(--text3);font-family:var(--mono);margin:2px 0 0;}
+    .formula-eq{border-top:0.5px solid var(--border);padding-top:.75rem;font-size:14px;font-family:var(--mono);color:var(--text2);line-height:1.9;min-height:54px;}
+    .eq-highlight{color:var(--text-success);font-weight:600;}
+    .step-panel{border-radius:var(--r);padding:.875rem 1rem;border:0.5px solid var(--border2);background:var(--bg2);min-height:70px;margin:0 0 .75rem;transition:background .2s,border-color .2s;}
+    .step-panel.valid{background:var(--bg-success);border-color:var(--border-success);}
+    .step-panel.expand{background:var(--bg-info);border-color:var(--border-info);}
+    .step-what{font-size:14px;font-weight:500;color:var(--text);margin:0 0 5px;}
+    .step-why{font-size:13px;color:var(--text2);margin:0;line-height:1.6;}
+    .ctrl-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:.75rem;}
+    .ctrl-btn{font-size:13px;padding:5px 14px;border-radius:var(--r);border:0.5px solid var(--border);background:transparent;color:var(--text);cursor:pointer;}
+    .ctrl-btn:hover{background:var(--bg2);}.ctrl-btn:disabled{opacity:.3;cursor:default;}
+    .ctrl-btn.pri{background:var(--bg-info);color:var(--text-info);border-color:var(--border-info);}
+    .ex-btn{font-size:13px;padding:4px 10px;border-radius:6px;border:0.5px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;}
+    .ex-btn.active,.ex-btn:hover{background:var(--bg2);color:var(--text);}
+    #sctr{font-size:13px;color:var(--text3);margin-left:6px;}
+    .corner{display:flex;gap:10px;padding:.75rem 0;border-bottom:0.5px solid var(--border2);align-items:flex-start;}
+    .corner:last-child{border-bottom:none;}
+    .cnum{width:22px;height:22px;border-radius:50%;background:var(--bg2);border:0.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;color:var(--text2);flex-shrink:0;}
+    .corner-title{font-size:15px;font-weight:500;color:var(--text);margin:0 0 2px;}
+    .corner-body{font-size:14px;color:var(--text2);margin:0;line-height:1.6;}
+    .cplx-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+    .ccard{background:var(--bg2);border-radius:var(--r);padding:.875rem 1rem;}
+    .ccard-l{font-size:12px;color:var(--text3);margin:0 0 3px;}
+    .ccard-v{font-size:20px;font-weight:500;font-family:var(--mono);color:var(--text);margin:0 0 4px;}
+    .ccard-n{font-size:13px;color:var(--text2);line-height:1.5;}
+    @media(max-width:520px){.two-col,.cplx-grid{grid-template-columns:1fr;}.formula-grid{grid-template-columns:1fr 1fr;}}
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Minimum Window Substring</h1>
+  <div class="header-meta">
+    <a href="https://leetcode.com/problems/minimum-window-substring/" target="_blank">LC #76</a>
+    <span class="badge badge-hard">Hard</span>
+    <span class="badge badge-sw">Sliding Window</span>
+  </div>
+</div>
+
+<div class="section" style="padding-top:.5rem">
+  <p class="sec-label">Step 1</p>
+  <p class="sec-title">Why does expand-then-shrink work?</p>
+
+  <p class="body">Find the shortest contiguous substring of <code>s</code> that contains every character in <code>t</code> (with duplicates). Brute force tries all O(n²) substrings and validates each in O(m) — O(n²·m) total. We can do O(n+m).</p>
+
+  <div class="infobox">
+    <p class="infobox-t">Two-phase sliding window</p>
+    <p class="infobox-d">
+      <strong>Phase 1 — Expand R</strong> until the window contains all required characters (<code>formed == required</code>).<br><br>
+      <strong>Phase 2 — Shrink L</strong> while the window still satisfies the requirement, recording the minimum length each time.<br><br>
+      When shrinking breaks the requirement, switch back to Phase 1. Each character is visited at most twice (once by R, once by L) — O(n) total.
+    </p>
+  </div>
+
+  <p class="body">Track <strong><code>formed</code></strong> = number of characters from <code>t</code> whose count in the window meets or exceeds their count in <code>t</code>. When <code>formed == required</code> (distinct chars in t), the window is valid.</p>
+</div>
+
+<div class="section">
+  <p class="sec-label">Step 2</p>
+  <p class="sec-title">Canonical C++ solution</p>
+
+  <button class="reveal-btn" id="reveal-btn" onclick="toggleCode()">▶ Reveal Code</button>
+  <div class="code-block" id="code-block">
+<pre class="cb"><span class="tp">string</span> <span class="fn">minWindow</span>(<span class="tp">string</span> s, <span class="tp">string</span> t) {
+    <span class="kw">if</span> (s.<span class="fn">empty</span>() || t.<span class="fn">empty</span>()) <span class="kw">return</span> <span class="st">""</span>;
+
+    <span class="tp">unordered_map</span>&lt;<span class="kw">char</span>,<span class="kw">int</span>&gt; need, have;
+    <span class="kw">for</span> (<span class="kw">char</span> c : t) need[c]++;
+    <span class="kw">int</span> required = need.<span class="fn">size</span>();  <span class="cm">// distinct chars needed</span>
+    <span class="kw">int</span> formed = <span class="nu">0</span>;             <span class="cm">// distinct chars satisfied so far</span>
+
+    <span class="kw">int</span> L = <span class="nu">0</span>, best = INT_MAX, bL = <span class="nu">0</span>, bR = <span class="nu">0</span>;
+
+    <span class="kw">for</span> (<span class="kw">int</span> R = <span class="nu">0</span>; R &lt; (<span class="kw">int</span>)s.<span class="fn">size</span>(); R++) {
+        have[s[R]]++;
+        <span class="cm">// check if this char just became satisfied</span>
+        <span class="kw">if</span> (need.<span class="fn">count</span>(s[R]) &amp;&amp; have[s[R]] == need[s[R]])
+            formed++;
+
+        <span class="cm">// shrink from left while window is valid</span>
+        <span class="kw">while</span> (formed == required) {
+            <span class="kw">if</span> (R - L + <span class="nu">1</span> &lt; best) {
+                best = R - L + <span class="nu">1</span>;
+                bL = L; bR = R;
+            }
+            have[s[L]]--;
+            <span class="kw">if</span> (need.<span class="fn">count</span>(s[L]) &amp;&amp; have[s[L]] &lt; need[s[L]])
+                formed--;
+            L++;
+        }
+    }
+    <span class="kw">return</span> best == INT_MAX ? <span class="st">""</span> : s.<span class="fn">substr</span>(bL, best);
+}</pre>
+  </div>
+
+  <div class="two-col" style="margin-top:.75rem">
+    <div class="rule-card rs"><p class="rule-t ts">formed == required</p><p class="rule-d">Window is valid. Record length if smallest. Shrink L to minimise further.</p></div>
+    <div class="rule-card rw"><p class="rule-t tw">formed &lt; required</p><p class="rule-d">Window is invalid. Expand R to bring in more characters.</p></div>
+  </div>
+</div>
+
+<div class="section">
+  <p class="sec-label">Step 3</p>
+  <p class="sec-title">Interactive dry run</p>
+
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:.875rem">
+    <button class="ex-btn active" id="ex0" onclick="loadEx(0)">Ex 1: s="ADOBECODEBANC" t="ABC"</button>
+    <button class="ex-btn" id="ex1" onclick="loadEx(1)">Ex 2: s="aa" t="aa"</button>
+    <button class="ex-btn" id="ex2" onclick="loadEx(2)">Ex 3: s="ABBC" t="BC"</button>
+  </div>
+
+  <div id="str-con"></div>
+
+  <div class="panels-fixed">
+  <div class="formula-panel" id="formula-panel">
+    <div class="formula-grid">
+      <div><p class="fitem-label" style="color:var(--text-info)">L</p><p class="fitem-val" id="f-l">—</p><p class="fitem-sub">window left</p></div>
+      <div><p class="fitem-label" style="color:var(--text-warn)">R</p><p class="fitem-val" id="f-r">—</p><p class="fitem-sub">window right</p></div>
+      <div><p class="fitem-label">formed</p><p class="fitem-val" id="f-formed">—</p><p class="fitem-sub">/ required</p></div>
+      <div><p class="fitem-label">best len</p><p class="fitem-val" id="f-best">—</p><p class="fitem-sub">min so far</p></div>
+    </div>
+    <div class="formula-eq" id="formula-eq">Select an example to begin.</div>
+  </div>
+  <div class="step-panel" id="step-panel">
+    <p class="step-what" id="step-what">—</p>
+    <p class="step-why"  id="step-why">Use the controls below to step through.</p>
+  </div>
+  </div>
+
+  <div class="ctrl-row">
+    <button class="ctrl-btn" id="bp" onclick="prevS()">← Prev</button>
+    <button class="ctrl-btn pri" id="bplay" onclick="togglePlay()">▶ Auto</button>
+    <button class="ctrl-btn" id="bn" onclick="nextS()">Next →</button>
+    <button class="ctrl-btn" onclick="resetAnim()">↺ Reset</button>
+    <span id="sctr"></span>
+  </div>
+  <p class="kbd-hint"><kbd>←</kbd><kbd>→</kbd> step &nbsp; <kbd>Space</kbd> auto/pause &nbsp; <kbd>R</kbd> reset</p>
+
+  <div style="margin-top:.875rem">
+    <p style="font-size:13px;color:var(--text3);margin:0 0 4px">Minimum window:</p>
+    <p id="result-line" style="font-size:20px;font-weight:600;font-family:var(--mono);color:var(--text)">—</p>
+  </div>
+</div>
+
+<div class="section">
+  <p class="sec-label">Step 4</p>
+  <p class="sec-title">Corner cases to remember</p>
+
+  <div class="corner"><div class="cnum">1</div><div>
+    <p class="corner-title">t not present in s</p>
+    <p class="corner-body"><code>formed</code> never reaches <code>required</code>. The shrink loop never fires. <code>best</code> stays <code>INT_MAX</code>. Return <code>""</code>.</p>
+  </div></div>
+  <div class="corner"><div class="cnum">2</div><div>
+    <p class="corner-title">t has duplicate characters — t="AAB"</p>
+    <p class="corner-body">The window must contain at least 2 'A's and 1 'B'. <code>formed</code> only increments when <code>have[c] == need[c]</code>, not on every appearance of 'A'. So <code>have['A']=1</code> does not trigger <code>formed++</code>; <code>have['A']=2</code> does.</p>
+  </div></div>
+  <div class="corner"><div class="cnum">3</div><div>
+    <p class="corner-title">s == t (perfect match)</p>
+    <p class="corner-body">The entire string is the answer. R expands to the last char, window becomes valid, L shrinks as far as it can while staying valid — leaves the minimum window which equals s.</p>
+  </div></div>
+  <div class="corner"><div class="cnum">4</div><div>
+    <p class="corner-title">Characters in s but not in t</p>
+    <p class="corner-body">Extra characters don't affect <code>formed</code> because the <code>need.count(c)</code> check gates the increment. They do make the window wider — that's fine; the shrink phase will skip over them.</p>
+  </div></div>
+</div>
+
+<div class="section">
+  <p class="sec-label">Step 5</p>
+  <p class="sec-title">Approaches</p>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" id="tab0" onclick="switchTab(0)">Variable sliding window</button>
+    <button class="tab-btn" id="tab1" onclick="switchTab(1)">Filtered positions (sparse s)</button>
+  </div>
+  <div class="tab-pane active" id="pane0">
+    <div class="approach-meta"><span class="tag tag-time">Time: O(|s|+|t|)</span><span class="tag tag-space">Space: O(|t|)</span></div>
+    <p class="body">The canonical approach. Each index in s is visited at most twice — once by R expanding, once by L shrinking. The hash maps hold at most |t| distinct characters.</p>
+  </div>
+  <div class="tab-pane" id="pane1">
+    <div class="approach-meta"><span class="tag tag-time">Time: O(|s|+|t|)</span><span class="tag tag-space">Space: O(|s|+|t|)</span></div>
+    <p class="body">When |s| is large but most characters are irrelevant to t, pre-filter s to only the positions of characters that appear in t. Then run the same two-pointer logic on the filtered list. Useful when |s| is huge and |t| is tiny — avoids stepping over irrelevant characters in the inner loop. Same asymptotic complexity, better constant.</p>
+  </div>
+</div>
+
+<div class="section">
+  <p class="sec-label">Step 6</p>
+  <p class="sec-title">Complexity</p>
+  <div class="cplx-grid">
+    <div class="ccard"><p class="ccard-l">Time</p><p class="ccard-v">O(n+m)</p><p class="ccard-n">n=|s|, m=|t|. Each char in s visited at most twice. Building need map: O(m).</p></div>
+    <div class="ccard"><p class="ccard-l">Space</p><p class="ccard-v">O(m)</p><p class="ccard-n">need and have maps hold at most |alphabet| = 52 entries. Effectively O(1) for fixed alphabet.</p></div>
+  </div>
+</div>
+
+<div class="section">
+  <p class="sec-label">Take home message</p>
+  <p class="sec-title">What to remember for similar problems</p>
+  <div style="border-left:2px solid var(--border-info);padding-left:1rem">
+    <p class="body">The <strong>expand-then-shrink</strong> pattern is the signature of variable-size sliding window problems with a validity condition. Expand until valid; record; shrink until invalid; repeat.</p>
+    <p class="body">The <code>formed</code>/<code>required</code> counter trick is reusable: whenever you need to know "does the window contain all required items", track a satisfied-count integer instead of doing a map comparison each step.</p>
+    <p class="body">Related problems using the same skeleton: LC 3 (Longest Substring Without Repeating), LC 159 (At Most Two Distinct Characters), LC 424 (Longest Repeating Character Replacement).</p>
+  </div>
+</div>
+
+<script>
+const EXPS=[{s:'ADOBECODEBANC',t:'ABC'},{s:'aa',t:'aa'},{s:'ABBC',t:'BC'}];
+let steps=[],cur=0,timer=null;
+
+function genSteps({s,t}){
+  const out=[];
+  const need={};
+  for(const c of t) need[c]=(need[c]||0)+1;
+  const required=Object.keys(need).length;
+  const have={};
+  let formed=0,L=0,best=Infinity,bL=0,bR=0;
+
+  const snap=(l,r,formed,best,bL,bR,what,why,phase)=>
+    out.push({s,t,L:l,R:r,formed,required,best,bL,bR,what,why,phase,have:{...have}});
+
+  snap(0,-1,0,Infinity,0,0,`s="${s}", t="${t}". required=${required} distinct chars.`,`Two-pointer: expand R until valid, then shrink L to minimise.`,'init');
+
+  for(let R=0;R<s.length;R++){
+    have[s[R]]=(have[s[R]]||0)+1;
+    if(need[s[R]]!==undefined && have[s[R]]===need[s[R]]) formed++;
+
+    while(formed===required){
+      const len=R-L+1;
+      if(len<best){best=len;bL=L;bR=R;}
+      snap(L,R,formed,best,bL,bR,
+        `Valid window [${L}..${R}]="${s.slice(L,R+1)}" len=${len}. best=${best} at "${s.slice(bL,bR+1)}".`,
+        `formed=${formed}=required=${required}. Record if smaller, then shrink L to find a shorter valid window.`,'valid');
+      have[s[L]]--;
+      if(need[s[L]]!==undefined && have[s[L]]<need[s[L]]) formed--;
+      L++;
+    }
+    if(R<s.length-1||formed<required){
+      snap(L,R,formed,best,bL,bR,
+        `Expand R to ${R+1<s.length?R+1:'end'}. formed=${formed}/${required}. Add s[${R}]='${s[R]}'.`,
+        formed<required?`Still need ${required-formed} more char(s) satisfied. Keep expanding.`:`Window invalid after shrink. Resume expanding.`,'expand');
+    }
+  }
+  snap(L,s.length-1,formed,best,bL,bR,
+    best===Infinity?`No valid window found. Return "".`:`Done. Minimum window: "${s.slice(bL,bR+1)}" (len=${best}).`,
+    best===Infinity?`t has chars absent from s.`:`All positions explored.`,'done');
+  return out;
+}
+
+function render(s){
+  const con=document.getElementById('str-con');
+  con.innerHTML='';
+  s.s.split('').forEach((c,idx)=>{
+    const wrap=document.createElement('div');wrap.className='ch-wrap';
+    const idxEl=document.createElement('div');idxEl.className='ch-idx';idxEl.textContent=idx;
+    const cell=document.createElement('div');cell.className='ch-cell';
+    cell.textContent=c;
+    const inWin=idx>=s.L&&idx<=s.R;
+    if(s.best<Infinity&&idx>=s.bL&&idx<=s.bR&&s.phase==='done') cell.classList.add('cbest');
+    else if(inWin){
+      if(s.phase==='valid') cell.classList.add('cm2');
+      else if(idx===s.L) cell.classList.add('cl');
+      else if(idx===s.R) cell.classList.add('cr');
+      else cell.classList.add('cw');
+    }
+    const lbl=document.createElement('div');lbl.className='ch-lbl';
+    if(idx===s.L&&idx<=s.R){lbl.className='ch-lbl cl';lbl.textContent='L';}
+    if(idx===s.R&&s.R>=0){lbl.className='ch-lbl cr';lbl.textContent='R';}
+    wrap.appendChild(idxEl);wrap.appendChild(cell);wrap.appendChild(lbl);con.appendChild(wrap);
+  });
+
+  const fp=document.getElementById('formula-panel');
+  document.getElementById('f-l').textContent=s.L;
+  document.getElementById('f-r').textContent=s.R>=0?s.R:'—';
+  document.getElementById('f-formed').textContent=`${s.formed}/${s.required}`;
+  document.getElementById('f-best').textContent=s.best===Infinity?'∞':s.best;
+  const winStr=s.R>=s.L?`"${s.s.slice(s.L,s.R+1)}"`:'(empty)';
+  const eqStr=s.phase==='valid'?`<span class="eq-highlight">VALID — len=${s.R-s.L+1}. Shrink L.</span>`
+    :s.phase==='done'&&s.best<Infinity?`<span class="eq-highlight">Answer: "${s.s.slice(s.bL,s.bR+1)}" (len=${s.best})</span>`
+    :`formed=${s.formed} < required=${s.required} — expand R`;
+  document.getElementById('formula-eq').innerHTML=`window=${winStr}<br>${eqStr}`;
+  fp.className='formula-panel'+(s.phase==='valid'?' is-valid':s.phase==='expand'?' is-expand':'');
+
+  const panel=document.getElementById('step-panel');
+  panel.className='step-panel'+(s.phase==='valid'?' valid':s.phase==='expand'?' expand':'');
+  document.getElementById('step-what').textContent=s.what||'—';
+  document.getElementById('step-why').textContent=s.why||'';
+
+  const rl=document.getElementById('result-line');
+  if(s.phase==='done'||s.best<Infinity){
+    if(s.best===Infinity){rl.textContent='""  (not found)';rl.style.color='var(--text-danger)';}
+    else{rl.textContent=`"${s.s.slice(s.bL,s.bR+1)}"  (len=${s.best})`;rl.style.color='var(--text-success)';}
+  } else {rl.textContent='…searching';rl.style.color='var(--text3)';}
+
+  document.getElementById('sctr').textContent=`Step ${cur+1} / ${steps.length}`;
+  document.getElementById('bp').disabled=cur===0;
+  document.getElementById('bn').disabled=cur===steps.length-1;
+}
+function nextS(){if(cur<steps.length-1){cur++;render(steps[cur]);}else stopPlay();}
+function prevS(){if(cur>0){cur--;render(steps[cur]);}}
+function togglePlay(){if(timer){stopPlay();}else{document.getElementById('bplay').textContent='⏸ Pause';timer=setInterval(()=>{if(cur<steps.length-1)nextS();else stopPlay();},1100);}}
+function stopPlay(){clearInterval(timer);timer=null;document.getElementById('bplay').textContent='▶ Auto';}
+function resetAnim(){stopPlay();cur=0;render(steps[0]);}
+function loadEx(idx){stopPlay();cur=0;[0,1,2].forEach(i=>document.getElementById('ex'+i).classList.toggle('active',i===idx));steps=genSteps(EXPS[idx]);render(steps[0]);}
+function toggleCode(){const b=document.getElementById('code-block'),btn=document.getElementById('reveal-btn');btn.textContent=b.classList.toggle('open')?'▼ Hide Code':'▶ Reveal Code';}
+function switchTab(idx){[0,1].forEach(i=>{document.getElementById('tab'+i).classList.toggle('active',i===idx);document.getElementById('pane'+i).classList.toggle('active',i===idx);});}
+loadEx(0);
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
+  if(e.key==='ArrowLeft'){e.preventDefault();prevS();}
+  if(e.key==='ArrowRight'){e.preventDefault();nextS();}
+  if(e.key===' '){e.preventDefault();togglePlay();}
+  if(e.key==='r'||e.key==='R'||e.key==='Escape')resetAnim();
+});
+</script>
+</body>
+</html>

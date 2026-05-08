@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Permutation in String — Interactive Lesson</title>
+  <style>
+    :root {
+      --bg: #efede8; --bg2: #e5e2dc;
+      --bg-info: #dbeafe; --bg-success: #dcfce7; --bg-warn: #fef3c7; --bg-danger: #fee2e2;
+      --text: #0d0d0d; --text2: #2e2e2e; --text3: #666660;
+      --text-info: #1d4ed8; --text-success: #15803d; --text-warn: #92400e; --text-danger: #991b1b;
+      --border: #d0cdc7; --border2: #c4c1bb;
+      --border-info: #93c5fd; --border-success: #86efac; --border-warn: #fcd34d; --border-danger: #fca5a5;
+      --mono: 'SF Mono','Fira Code',Consolas,'Courier New',monospace; --r: 8px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; background: var(--bg); color: var(--text); max-width: 780px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; line-height: 1.5; }
+
+    .header { margin-bottom: 2rem; }
+    .header h1 { font-size: 26px; font-weight: 600; margin-bottom: 6px; }
+    .header-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .header-meta a { font-size: 13px; color: var(--text-info); text-decoration: none; }
+    .header-meta a:hover { text-decoration: underline; }
+    .badge { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 4px; font-weight: 500; }
+    .badge-medium { background: var(--bg-warn); color: var(--text-warn); border: 0.5px solid var(--border-warn); }
+    .badge-sw { background: var(--bg-info); color: var(--text-info); border: 0.5px solid var(--border-info); }
+
+    .section { padding: 1.5rem 0; border-bottom: 0.5px solid var(--border2); }
+    .section:last-child { border-bottom: none; }
+    .sec-label { font-size: 11px; font-weight: 500; letter-spacing: .07em; color: var(--text3); text-transform: uppercase; margin: 0 0 .4rem; }
+    .sec-title { font-size: 19px; font-weight: 500; color: var(--text); margin: 0 0 1rem; }
+
+    p.body { font-size: 15px; color: var(--text2); line-height: 1.7; margin: 0 0 .75rem; }
+    p.body:last-child { margin-bottom: 0; }
+
+    code { font-family: var(--mono); font-size: 12.5px; background: var(--bg2); padding: 2px 5px; border-radius: 4px; color: var(--text2); }
+    pre.cb { font-family: var(--mono); font-size: 13px; background: var(--bg2); border: 0.5px solid var(--border2); border-radius: var(--r); padding: .875rem 1rem; overflow-x: auto; line-height: 1.7; color: var(--text2); }
+    .kw { color: #6d5ae0; } .fn { color: #1a8f5e; } .cm { color: var(--text3); } .nu { color: #b85f0a; } .tp { color: #0d6e8a; } .st { color: #b85f0a; }
+
+    /* --- Shared letter-cell components --- */
+    .cell-row { display: flex; gap: 5px; align-items: flex-end; flex-wrap: wrap; }
+    .ch-wrap { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
+    .ch-idx { font-size: 11px; color: var(--text3); margin-bottom: 3px; height: 15px; font-family: var(--mono); text-align: center; width: 34px; }
+    .ch-cell { width: 34px; height: 34px; border-radius: 6px; border: 0.5px solid var(--border); display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 15px; font-weight: 600; color: var(--text); background: var(--bg); }
+    .ch-cell.hi-match { background: var(--bg-success); border-color: var(--border-success); color: var(--text-success); }
+    .ch-cell.hi-leave  { background: var(--bg-danger);  border-color: var(--border-danger);  color: var(--text-danger); }
+    .ch-cell.hi-enter  { background: var(--bg-success); border-color: var(--border-success); color: var(--text-success); }
+    .ch-cell.hi-stay   { background: var(--bg-info);    border-color: var(--border-info);    color: var(--text-info); }
+    .ch-cell.hi-dim    { opacity: .28; }
+    /* interactive animation variants */
+    .ch-cell.cl { background: var(--bg-info);    border-color: var(--border-info);    color: var(--text-info); }
+    .ch-cell.cr { background: var(--bg-warn);    border-color: var(--border-warn);    color: var(--text-warn); }
+    .ch-cell.cw { background: var(--bg-success); border-color: var(--border-success); color: var(--text-success); }
+    .ch-cell.cm2{ background: var(--bg-danger);  border-color: var(--border-danger);  color: var(--text-danger); }
+    .ch-lbl { font-size: 10px; font-weight: 500; margin-top: 3px; height: 13px; color: transparent; font-family: var(--mono); }
+    .ch-lbl.cl  { color: var(--text-info); }
+    .ch-lbl.cr  { color: var(--text-warn); }
+    .ch-lbl.hi-leave { color: var(--text-danger); }
+    .ch-lbl.hi-enter { color: var(--text-success); }
+
+    /* --- Section 1: anagram visual --- */
+    .cmp-row { display: flex; gap: 2rem; align-items: flex-start; flex-wrap: wrap; margin: 1rem 0; }
+    .cmp-col { display: flex; flex-direction: column; gap: .5rem; }
+    .cmp-label { font-size: 13px; font-weight: 500; color: var(--text3); font-family: var(--mono); }
+    .cmp-eq { font-size: 22px; color: var(--text3); padding-top: 2.1rem; }
+    .fchip { font-family: var(--mono); font-size: 13px; padding: 3px 8px; border-radius: 4px; background: var(--bg2); border: 0.5px solid var(--border); color: var(--text2); }
+    .fchip.same  { background: var(--bg-success); border-color: var(--border-success); color: var(--text-success); }
+    .fchip.diff  { background: var(--bg-warn);    border-color: var(--border-warn);    color: var(--text-warn); }
+    .fchip.ok    { background: var(--bg-success); border-color: var(--border-success); color: var(--text-success); }
+    .chip-row { display: flex; gap: 5px; flex-wrap: wrap; }
+
+    .callout { background: var(--bg2); border-radius: var(--r); border-left: 2px solid var(--border-success); padding: .875rem 1rem; margin: 1rem 0; }
+    .callout p { font-size: 14px; color: var(--text2); line-height: 1.7; margin: 0; }
+    .callout strong { color: var(--text); }
+
+    /* --- Section 3: slide visualization --- */
+    .slide-wrap { display: flex; align-items: flex-start; gap: 1.5rem; flex-wrap: wrap; margin: 1rem 0; }
+    .slide-state { display: flex; flex-direction: column; gap: .5rem; }
+    .slide-arrow { font-size: 24px; color: var(--text3); padding-top: 1.5rem; flex-shrink: 0; }
+    .legend-row { display: flex; gap: 1rem; flex-wrap: wrap; margin: .75rem 0; }
+    .legend-item { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text2); }
+    .legend-dot { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+    .dot-leave { background: var(--bg-danger);  border: 0.5px solid var(--border-danger); }
+    .dot-stay  { background: var(--bg-info);    border: 0.5px solid var(--border-info); }
+    .dot-enter { background: var(--bg-success); border: 0.5px solid var(--border-success); }
+
+    /* --- Section 4: diff panels --- */
+    .diff-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 1rem 0; }
+    .diff-panel { background: var(--bg2); border-radius: var(--r); border: 0.5px solid var(--border2); padding: .875rem 1rem; }
+    .diff-panel.is-match { background: var(--bg-success); border-color: var(--border-success); }
+    .dp-label { font-size: 12px; font-weight: 500; color: var(--text3); margin: 0 0 .5rem; }
+    .dp-label.match { color: var(--text-success); }
+    .dp-diff  { font-size: 13px; font-family: var(--mono); font-weight: 600; margin: .625rem 0 0; color: var(--text-warn); }
+    .dp-diff.match { color: var(--text-success); }
+
+    /* --- Code section --- */
+    .reveal-btn { font-size: 13px; padding: 6px 14px; border-radius: 6px; border: 0.5px solid var(--border); background: transparent; color: var(--text2); cursor: pointer; margin-bottom: .75rem; display: inline-block; }
+    .reveal-btn:hover { background: var(--bg2); color: var(--text); }
+    .code-block { display: none; } .code-block.open { display: block; }
+
+    /* --- Interactive dry-run --- */
+    #str-con { display: flex; gap: 5px; flex-wrap: wrap; margin: 0 0 1rem; }
+    .panels-fixed { display: grid; grid-template-rows: 175px 120px; gap: .875rem; margin-bottom: .875rem; }
+    .panels-fixed .formula-panel { margin-bottom: 0; overflow: hidden; }
+    .panels-fixed .step-panel    { margin-bottom: 0; overflow: hidden; }
+    .kbd-hint { font-size: 12px; color: var(--text3); margin-top: .5rem; }
+    .kbd-hint kbd { display: inline-block; padding: 1px 5px; border-radius: 3px; border: 0.5px solid var(--border); background: var(--bg); font-size: 11px; font-family: var(--mono); color: var(--text2); margin: 0 1px; }
+    .formula-panel { background: var(--bg2); border: 0.5px solid var(--border2); border-radius: var(--r); padding: 1rem 1.25rem; margin-bottom: .875rem; transition: background .2s, border-color .2s; }
+    .formula-panel.is-match { border-color: var(--border-success); background: var(--bg-success); }
+    .formula-panel.is-slide { border-color: var(--border-info);    background: var(--bg-info); }
+    .formula-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: .875rem; }
+    .fitem-label { font-size: 11px; color: var(--text3); font-family: var(--mono); margin: 0 0 4px; }
+    .fitem-val   { font-size: 22px; font-weight: 600; font-family: var(--mono); color: var(--text); margin: 0; }
+    .fitem-sub   { font-size: 12px; color: var(--text3); font-family: var(--mono); margin: 2px 0 0; }
+    .formula-eq  { border-top: 0.5px solid var(--border); padding-top: .75rem; font-size: 14px; font-family: var(--mono); color: var(--text2); line-height: 1.9; min-height: 54px; }
+    .eq-highlight { color: var(--text-success); font-weight: 600; }
+    .step-panel { border-radius: var(--r); padding: .875rem 1rem; border: 0.5px solid var(--border2); background: var(--bg2); min-height: 70px; margin: 0 0 .75rem; transition: background .2s, border-color .2s; }
+    .step-panel.match { background: var(--bg-success); border-color: var(--border-success); }
+    .step-panel.slide { background: var(--bg-info);    border-color: var(--border-info); }
+    .step-what { font-size: 14px; font-weight: 500; color: var(--text); margin: 0 0 5px; }
+    .step-why  { font-size: 13px; color: var(--text2); margin: 0; line-height: 1.6; }
+    .ctrl-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: .75rem; }
+    .ctrl-btn { font-size: 13px; padding: 5px 14px; border-radius: var(--r); border: 0.5px solid var(--border); background: transparent; color: var(--text); cursor: pointer; }
+    .ctrl-btn:hover { background: var(--bg2); } .ctrl-btn:disabled { opacity: .3; cursor: default; }
+    .ctrl-btn.pri { background: var(--bg-info); color: var(--text-info); border-color: var(--border-info); }
+    .ex-btn { font-size: 13px; padding: 4px 10px; border-radius: 6px; border: 0.5px solid var(--border); background: transparent; color: var(--text2); cursor: pointer; }
+    .ex-btn.active, .ex-btn:hover { background: var(--bg2); color: var(--text); }
+    #sctr { font-size: 13px; color: var(--text3); margin-left: 6px; }
+    .freq-row { display: flex; gap: 6px; flex-wrap: wrap; margin: .5rem 0; }
+    .freq-chip { font-family: var(--mono); font-size: 12px; padding: 2px 7px; border-radius: 4px; background: var(--bg2); border: 0.5px solid var(--border); color: var(--text2); }
+    .freq-chip.diff { background: var(--bg-warn); border-color: var(--border-warn); color: var(--text-warn); }
+    .freq-chip.zero { background: var(--bg-success); border-color: var(--border-success); color: var(--text-success); }
+
+    /* --- Corner cases & complexity --- */
+    .corner { display: flex; gap: 10px; padding: .75rem 0; border-bottom: 0.5px solid var(--border2); align-items: flex-start; }
+    .corner:last-child { border-bottom: none; }
+    .cnum { width: 22px; height: 22px; border-radius: 50%; background: var(--bg2); border: 0.5px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; color: var(--text2); flex-shrink: 0; }
+    .corner-title { font-size: 15px; font-weight: 500; color: var(--text); margin: 0 0 2px; }
+    .corner-body  { font-size: 14px; color: var(--text2); margin: 0; line-height: 1.6; }
+    .cplx-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .ccard { background: var(--bg2); border-radius: var(--r); padding: .875rem 1rem; }
+    .ccard-l { font-size: 12px; color: var(--text3); margin: 0 0 3px; }
+    .ccard-v { font-size: 20px; font-weight: 500; font-family: var(--mono); color: var(--text); margin: 0 0 4px; }
+    .ccard-n { font-size: 13px; color: var(--text2); line-height: 1.5; }
+
+    /* --- Bridging section --- */
+    .two-array-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 1rem 0; }
+    .arr-card { background: var(--bg2); border-radius: var(--r); border: 0.5px solid var(--border2); padding: .875rem 1rem; }
+    .arr-card-label { font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--text3); font-family: var(--mono); margin: 0 0 .3rem; }
+    .arr-card-title { font-size: 14px; font-weight: 500; color: var(--text); margin: 0 0 .35rem; }
+    .arr-card-desc  { font-size: 13px; color: var(--text2); line-height: 1.55; margin: 0 0 .625rem; }
+
+    /* --- Code walkthrough --- */
+    .walkthrough { margin-top: 1.25rem; border-top: 0.5px solid var(--border2); padding-top: 1rem; }
+    .wt-label { font-size: 11px; font-weight: 500; letter-spacing: .07em; color: var(--text3); text-transform: uppercase; margin: 0 0 .75rem; }
+    .wt-item { display: flex; gap: .75rem; padding: .625rem 0; border-bottom: 0.5px solid var(--border); }
+    .wt-item:last-child { border-bottom: none; }
+    .wt-num { width: 22px; height: 22px; border-radius: 50%; background: var(--bg2); border: 0.5px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: var(--text2); flex-shrink: 0; margin-top: 1px; font-family: var(--mono); }
+    .wt-title { font-size: 14px; font-weight: 500; color: var(--text); margin: 0 0 3px; }
+    .wt-body  { font-size: 13px; color: var(--text2); line-height: 1.6; margin: 0; }
+
+    @media (max-width: 520px) {
+      .cmp-row, .slide-wrap { gap: 1rem; }
+      .diff-pair, .cplx-grid { grid-template-columns: 1fr; }
+      .formula-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Permutation in String</h1>
+  <div class="header-meta">
+    <a href="https://leetcode.com/problems/permutation-in-string/" target="_blank">LC #567</a>
+    <span class="badge badge-medium">Medium</span>
+    <span class="badge badge-sw">Sliding Window</span>
+  </div>
+</div>
+
+<!-- ─── Section 1: The core insight ─────────────────────────────────────── -->
+<div class="section" style="padding-top:.5rem">
+  <p class="sec-label">The Insight</p>
+  <p class="sec-title">A permutation = same characters, different order</p>
+
+  <p class="body">"ba" is a permutation of "ab" because it uses the exact same characters — just rearranged. To check whether two strings are permutations of each other, you don't need to sort them. You just need to compare <em>character counts</em>.</p>
+
+  <div class="cmp-row">
+    <div class="cmp-col">
+      <span class="cmp-label">s1 = "ab"</span>
+      <div class="cell-row">
+        <div class="ch-wrap"><div class="ch-cell">a</div></div>
+        <div class="ch-wrap"><div class="ch-cell">b</div></div>
+      </div>
+      <div class="chip-row" style="margin-top:.4rem">
+        <span class="fchip same">a:1</span>
+        <span class="fchip same">b:1</span>
+      </div>
+    </div>
+    <div class="cmp-eq">≡</div>
+    <div class="cmp-col">
+      <span class="cmp-label">"ba" — a permutation of s1</span>
+      <div class="cell-row">
+        <div class="ch-wrap"><div class="ch-cell">b</div></div>
+        <div class="ch-wrap"><div class="ch-cell">a</div></div>
+      </div>
+      <div class="chip-row" style="margin-top:.4rem">
+        <span class="fchip same">a:1</span>
+        <span class="fchip same">b:1</span>
+      </div>
+    </div>
+    <div style="width:1.5rem"></div>
+    <div class="cmp-col">
+      <span class="cmp-label">"cd" — not a permutation</span>
+      <div class="cell-row">
+        <div class="ch-wrap"><div class="ch-cell">c</div></div>
+        <div class="ch-wrap"><div class="ch-cell">d</div></div>
+      </div>
+      <div class="chip-row" style="margin-top:.4rem">
+        <span class="fchip diff">a:0 ≠ 1</span>
+        <span class="fchip diff">b:0 ≠ 1</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <p><strong>Two strings are anagrams iff their character frequency maps are identical.</strong><br>No sorting needed — just count the characters and compare.</p>
+  </div>
+</div>
+
+<!-- ─── Section 2: The problem ───────────────────────────────────────────── -->
+<div class="section">
+  <p class="sec-label">The Problem</p>
+  <p class="sec-title">Does any window of width len(s1) in s2 have the same counts?</p>
+
+  <p class="body">The question becomes: slide a fixed-size window of width <code>k = len(s1)</code> across <code>s2</code>. At each position, check if the window's character counts match <code>s1</code>'s. Stop at the first match.</p>
+
+  <div style="margin: 1rem 0">
+    <p class="cmp-label" style="margin-bottom:.5rem">s1 = "ab" &nbsp;→&nbsp; freq: a:1, b:1</p>
+    <p class="cmp-label" style="margin-bottom:.5rem">s2 = "eidbaooo" &nbsp;→&nbsp; check every window of width 2:</p>
+
+    <div class="cell-row" style="margin-bottom:.375rem">
+      <div class="ch-wrap"><div class="ch-idx">0</div><div class="ch-cell hi-dim">e</div></div>
+      <div class="ch-wrap"><div class="ch-idx">1</div><div class="ch-cell hi-dim">i</div></div>
+      <div class="ch-wrap"><div class="ch-idx">2</div><div class="ch-cell hi-dim">d</div></div>
+      <div class="ch-wrap"><div class="ch-idx">3</div><div class="ch-cell hi-match">b</div></div>
+      <div class="ch-wrap"><div class="ch-idx">4</div><div class="ch-cell hi-match">a</div></div>
+      <div class="ch-wrap"><div class="ch-idx">5</div><div class="ch-cell hi-dim">o</div></div>
+      <div class="ch-wrap"><div class="ch-idx">6</div><div class="ch-cell hi-dim">o</div></div>
+      <div class="ch-wrap"><div class="ch-idx">7</div><div class="ch-cell hi-dim">o</div></div>
+    </div>
+    <p style="font-size:13px;color:var(--text-success);margin-top:.375rem">
+      Window [3..4] = "ba" &nbsp;→&nbsp; a:1, b:1 &nbsp;=&nbsp; s1's freq &nbsp;✓
+    </p>
+  </div>
+
+  <p class="body">The window never changes width — it's always exactly <code>k</code> characters wide. We just need to slide it and check.</p>
+</div>
+
+<!-- ─── Section 3: Brute force ───────────────────────────────────────────── -->
+<div class="section">
+  <p class="sec-label">Brute Force First</p>
+  <p class="sec-title">For each window, count its characters fresh</p>
+
+  <p class="body">The straightforward reading of the problem: check every window of width k. For each one, count its characters and compare to s1's counts. If they match anywhere, return true.</p>
+
+<pre class="cb"><span class="kw">bool</span> <span class="fn">checkInclusion</span>(<span class="tp">string</span> s1, <span class="tp">string</span> s2) {
+    <span class="kw">int</span> k = s1.<span class="fn">size</span>(), n = s2.<span class="fn">size</span>();
+    <span class="kw">if</span> (k &gt; n) <span class="kw">return false</span>;
+
+    <span class="kw">int</span> freq[<span class="nu">26</span>] = {};
+    <span class="kw">for</span> (<span class="kw">char</span> c : s1) freq[c-<span class="st">'a'</span>]++;
+
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="nu">0</span>; i &lt;= n-k; i++) {
+        <span class="kw">int</span> win[<span class="nu">26</span>] = {};
+        <span class="kw">for</span> (<span class="kw">int</span> j = i; j &lt; i+k; j++)    <span class="cm">// recount k chars every time</span>
+            win[s2[j]-<span class="st">'a'</span>]++;
+        <span class="kw">if</span> (<span class="fn">equal</span>(freq, freq+<span class="nu">26</span>, win)) <span class="kw">return true</span>;
+    }
+    <span class="kw">return false</span>;
+}</pre>
+
+  <p class="body" style="margin-top:.875rem">This works. It's also easy to read — the logic mirrors the problem statement directly. The cost is <strong>O(n · k)</strong>: for each of the roughly n windows, we do k work to recount. That's a problem when k is large.</p>
+
+  <p class="body">Look at what happens between two adjacent windows:</p>
+
+  <div class="slide-wrap" style="margin:.75rem 0">
+    <div class="slide-state">
+      <span class="cmp-label">window [0..1] = "ei"</span>
+      <div class="cell-row">
+        <div class="ch-wrap"><div class="ch-idx">0</div><div class="ch-cell hi-leave">e</div></div>
+        <div class="ch-wrap"><div class="ch-idx">1</div><div class="ch-cell hi-stay">i</div></div>
+        <div class="ch-wrap"><div class="ch-idx">2</div><div class="ch-cell hi-dim">d</div></div>
+      </div>
+      <p style="font-size:12px;color:var(--text3);margin-top:.4rem">count e, count i</p>
+    </div>
+    <div class="slide-arrow">→</div>
+    <div class="slide-state">
+      <span class="cmp-label">window [1..2] = "id"</span>
+      <div class="cell-row">
+        <div class="ch-wrap"><div class="ch-idx">0</div><div class="ch-cell hi-dim">e</div></div>
+        <div class="ch-wrap"><div class="ch-idx">1</div><div class="ch-cell hi-stay">i</div></div>
+        <div class="ch-wrap"><div class="ch-idx">2</div><div class="ch-cell hi-enter">d</div></div>
+      </div>
+      <p style="font-size:12px;color:var(--text-info);margin-top:.4rem">recount i again, count d</p>
+    </div>
+  </div>
+
+  <div class="callout">
+    <p>'i' was counted in the first window and counted again in the second — even though nothing about it changed. In a window of width k, <strong>k−1 characters are shared between adjacent windows</strong>. The brute force recomputes all of them.</p>
+  </div>
+</div>
+
+<!-- ─── Section 4: The slide trick ──────────────────────────────────────── -->
+<div class="section">
+  <p class="sec-label">The Fix</p>
+  <p class="sec-title">Don't recount — just update the two characters that changed</p>
+
+  <p class="body">Between any two adjacent windows, k−1 characters are identical. Only one character leaves on the left, and one enters on the right. So instead of recounting k characters, update exactly two array entries — O(1) per slide instead of O(k).</p>
+
+  <div class="legend-row">
+    <div class="legend-item"><div class="legend-dot dot-leave"></div> leaving the window</div>
+    <div class="legend-item"><div class="legend-dot dot-stay"></div> staying in window</div>
+    <div class="legend-item"><div class="legend-dot dot-enter"></div> entering the window</div>
+  </div>
+
+  <div class="slide-wrap">
+    <div class="slide-state">
+      <span class="cmp-label">window [0..1] = "ei"</span>
+      <div class="cell-row">
+        <div class="ch-wrap">
+          <div class="ch-idx">0</div>
+          <div class="ch-cell hi-leave">e</div>
+          <div class="ch-lbl hi-leave">out</div>
+        </div>
+        <div class="ch-wrap">
+          <div class="ch-idx">1</div>
+          <div class="ch-cell hi-stay">i</div>
+          <div class="ch-lbl">&nbsp;</div>
+        </div>
+        <div class="ch-wrap">
+          <div class="ch-idx">2</div>
+          <div class="ch-cell hi-dim">d</div>
+          <div class="ch-lbl">&nbsp;</div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-arrow">→</div>
+    <div class="slide-state">
+      <span class="cmp-label">window [1..2] = "id"</span>
+      <div class="cell-row">
+        <div class="ch-wrap">
+          <div class="ch-idx">0</div>
+          <div class="ch-cell hi-dim">e</div>
+          <div class="ch-lbl">&nbsp;</div>
+        </div>
+        <div class="ch-wrap">
+          <div class="ch-idx">1</div>
+          <div class="ch-cell hi-stay">i</div>
+          <div class="ch-lbl">&nbsp;</div>
+        </div>
+        <div class="ch-wrap">
+          <div class="ch-idx">2</div>
+          <div class="ch-cell hi-enter">d</div>
+          <div class="ch-lbl hi-enter">in</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <p>Per slide: <strong>win[e]--</strong> (e left) &nbsp;&amp;&amp;&nbsp; <strong>win[d]++</strong> (d entered). Two array writes. Done.</p>
+  </div>
+</div>
+
+<!-- ─── Section 4: The diff trick ───────────────────────────────────────── -->
+<div class="section">
+  <p class="sec-label">The Optimization</p>
+  <p class="sec-title">Track how many character counts differ — not which ones</p>
+
+  <p class="body">After each slide you could scan all 26 frequency slots and compare them to <code>s1</code>'s counts. Instead, maintain a single integer <code>diff</code> — the number of slots that <em>currently mismatch</em>. When <code>diff == 0</code>, every slot matches → permutation found.</p>
+
+  <p class="body">Each time you update one character's count, apply this 3-step bracket:</p>
+
+  <div style="background:var(--bg2);border-radius:var(--r);border:0.5px solid var(--border2);padding:.875rem 1rem;margin:.75rem 0">
+    <ol style="font-size:14px;color:var(--text2);padding-left:1.25rem;line-height:2.1;margin:0">
+      <li>If <code>win[c] == freq[c]</code> right now → it's currently matched → <code>diff++</code> (it's about to break)</li>
+      <li>Do the count update: <code>win[c]++</code> or <code>win[c]--</code></li>
+      <li>If <code>win[c] == freq[c]</code> now → it just became matched → <code>diff--</code></li>
+    </ol>
+  </div>
+
+  <p class="body">Run this bracket for the <em>incoming</em> char, then again for the <em>outgoing</em> char. Four comparisons total per slide, regardless of alphabet size.</p>
+
+  <div class="diff-pair">
+    <div class="diff-panel">
+      <p class="dp-label">window "ei" &nbsp;vs&nbsp; s1 "ab"</p>
+      <div class="chip-row">
+        <span class="fchip diff">a: 0 ≠ 1</span>
+        <span class="fchip diff">b: 0 ≠ 1</span>
+        <span class="fchip diff">e: 1 ≠ 0</span>
+        <span class="fchip diff">i: 1 ≠ 0</span>
+      </div>
+      <p class="dp-diff">diff = 4 — keep sliding</p>
+    </div>
+    <div class="diff-panel is-match">
+      <p class="dp-label match">window "ba" &nbsp;vs&nbsp; s1 "ab"</p>
+      <div class="chip-row">
+        <span class="fchip ok">a: 1 = 1</span>
+        <span class="fchip ok">b: 1 = 1</span>
+      </div>
+      <p class="dp-diff match">diff = 0 → found ✓</p>
+    </div>
+  </div>
+</div>
+
+<!-- ─── Section 5: Bridging to code ─────────────────────────────────────── -->
+<div class="section">
+  <p class="sec-label">Bridging to code</p>
+  <p class="sec-title">Two arrays hold all the state you need</p>
+
+  <p class="body">The idea is clear: track character frequencies for s1 and for the current window, keep a diff count, slide. In code, both frequency maps are just a fixed-size integer array of length 26 — one slot per lowercase letter.</p>
+
+  <div class="two-array-grid">
+    <div class="arr-card">
+      <p class="arr-card-label">freq[ ]</p>
+      <p class="arr-card-title">Built from s1 — never changes</p>
+      <p class="arr-card-desc">One pass through s1. <code>freq[c - 'a']++</code> for each character. Fixed for the entire function.</p>
+      <p style="font-size:12px;color:var(--text3);margin:0 0 .35rem;font-family:var(--mono)">s1 = "ab"</p>
+      <div class="chip-row">
+        <span class="fchip same">a: 1</span>
+        <span class="fchip same">b: 1</span>
+        <span style="font-size:12px;color:var(--text3);font-family:var(--mono);padding:3px 0">rest: 0</span>
+      </div>
+    </div>
+    <div class="arr-card">
+      <p class="arr-card-label">win[ ]</p>
+      <p class="arr-card-title">Tracks current window — updated per slide</p>
+      <p class="arr-card-desc">Seeded from s2[0..k-1] once. Then on each slide: <code>win[entering]++</code>, <code>win[leaving]--</code>.</p>
+      <p style="font-size:12px;color:var(--text3);margin:0 0 .35rem;font-family:var(--mono)">first window "ei"</p>
+      <div class="chip-row">
+        <span class="fchip diff">e: 1</span>
+        <span class="fchip diff">i: 1</span>
+        <span style="font-size:12px;color:var(--text3);font-family:var(--mono);padding:3px 0">rest: 0</span>
+      </div>
+    </div>
+  </div>
+
+  <p class="body">After seeding both arrays, scan all 26 slots once to set the initial diff. From that point on, diff is maintained incrementally — it's never recomputed from scratch.</p>
+
+  <div class="callout">
+    <p>First window: <code>freq = {a:1, b:1, …}</code> &nbsp; <code>win = {e:1, i:1, …}</code><br>
+    Scan 26 slots: a differs (+1), b differs (+1), e differs (+1), i differs (+1) → <strong>diff = 4</strong>.<br>
+    Then slide and update diff with the bracket trick until diff = 0.</p>
+  </div>
+</div>
+
+<!-- ─── Section 6: Code ──────────────────────────────────────────────────── -->
+<div class="section">
+  <p class="sec-label">Implementation</p>
+  <p class="sec-title">C++ — sections 3 and 4 written out</p>
+
+  <button class="reveal-btn" id="reveal-btn" onclick="toggleCode()">▶ Reveal Code</button>
+  <div class="code-block" id="code-block">
+<pre class="cb"><span class="kw">bool</span> <span class="fn">checkInclusion</span>(<span class="tp">string</span> s1, <span class="tp">string</span> s2) {
+    <span class="kw">int</span> k = s1.<span class="fn">size</span>(), n = s2.<span class="fn">size</span>();
+    <span class="kw">if</span> (k &gt; n) <span class="kw">return false</span>;               <span class="cm">// ① guard</span>
+
+    <span class="kw">int</span> freq[<span class="nu">26</span>] = {};                       <span class="cm">// ② target counts from s1</span>
+    <span class="kw">int</span> win[<span class="nu">26</span>]  = {};                       <span class="cm">// ③ current window counts</span>
+    <span class="kw">int</span> diff = <span class="nu">0</span>;                            <span class="cm">// mismatched slots</span>
+
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="nu">0</span>; i &lt; k; i++) {           <span class="cm">// ② build freq, ③ seed win</span>
+        freq[s1[i]-<span class="st">'a'</span>]++;
+        win[s2[i]-<span class="st">'a'</span>]++;
+    }
+    <span class="kw">for</span> (<span class="kw">int</span> c = <span class="nu">0</span>; c &lt; <span class="nu">26</span>; c++)           <span class="cm">// ④ count initial diff</span>
+        <span class="kw">if</span> (freq[c] != win[c]) diff++;
+
+    <span class="kw">if</span> (diff == <span class="nu">0</span>) <span class="kw">return true</span>;            <span class="cm">// first window is already a match</span>
+
+    <span class="kw">for</span> (<span class="kw">int</span> R = k; R &lt; n; R++) {           <span class="cm">// ⑤ slide across s2</span>
+        <span class="kw">int</span> add = s2[R]   - <span class="st">'a'</span>;           <span class="cm">// char entering on the right</span>
+        <span class="kw">int</span> rem = s2[R-k] - <span class="st">'a'</span>;           <span class="cm">// char leaving on the left</span>
+
+        <span class="cm">// bracket: update diff around win[add]++</span>
+        <span class="kw">if</span> (win[add] == freq[add]) diff++;   <span class="cm">// was matched → about to break</span>
+        win[add]++;
+        <span class="kw">if</span> (win[add] == freq[add]) diff--;   <span class="cm">// just became matched</span>
+
+        <span class="cm">// bracket: update diff around win[rem]--</span>
+        <span class="kw">if</span> (win[rem] == freq[rem]) diff++;   <span class="cm">// was matched → about to break</span>
+        win[rem]--;
+        <span class="kw">if</span> (win[rem] == freq[rem]) diff--;   <span class="cm">// just became matched</span>
+
+        <span class="kw">if</span> (diff == <span class="nu">0</span>) <span class="kw">return true</span>;
+    }
+    <span class="kw">return false</span>;
+}</pre>
+  </div>
+
+  <div class="walkthrough">
+    <p class="wt-label">Code walkthrough</p>
+
+    <div class="wt-item">
+      <div class="wt-num">①</div>
+      <div>
+        <p class="wt-title">Guard — k &gt; n</p>
+        <p class="wt-body">A window of width k can't fit inside s2 if k is larger. Return false before touching any array index.</p>
+      </div>
+    </div>
+
+    <div class="wt-item">
+      <div class="wt-num">②</div>
+      <div>
+        <p class="wt-title">Build freq[] from s1</p>
+        <p class="wt-body">One loop fills both arrays at once. <code>freq[s1[i]-'a']++</code> for each character in s1. This is the target: freq never changes after this loop.</p>
+      </div>
+    </div>
+
+    <div class="wt-item">
+      <div class="wt-num">③</div>
+      <div>
+        <p class="wt-title">Seed win[] from the first window s2[0..k-1]</p>
+        <p class="wt-body">The same loop also does <code>win[s2[i]-'a']++</code> for each character in the first window. After the loop, win holds the counts for exactly the first k characters of s2.</p>
+      </div>
+    </div>
+
+    <div class="wt-item">
+      <div class="wt-num">④</div>
+      <div>
+        <p class="wt-title">Compute initial diff</p>
+        <p class="wt-body">Scan all 26 slots once. Count how many have <code>freq[c] ≠ win[c]</code>. This is the only time we ever do a full 26-slot scan — every subsequent update uses the bracket trick instead.</p>
+      </div>
+    </div>
+
+    <div class="wt-item">
+      <div class="wt-num">⑤</div>
+      <div>
+        <p class="wt-title">Slide loop — R walks the right edge of the window</p>
+        <p class="wt-body"><code>add</code> is the char at the new right edge (entering). <code>rem</code> is the char at the old left edge (leaving, at index R-k). Both get the 3-step bracket — check diff before the count update, do the update, check diff again. If diff hits 0, the window is a permutation.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── Section 6: Interactive dry run ──────────────────────────────────── -->
+<div class="section">
+  <p class="sec-label">Dry Run</p>
+  <p class="sec-title">Step through it yourself</p>
+
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:.875rem">
+    <button class="ex-btn active" id="ex0" onclick="loadEx(0)">Ex 1: s1="ab" s2="eidbaooo"</button>
+    <button class="ex-btn"        id="ex1" onclick="loadEx(1)">Ex 2: s1="ab" s2="eidboaoo"</button>
+    <button class="ex-btn"        id="ex2" onclick="loadEx(2)">Ex 3: s1="aab" s2="aab"</button>
+  </div>
+
+  <p style="font-size:13px;color:var(--text3);margin-bottom:.5rem">Window in <code>s2</code> (width = len(s1)):</p>
+  <div id="str-con"></div>
+
+  <div style="margin-bottom:.875rem">
+    <p style="font-size:12px;color:var(--text3);margin-bottom:5px">Per-letter counts — win/freq &nbsp;(amber = mismatch, green = matched):</p>
+    <div id="freq-row" class="freq-row"></div>
+  </div>
+
+  <div class="panels-fixed">
+    <div class="formula-panel" id="formula-panel">
+      <div class="formula-grid">
+        <div>
+          <p class="fitem-label">window start L</p>
+          <p class="fitem-val" id="f-l">—</p>
+          <p class="fitem-sub">s2[L..R]</p>
+        </div>
+        <div>
+          <p class="fitem-label">window end R</p>
+          <p class="fitem-val" id="f-r">—</p>
+          <p class="fitem-sub">inclusive</p>
+        </div>
+        <div>
+          <p class="fitem-label">diff</p>
+          <p class="fitem-val" id="f-diff">—</p>
+          <p class="fitem-sub">mismatched slots</p>
+        </div>
+      </div>
+      <div class="formula-eq" id="formula-eq">Select an example to begin.</div>
+    </div>
+
+    <div class="step-panel" id="step-panel">
+      <p class="step-what" id="step-what">—</p>
+      <p class="step-why"  id="step-why">Use the controls below to step through.</p>
+    </div>
+  </div>
+
+  <div class="ctrl-row">
+    <button class="ctrl-btn" id="bp" onclick="prevS()">← Prev</button>
+    <button class="ctrl-btn pri" id="bplay" onclick="togglePlay()">▶ Auto</button>
+    <button class="ctrl-btn" id="bn" onclick="nextS()">Next →</button>
+    <button class="ctrl-btn" onclick="resetAnim()">↺ Reset</button>
+    <span id="sctr"></span>
+  </div>
+  <p class="kbd-hint"><kbd>←</kbd><kbd>→</kbd> step &nbsp; <kbd>Space</kbd> auto/pause &nbsp; <kbd>R</kbd> reset</p>
+
+  <div style="margin-top:.875rem">
+    <p style="font-size:13px;color:var(--text3);margin:0 0 5px">Result:</p>
+    <p id="result-line" style="font-size:18px;font-weight:600;font-family:var(--mono);color:var(--text)">—</p>
+  </div>
+</div>
+
+<!-- ─── Section 7: Corner cases ─────────────────────────────────────────── -->
+<div class="section">
+  <p class="sec-label">Corner Cases</p>
+  <p class="sec-title">Edge conditions to remember</p>
+
+  <div class="corner"><div class="cnum">1</div><div>
+    <p class="corner-title">s1 longer than s2</p>
+    <p class="corner-body"><code>k &gt; n</code>: impossible to fit s1 in s2 — return <code>false</code> immediately, before seeding the window with out-of-bounds indices.</p>
+  </div></div>
+
+  <div class="corner"><div class="cnum">2</div><div>
+    <p class="corner-title">s1 == s2 (equal length)</p>
+    <p class="corner-body">One window, same size as s2. Seed, check diff — the slide loop never executes. Returns the right answer from the initial diff check.</p>
+  </div></div>
+
+  <div class="corner"><div class="cnum">3</div><div>
+    <p class="corner-title">All same char — s1="aaa", s2="aaaa"</p>
+    <p class="corner-body"><code>win['a']=3, freq['a']=3</code> from the seed → diff=0 immediately. Sliding keeps both sides equal because every char that leaves and enters is also 'a'.</p>
+  </div></div>
+
+  <div class="corner"><div class="cnum">4</div><div>
+    <p class="corner-title">Bracket each char change independently</p>
+    <p class="corner-body">Check diff before and after <em>each individual</em> count update — not before both and after both together. The incoming and outgoing chars each need their own 3-step bracket.</p>
+  </div></div>
+</div>
+
+<!-- ─── Section 8: Complexity ────────────────────────────────────────────── -->
+<div class="section">
+  <p class="sec-label">Complexity</p>
+  <p class="sec-title">Time and space</p>
+  <div class="cplx-grid" style="margin-bottom:1rem">
+    <div class="ccard">
+      <p class="ccard-l">Time complexity</p>
+      <p class="ccard-v">O(n)</p>
+      <p class="ccard-n">Seed: O(k). Each of the n−k slide steps is O(1). The constant 26 is absorbed.</p>
+    </div>
+    <div class="ccard">
+      <p class="ccard-l">Space complexity</p>
+      <p class="ccard-v">O(1)</p>
+      <p class="ccard-n">Two fixed 26-int arrays. No dynamic allocation regardless of input size.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ─── Take home ─────────────────────────────────────────────────────────── -->
+<div class="section">
+  <p class="sec-label">Take Home</p>
+  <p class="sec-title">What sticks</p>
+  <div style="border-left:2px solid var(--border-info);padding-left:1rem">
+    <p class="body">Fixed-size windows appear when the target has a fixed length. The window is always exactly <code>len(s1)</code> wide — no shrinking or growing needed.</p>
+    <p class="body">The <code>diff</code> counter generalizes to any problem comparing two frequency maps incrementally. Four comparisons per slide, never 26.</p>
+    <p class="body">Related: LC 438 (Find All Anagrams) uses the same pattern but collects <em>all</em> match positions instead of stopping at the first.</p>
+  </div>
+</div>
+
+<script>
+const EXPS = [
+  { s1: 'ab',  s2: 'eidbaooo' },
+  { s1: 'ab',  s2: 'eidboaoo' },
+  { s1: 'aab', s2: 'aab'      }
+];
+
+let steps = [], cur = 0, timer = null;
+
+function buildFreq(s) {
+  const f = new Array(26).fill(0);
+  for (const c of s) f[c.charCodeAt(0) - 97]++;
+  return f;
+}
+
+function genSteps({ s1, s2 }) {
+  const k = s1.length, n = s2.length;
+  const out = [];
+  if (k > n) {
+    out.push({ s1, s2, L:0, R:k-1, freq:buildFreq(s1), win:new Array(26).fill(0), diff:-1,
+      what:`len(s1)=${k} > len(s2)=${n}.`,
+      why:`Impossible to fit — return false immediately.`,
+      phase:'init', found:false, done:true });
+    return out;
+  }
+  const freq = buildFreq(s1);
+  const win  = new Array(26).fill(0);
+  let diff = 0;
+  for (let i = 0; i < k; i++) win[s2.charCodeAt(i)-97]++;
+  for (let c = 0; c < 26; c++) if (freq[c] !== win[c]) diff++;
+
+  const snap = (L, R, d, what, why, phase, found, done) =>
+    out.push({ s1, s2, L, R, freq:[...freq], win:[...win], diff:d, what, why, phase, found, done:done||false });
+
+  snap(0, k-1, diff,
+    `Seed window s2[0..${k-1}] = "${s2.slice(0,k)}". diff=${diff}.`,
+    `Count chars in first window. diff = number of slots where win[c] ≠ freq[c]. diff==0 means anagram found.`,
+    diff===0 ? 'match' : 'slide', diff===0, false);
+
+  if (diff === 0) return out;
+
+  for (let R = k; R < n; R++) {
+    const L   = R - k + 1;
+    const add = s2.charCodeAt(R)   - 97;
+    const rem = s2.charCodeAt(R-k) - 97;
+
+    if (win[add] === freq[add]) diff++;
+    win[add]++;
+    if (win[add] === freq[add]) diff--;
+
+    if (win[rem] === freq[rem]) diff++;
+    win[rem]--;
+    if (win[rem] === freq[rem]) diff--;
+
+    const ws = s2.slice(L, R+1);
+    snap(L, R, diff,
+      `Slide to [${L}..${R}] = "${ws}". +${s2[R]} −${s2[R-k]}. diff=${diff}.`,
+      diff === 0
+        ? `diff=0 → window "${ws}" is a permutation of s1="${s1}". ✓`
+        : `diff=${diff}: ${diff} slot(s) still mismatched. Keep sliding.`,
+      diff===0 ? 'match' : 'slide', diff===0, R===n-1 && diff!==0);
+
+    if (diff === 0) return out;
+  }
+  snap(0, k-1, diff,
+    `All windows checked. No permutation of s1="${s1}" found in s2.`,
+    `Return false.`, 'done', false, true);
+  return out;
+}
+
+function render(s) {
+  const con = document.getElementById('str-con');
+  con.innerHTML = '';
+  s.s2.split('').forEach((c, idx) => {
+    const wrap = document.createElement('div'); wrap.className = 'ch-wrap';
+    const idxEl = document.createElement('div'); idxEl.className = 'ch-idx'; idxEl.textContent = idx;
+    const cell  = document.createElement('div'); cell.className  = 'ch-cell';
+    cell.textContent = c;
+    const inWin = idx >= s.L && idx <= s.R;
+    if (inWin) {
+      if      (s.phase === 'match') cell.classList.add('cm2');
+      else if (idx === s.L)         cell.classList.add('cl');
+      else if (idx === s.R)         cell.classList.add('cr');
+      else                          cell.classList.add('cw');
+    }
+    const lbl = document.createElement('div'); lbl.className = 'ch-lbl';
+    if (idx === s.L) { lbl.className = 'ch-lbl cl'; lbl.textContent = 'L'; }
+    if (idx === s.R) { lbl.className = 'ch-lbl cr'; lbl.textContent = 'R'; }
+    wrap.appendChild(idxEl); wrap.appendChild(cell); wrap.appendChild(lbl);
+    con.appendChild(wrap);
+  });
+
+  const fr = document.getElementById('freq-row');
+  fr.innerHTML = '';
+  for (let c = 0; c < 26; c++) {
+    if (s.freq[c] === 0 && s.win[c] === 0) continue;
+    const ch   = String.fromCharCode(97 + c);
+    const chip = document.createElement('span');
+    chip.className   = 'freq-chip' + (s.win[c] !== s.freq[c] ? ' diff' : ' zero');
+    chip.textContent = `${ch}: ${s.win[c]}/${s.freq[c]}`;
+    fr.appendChild(chip);
+  }
+
+  const fp = document.getElementById('formula-panel');
+  document.getElementById('f-l').textContent    = s.L;
+  document.getElementById('f-r').textContent    = s.R;
+  document.getElementById('f-diff').textContent = s.diff >= 0 ? s.diff : '—';
+  const eqStr = s.diff === 0
+    ? `<span class="eq-highlight">diff=0 → permutation found at [${s.L}..${s.R}]! ✓</span>`
+    : `diff=${s.diff} — ${s.diff} slot(s) mismatched`;
+  document.getElementById('formula-eq').innerHTML =
+    `window = s2[${s.L}..${s.R}] = "${s.s2.slice(s.L, s.R+1)}"<br>${eqStr}`;
+  fp.className = 'formula-panel' + (s.phase==='match' ? ' is-match' : s.phase==='slide' ? ' is-slide' : '');
+
+  const panel = document.getElementById('step-panel');
+  panel.className = 'step-panel' + (s.phase==='match' ? ' match' : s.phase==='slide' ? ' slide' : '');
+  document.getElementById('step-what').textContent = s.what || '—';
+  document.getElementById('step-why').textContent  = s.why  || '';
+
+  const rl = document.getElementById('result-line');
+  if      (s.found) { rl.textContent = 'true ✓ — permutation found'; rl.style.color = 'var(--text-success)'; }
+  else if (s.done)  { rl.textContent = 'false — no permutation';      rl.style.color = 'var(--text-danger)'; }
+  else              { rl.textContent = '…searching';                   rl.style.color = 'var(--text3)'; }
+
+  document.getElementById('sctr').textContent = `Step ${cur+1} / ${steps.length}`;
+  document.getElementById('bp').disabled = cur === 0;
+  document.getElementById('bn').disabled = cur === steps.length - 1;
+}
+
+function nextS()  { if (cur < steps.length-1) { cur++; render(steps[cur]); } else stopPlay(); }
+function prevS()  { if (cur > 0) { cur--; render(steps[cur]); } }
+function togglePlay() {
+  if (timer) { stopPlay(); }
+  else {
+    document.getElementById('bplay').textContent = '⏸ Pause';
+    timer = setInterval(() => { if (cur < steps.length-1) nextS(); else stopPlay(); }, 1100);
+  }
+}
+function stopPlay()  { clearInterval(timer); timer = null; document.getElementById('bplay').textContent = '▶ Auto'; }
+function resetAnim() { stopPlay(); cur = 0; render(steps[0]); }
+function loadEx(idx) {
+  stopPlay(); cur = 0;
+  [0,1,2].forEach(i => document.getElementById('ex'+i).classList.toggle('active', i===idx));
+  steps = genSteps(EXPS[idx]);
+  render(steps[0]);
+}
+function toggleCode() {
+  const b = document.getElementById('code-block'), btn = document.getElementById('reveal-btn');
+  btn.textContent = b.classList.toggle('open') ? '▼ Hide Code' : '▶ Reveal Code';
+}
+
+loadEx(0);
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if (e.key === 'ArrowLeft')                { e.preventDefault(); prevS(); }
+  if (e.key === 'ArrowRight')               { e.preventDefault(); nextS(); }
+  if (e.key === ' ')                        { e.preventDefault(); togglePlay(); }
+  if (e.key === 'r' || e.key === 'R' || e.key === 'Escape') resetAnim();
+});
+</script>
+</body>
+</html>

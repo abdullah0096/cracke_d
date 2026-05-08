@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Construct Binary Tree from Preorder &amp; Inorder — crack_d</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#efede8;color:#2c2825;font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh}
+header{padding:18px 32px 14px;border-bottom:1px solid #d8d3cc}
+h1{font-size:1.25rem;font-weight:700;letter-spacing:-.3px}
+.badge{display:inline-block;font-size:.72rem;font-weight:600;padding:2px 9px;border-radius:20px;margin-left:10px;vertical-align:middle;background:#f0c040;color:#5a4a00}
+.lc-link{font-size:.78rem;color:#888;text-decoration:none;margin-left:12px;vertical-align:middle}
+.lc-link:hover{color:#555}
+.tabs{display:flex;gap:0;padding:0 32px;border-bottom:1px solid #d8d3cc;background:#e8e4de}
+.tab{padding:9px 20px;font-size:.82rem;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;color:#888;transition:color .15s}
+.tab.active{color:#2c2825;border-bottom-color:#2c2825}
+.code-panel{padding:18px 32px;background:#1e1c1a;display:none;overflow-x:auto}
+.code-panel.active{display:block}
+pre{font-size:.8rem;line-height:1.6;font-family:'Fira Code','Cascadia Code',monospace;color:#ccc}
+.kw{color:#c792ea}.tp{color:#82aaff}.cm{color:#546e7a;font-style:italic}.fn{color:#82aaff}.str{color:#c3e88d}.nm{color:#f78c6c}
+
+.viz-area{padding:16px 32px 0;display:flex;gap:20px;align-items:flex-start;justify-content:center}
+.arrays-panel{flex:1;max-width:320px}
+.arr-row{margin-bottom:14px}
+.arr-label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#999;margin-bottom:6px}
+.arr-chips{display:flex;gap:5px;flex-wrap:nowrap}
+.chip{width:44px;height:36px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:.9rem;font-weight:700;border:2px solid transparent;transition:background .25s,border-color .25s;font-family:'Fira Code',monospace;flex-shrink:0}
+.chip-root{background:#fff8dc;border-color:#f0c040;color:#5a4a00}
+.chip-left{background:#ddeeff;border-color:#6ab0e8;color:#1a4a7a}
+.chip-right{background:#ffeedc;border-color:#f47c3c;color:#6a2a00}
+.chip-done{background:#d4f0d4;border-color:#70b870;color:#1a5a1a}
+.chip-neutral{background:#efede8;border-color:#d0cbc4;color:#888}
+
+svg#btree{width:260px;height:210px;flex-shrink:0}
+.node-neutral{fill:#d4cfc9;stroke:#b0aba4}
+.node-root{fill:#f0c040;stroke:#d4a800}
+.node-left{fill:#6ab0e8;stroke:#4090c8}
+.node-right{fill:#f47c3c;stroke:#d06020}
+.node-done{fill:#5cb85c;stroke:#3a9a3a}
+.edge{stroke:#c0bbb4;stroke-width:2;fill:none}
+.node-label{font-size:13px;font-weight:700;fill:#fff;dominant-baseline:central;text-anchor:middle;pointer-events:none}
+.node-label.dark{fill:#2c2825}
+.ghost{fill:#efede8;stroke:#d0cbc4;stroke-dasharray:4 3}
+
+.legend{display:flex;gap:12px;padding:0 32px 8px;flex-wrap:wrap}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:.74rem;color:#666}
+.legend-dot{width:12px;height:12px;border-radius:2px;border:1px solid rgba(0,0,0,.15)}
+
+.panels-fixed{display:grid;grid-template-rows:175px 120px;gap:0;padding:0 32px 20px}
+.panel{border:1px solid #d0cbc4;border-radius:8px;padding:14px 18px;background:#faf8f5;overflow:hidden}
+.panel+.panel{border-top:none;border-radius:0 0 8px 8px}
+.panel:first-child{border-radius:8px 8px 0 0}
+.panel-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#999;margin-bottom:8px}
+.formula-grid{display:flex;flex-direction:column;gap:5px}
+.formula-row{display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:5px;border:1px solid transparent;transition:background .2s,border-color .2s;font-size:.78rem;font-family:'Fira Code','Cascadia Code',monospace}
+.formula-row.highlight{background:#fff8dc;border-color:#f0c040}
+.formula-row .label{font-size:.68rem;font-weight:700;color:#aaa;width:72px;flex-shrink:0}
+.formula-row .expr{color:#2c2825;flex:1}
+.formula-row .val{margin-left:auto;font-weight:700;color:#c0392b;min-width:80px;text-align:right}
+.step-split{display:grid;grid-template-columns:1fr 1fr;gap:12px;height:100%}
+.step-what,.step-why{display:flex;flex-direction:column;gap:4px}
+.step-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#999}
+.step-text{font-size:.86rem;line-height:1.45;color:#2c2825}
+.controls{display:flex;align-items:center;gap:12px;padding:10px 32px 16px}
+.btn{padding:7px 18px;border:1px solid #c0bbb4;border-radius:6px;background:#faf8f5;cursor:pointer;font-size:.82rem;font-weight:600;color:#2c2825;transition:background .12s}
+.btn:hover{background:#efede8}
+.btn:disabled{opacity:.35;cursor:default}
+.progress{font-size:.78rem;color:#999;margin-left:auto}
+.hint{font-size:.74rem;color:#bbb;margin-left:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Construct Binary Tree from Preorder &amp; Inorder <span class="badge">Medium</span>
+    <a class="lc-link" href="https://leetcode.com/problems/construct-binary-tree-from-preorder-and-inorder-traversal/" target="_blank">#105 ↗</a>
+  </h1>
+</header>
+<div class="tabs">
+  <div class="tab active" onclick="showTab(0)">HashMap + Recursion — O(n) / O(n)</div>
+  <div class="tab" onclick="showTab(1)">Iterative (stack) — O(n) / O(n)</div>
+</div>
+<div class="code-panel active" id="tab0">
+<pre><span class="tp">TreeNode</span>* <span class="fn">build</span>(vector&lt;<span class="kw">int</span>&gt;&amp; pre, <span class="kw">int</span> pS, <span class="kw">int</span> pE,
+                vector&lt;<span class="kw">int</span>&gt;&amp; in,  <span class="kw">int</span> iS, <span class="kw">int</span> iE,
+                unordered_map&lt;<span class="kw">int</span>,<span class="kw">int</span>&gt;&amp; idx) {
+    <span class="kw">if</span> (pS &gt; pE) <span class="kw">return</span> <span class="kw">nullptr</span>;
+    <span class="kw">int</span> rootVal  = pre[pS];
+    <span class="kw">int</span> m        = idx[rootVal];      <span class="cm">// O(1) lookup in inorder</span>
+    <span class="kw">int</span> leftSize = m - iS;
+    <span class="tp">TreeNode</span>* node = <span class="kw">new</span> <span class="tp">TreeNode</span>(rootVal);
+    node-&gt;left  = <span class="fn">build</span>(pre, pS+<span class="nm">1</span>,        pS+leftSize, in, iS,  m-<span class="nm">1</span>, idx);
+    node-&gt;right = <span class="fn">build</span>(pre, pS+leftSize+<span class="nm">1</span>, pE,          in, m+<span class="nm">1</span>, iE,  idx);
+    <span class="kw">return</span> node;
+}
+
+<span class="tp">TreeNode</span>* <span class="fn">buildTree</span>(vector&lt;<span class="kw">int</span>&gt;&amp; pre, vector&lt;<span class="kw">int</span>&gt;&amp; in) {
+    unordered_map&lt;<span class="kw">int</span>,<span class="kw">int</span>&gt; idx;
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="nm">0</span>; i &lt; in.size(); i++) idx[in[i]] = i;
+    <span class="kw">return</span> <span class="fn">build</span>(pre, <span class="nm">0</span>, pre.size()-<span class="nm">1</span>, in, <span class="nm">0</span>, in.size()-<span class="nm">1</span>, idx);
+}</pre>
+</div>
+<div class="code-panel" id="tab1">
+<pre><span class="cm">// Iterative: simulate the recursion with an explicit stack</span>
+<span class="tp">TreeNode</span>* <span class="fn">buildTree</span>(vector&lt;<span class="kw">int</span>&gt;&amp; pre, vector&lt;<span class="kw">int</span>&gt;&amp; in) {
+    <span class="tp">TreeNode</span>* root = <span class="kw">new</span> <span class="tp">TreeNode</span>(pre[<span class="nm">0</span>]);
+    stack&lt;<span class="tp">TreeNode</span>*&gt; stk; stk.push(root);
+    <span class="kw">int</span> inIdx = <span class="nm">0</span>;
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="nm">1</span>; i &lt; pre.size(); i++) {
+        <span class="tp">TreeNode</span>* node = stk.top();
+        <span class="kw">if</span> (node-&gt;val != in[inIdx]) {
+            node-&gt;left = <span class="kw">new</span> <span class="tp">TreeNode</span>(pre[i]);
+            stk.push(node-&gt;left);
+        } <span class="kw">else</span> {
+            <span class="kw">while</span> (!stk.empty() &amp;&amp; stk.top()-&gt;val == in[inIdx])
+                { node = stk.top(); stk.pop(); inIdx++; }
+            node-&gt;right = <span class="kw">new</span> <span class="tp">TreeNode</span>(pre[i]);
+            stk.push(node-&gt;right);
+        }
+    }
+    <span class="kw">return</span> root;
+}</pre>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#fff8dc;border-color:#f0c040"></div>Root of current call</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#ddeeff;border-color:#6ab0e8"></div>Left subtree</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#ffeedc;border-color:#f47c3c"></div>Right subtree</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#d4f0d4;border-color:#70b870"></div>Built</div>
+</div>
+
+<div class="viz-area">
+  <div class="arrays-panel">
+    <div class="arr-row">
+      <div class="arr-label">Preorder [root, left..., right...]</div>
+      <div class="arr-chips" id="pre-chips"></div>
+    </div>
+    <div class="arr-row">
+      <div class="arr-label">Inorder [left..., root, right...]</div>
+      <div class="arr-chips" id="in-chips"></div>
+    </div>
+  </div>
+  <svg id="btree" viewBox="0 0 260 210">
+    <line class="edge" id="e12" x1="130" y1="48" x2="60" y2="105" opacity="0"/>
+    <line class="edge" id="e13" x1="130" y1="48" x2="200" y2="105" opacity="0"/>
+    <line class="edge" id="e34" x1="200" y1="127" x2="160" y2="182" opacity="0"/>
+    <line class="edge" id="e35" x1="200" y1="127" x2="240" y2="182" opacity="0"/>
+    <circle id="nd3" cx="130" cy="36" r="20" class="node-neutral" stroke-width="2" opacity="0"/>
+    <circle id="nd9" cx="60"  cy="116" r="20" class="node-neutral" stroke-width="2" opacity="0"/>
+    <circle id="nd20" cx="200" cy="116" r="20" class="node-neutral" stroke-width="2" opacity="0"/>
+    <circle id="nd15" cx="160" cy="193" r="20" class="node-neutral" stroke-width="2" opacity="0"/>
+    <circle id="nd7"  cx="240" cy="193" r="20" class="node-neutral" stroke-width="2" opacity="0"/>
+    <text class="node-label dark" id="tnd3" x="130" y="36" opacity="0">3</text>
+    <text class="node-label" id="tnd9" x="60"  y="116" opacity="0">9</text>
+    <text class="node-label" id="tnd20" x="200" y="116" opacity="0">20</text>
+    <text class="node-label" id="tnd15" x="160" y="193" opacity="0">15</text>
+    <text class="node-label" id="tnd7"  x="240" y="193" opacity="0">7</text>
+  </svg>
+</div>
+
+<div class="panels-fixed">
+  <div class="panel">
+    <div class="panel-label">Formula</div>
+    <div class="formula-grid">
+      <div class="formula-row" id="f0"><span class="label">root</span><span class="expr">rootVal = preorder[preStart]</span><span class="val" id="fv0"></span></div>
+      <div class="formula-row" id="f1"><span class="label">split</span><span class="expr">m = inorderIndex[rootVal]</span><span class="val" id="fv1"></span></div>
+      <div class="formula-row" id="f2"><span class="label">leftSz</span><span class="expr">leftSize = m - inStart</span><span class="val" id="fv2"></span></div>
+      <div class="formula-row" id="f3"><span class="label">left</span><span class="expr">build(pre[pS+1..pS+L], in[iS..m-1])</span><span class="val" id="fv3"></span></div>
+      <div class="formula-row" id="f4"><span class="label">right</span><span class="expr">build(pre[pS+L+1..pE], in[m+1..iE])</span><span class="val" id="fv4"></span></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="step-split">
+      <div class="step-what"><div class="step-label">What</div><div class="step-text" id="step-what">—</div></div>
+      <div class="step-why"><div class="step-label">Why</div><div class="step-text" id="step-why">—</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="btn" id="btn-prev" onclick="move(-1)" disabled>← Prev</button>
+  <button class="btn" id="btn-next" onclick="move(1)">Next →</button>
+  <button class="btn" onclick="reset()">R Reset</button>
+  <span class="progress" id="progress">Step 1 / 6</span>
+  <span class="hint">← → Space R</span>
+</div>
+
+<script>
+// preorder = [3, 9, 20, 15, 7]
+// inorder  = [9, 3, 15, 20, 7]
+const PRE = [3, 9, 20, 15, 7];
+const INO = [9, 3, 15, 20, 7];
+
+// chip class per step: arrays of 5 classes for pre and ino
+const steps = [
+  {
+    pre:  ['root','left','right','right','right'],
+    ino:  ['left','root','right','right','right'],
+    hl:[0,1,2],
+    fvals:{0:'pre[0]=3',1:'ino.idx[3]=1',2:'1-0=1',3:'pre[1..1], ino[0..0]',4:'pre[2..4], ino[2..4]'},
+    nodes:{nd3:'root'},
+    edges:{},
+    what:"Root = pre[0]=3. Find 3 in inorder at idx=1. leftSize=1. Split both arrays.",
+    why:"preorder[0] is always the root. Its position in inorder divides the left and right subtrees."
+  },
+  {
+    pre:  ['done','root','right','right','right'],
+    ino:  ['root','done','right','right','right'],
+    hl:[0,1,2,3],
+    fvals:{0:'pre[1]=9',1:'ino.idx[9]=0',2:'0-0=0',3:'empty (leaf)',4:''},
+    nodes:{nd3:'done',nd9:'left'},
+    edges:{e12:1},
+    what:"Left subtree call: pre=[9], ino=[9]. Root=9. leftSize=0, rightSize=0 → leaf node.",
+    why:"Single-element range: pre[pS]==ino[iS] means this node has no children. Both recursive calls return null."
+  },
+  {
+    pre:  ['done','done','root','right','right'],
+    ino:  ['done','done','right','root','right'],
+    hl:[0,1,2],
+    fvals:{0:'pre[2]=20',1:'ino.idx[20]=3',2:'3-2=1',3:'pre[3..3], ino[2..2]',4:'pre[4..4], ino[4..4]'},
+    nodes:{nd3:'done',nd9:'done',nd20:'right'},
+    edges:{e12:1,e13:1},
+    what:"Right subtree call: pre=[20,15,7], ino=[15,20,7]. Root=20. Find 20 in ino at idx=3. leftSize=1.",
+    why:"The right subtree mirrors the original problem: same split logic applied recursively to the sub-range."
+  },
+  {
+    pre:  ['done','done','done','root','right'],
+    ino:  ['done','done','root','done','right'],
+    hl:[0,1,2,3],
+    fvals:{0:'pre[3]=15',1:'ino.idx[15]=2',2:'2-2=0',3:'empty (leaf)',4:''},
+    nodes:{nd3:'done',nd9:'done',nd20:'done',nd15:'left'},
+    edges:{e12:1,e13:1,e34:1},
+    what:"Left of 20: pre=[15], ino=[15]. Root=15, leaf. Added as node(20).left.",
+    why:"leftSize=0 and rightSize=0 → both child calls get empty ranges → return nullptr."
+  },
+  {
+    pre:  ['done','done','done','done','root'],
+    ino:  ['done','done','done','done','root'],
+    hl:[0,1,2,4],
+    fvals:{0:'pre[4]=7',1:'ino.idx[7]=4',2:'4-4=0',3:'',4:'empty (leaf)'},
+    nodes:{nd3:'done',nd9:'done',nd20:'done',nd15:'done',nd7:'right'},
+    edges:{e12:1,e13:1,e34:1,e35:1},
+    what:"Right of 20: pre=[7], ino=[7]. Root=7, leaf. Added as node(20).right.",
+    why:"All recursive calls have returned. Stack unwinds and the complete tree is assembled."
+  },
+  {
+    pre:  ['done','done','done','done','done'],
+    ino:  ['done','done','done','done','done'],
+    hl:[],
+    fvals:{0:'',1:'',2:'',3:'',4:''},
+    nodes:{nd3:'done',nd9:'done',nd20:'done',nd15:'done',nd7:'done'},
+    edges:{e12:1,e13:1,e34:1,e35:1},
+    what:"Tree fully constructed: [3, [9], [20, [15], [7]]].",
+    why:"HashMap lookup makes each call O(1) for finding root in inorder. Total time O(n), space O(n)."
+  }
+];
+
+const NODE_CLS = {root:'node-root',left:'node-left',right:'node-right',done:'node-done',neutral:'node-neutral'};
+const CHIP_CLS = {root:'chip chip-root',left:'chip chip-left',right:'chip chip-right',done:'chip chip-done',neutral:'chip chip-neutral'};
+let cur=0;
+
+function renderChips(){
+  const s=steps[cur];
+  const preBox=document.getElementById('pre-chips');
+  const inoBox=document.getElementById('in-chips');
+  preBox.innerHTML=PRE.map((v,i)=>`<div class="${CHIP_CLS[s.pre[i]]}">${v}</div>`).join('');
+  inoBox.innerHTML=INO.map((v,i)=>`<div class="${CHIP_CLS[s.ino[i]]}">${v}</div>`).join('');
+}
+
+function render(){
+  const s=steps[cur];
+  renderChips();
+  // nodes
+  ['nd3','nd9','nd20','nd15','nd7'].forEach(id=>{
+    const el=document.getElementById(id);
+    const txt=document.getElementById('t'+id);
+    const cls=s.nodes[id];
+    if(cls){
+      el.setAttribute('opacity','1');
+      txt.setAttribute('opacity','1');
+      el.className.baseVal=NODE_CLS[cls];
+      txt.className.baseVal='node-label'+(cls==='root'?'':' ');
+    } else {
+      el.setAttribute('opacity','0');
+      txt.setAttribute('opacity','0');
+    }
+  });
+  // edges
+  ['e12','e13','e34','e35'].forEach(id=>{
+    document.getElementById(id).setAttribute('opacity', s.edges[id]?'1':'0');
+  });
+  for(let i=0;i<5;i++){
+    document.getElementById('f'+i).className='formula-row'+(s.hl.includes(i)?' highlight':'');
+    document.getElementById('fv'+i).textContent=s.fvals[i]||'';
+  }
+  document.getElementById('step-what').textContent=s.what;
+  document.getElementById('step-why').textContent=s.why;
+  document.getElementById('progress').textContent='Step '+(cur+1)+' / '+steps.length;
+  document.getElementById('btn-prev').disabled=cur===0;
+  document.getElementById('btn-next').disabled=cur===steps.length-1;
+}
+function move(d){cur=Math.max(0,Math.min(steps.length-1,cur+d));render();}
+function reset(){cur=0;render();}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp') move(-1);
+  else if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key===' '){e.preventDefault();move(1);}
+  else if(e.key==='r'||e.key==='R'||e.key==='Escape') reset();
+});
+function showTab(i){
+  document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('active',i===j));
+  document.querySelectorAll('.code-panel').forEach((p,j)=>p.classList.toggle('active',i===j));
+}
+render();
+</script>
+</body>
+</html>

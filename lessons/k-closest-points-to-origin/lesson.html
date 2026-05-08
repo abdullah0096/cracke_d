@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>K Closest Points to Origin — crack_d</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#efede8;color:#2c2825;font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh}
+header{padding:18px 32px 14px;border-bottom:1px solid #d8d3cc}
+h1{font-size:1.35rem;font-weight:700;letter-spacing:-.3px}
+.badge{display:inline-block;font-size:.72rem;font-weight:600;padding:2px 9px;border-radius:20px;margin-left:10px;vertical-align:middle;background:#f0c040;color:#5a4a00}
+.lc-link{font-size:.78rem;color:#888;text-decoration:none;margin-left:12px;vertical-align:middle}
+.lc-link:hover{color:#555}
+.tabs{display:flex;gap:0;padding:0 32px;border-bottom:1px solid #d8d3cc;background:#e8e4de}
+.tab{padding:9px 20px;font-size:.82rem;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;color:#888;transition:color .15s}
+.tab.active{color:#2c2825;border-bottom-color:#2c2825}
+.code-panel{padding:18px 32px;background:#1e1c1a;display:none;overflow-x:auto}
+.code-panel.active{display:block}
+pre{font-size:.8rem;line-height:1.6;font-family:'Fira Code','Cascadia Code',monospace;color:#ccc}
+.kw{color:#c792ea}.tp{color:#82aaff}.cm{color:#546e7a;font-style:italic}.fn{color:#82aaff}.str{color:#c3e88d}.nm{color:#f78c6c}
+
+.viz-area{padding:16px 32px 0;display:flex;gap:16px;align-items:flex-start;justify-content:center}
+svg#plot{width:240px;height:240px;flex-shrink:0;border:1px solid #d0cbc4;border-radius:8px;background:#faf8f5}
+.side-col{display:flex;flex-direction:column;gap:10px}
+.sp-box{background:#faf8f5;border:1px solid #d0cbc4;border-radius:8px;padding:12px 14px;min-width:200px}
+.sp-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#999;margin-bottom:6px}
+.pts-list{display:flex;flex-direction:column;gap:5px}
+.pt-row{display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:5px;font-size:.82rem;font-family:'Fira Code',monospace;transition:background .2s}
+.pt-row .pt-coords{font-weight:700;color:#2c2825;width:60px}
+.pt-row .pt-dist{color:#888;flex:1}
+.pt-row.active{background:#fff8dc}
+.pt-row.kept{background:#d4f0d4}
+.pt-row.evict{background:#ffeaea;text-decoration:line-through;opacity:.6}
+.heap-items{display:flex;flex-direction:column;gap:4px}
+.heap-item{display:flex;justify-content:space-between;padding:4px 8px;border-radius:5px;background:#efede8;border:1px solid #d0cbc4;font-size:.8rem;font-family:'Fira Code',monospace;transition:background .2s}
+.heap-item.top{background:#ffeaea;border-color:#e05050}
+.heap-item .hi-coords{font-weight:700;color:#2c2825}
+.heap-item .hi-dist{color:#888}
+
+.panels-fixed{display:grid;grid-template-rows:175px 120px;gap:0;padding:12px 32px 20px}
+.panel{border:1px solid #d0cbc4;border-radius:8px;padding:14px 18px;background:#faf8f5;overflow:hidden}
+.panel+.panel{border-top:none;border-radius:0 0 8px 8px}
+.panel:first-child{border-radius:8px 8px 0 0}
+.panel-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#999;margin-bottom:8px}
+.formula-grid{display:flex;flex-direction:column;gap:5px}
+.formula-row{display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:5px;border:1px solid transparent;transition:background .2s,border-color .2s;font-size:.8rem;font-family:'Fira Code','Cascadia Code',monospace}
+.formula-row.highlight{background:#fff8dc;border-color:#f0c040}
+.formula-row .label{font-size:.68rem;font-weight:700;color:#aaa;width:64px;flex-shrink:0}
+.formula-row .expr{color:#2c2825;flex:1}
+.formula-row .val{margin-left:auto;font-weight:700;color:#c0392b;min-width:80px;text-align:right}
+.step-split{display:grid;grid-template-columns:1fr 1fr;gap:12px;height:100%}
+.step-what,.step-why{display:flex;flex-direction:column;gap:4px}
+.step-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#999}
+.step-text{font-size:.86rem;line-height:1.45;color:#2c2825}
+.controls{display:flex;align-items:center;gap:12px;padding:10px 32px 16px}
+.btn{padding:7px 18px;border:1px solid #c0bbb4;border-radius:6px;background:#faf8f5;cursor:pointer;font-size:.82rem;font-weight:600;color:#2c2825;transition:background .12s}
+.btn:hover{background:#efede8}
+.btn:disabled{opacity:.35;cursor:default}
+.progress{font-size:.78rem;color:#999;margin-left:auto}
+.hint{font-size:.74rem;color:#bbb;margin-left:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>K Closest Points to Origin <span class="badge">Medium</span>
+    <a class="lc-link" href="https://leetcode.com/problems/k-closest-points-to-origin/" target="_blank">#973 ↗</a>
+  </h1>
+</header>
+<div class="tabs">
+  <div class="tab active" onclick="showTab(0)">Max-Heap size k — O(n log k) / O(k)</div>
+  <div class="tab" onclick="showTab(1)">Quickselect — O(n) avg / O(1)</div>
+</div>
+<div class="code-panel active" id="tab0">
+<pre><span class="kw">vector</span>&lt;<span class="kw">vector</span>&lt;<span class="kw">int</span>&gt;&gt; <span class="fn">kClosest</span>(<span class="kw">vector</span>&lt;<span class="kw">vector</span>&lt;<span class="kw">int</span>&gt;&gt;&amp; pts, <span class="kw">int</span> k) {
+    <span class="cm">// max-heap by distance² — top = farthest in our k window</span>
+    priority_queue&lt;pair&lt;<span class="kw">int</span>,<span class="kw">int</span>&gt;&gt; pq; <span class="cm">// (dist², index)</span>
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="nm">0</span>; i &lt; pts.size(); i++) {
+        <span class="kw">int</span> d = pts[i][<span class="nm">0</span>]*pts[i][<span class="nm">0</span>] + pts[i][<span class="nm">1</span>]*pts[i][<span class="nm">1</span>];
+        pq.push({d, i});
+        <span class="kw">if</span> (pq.size() &gt; k) pq.pop();  <span class="cm">// evict farthest</span>
+    }
+    <span class="kw">vector</span>&lt;<span class="kw">vector</span>&lt;<span class="kw">int</span>&gt;&gt; res;
+    <span class="kw">while</span> (!pq.empty()) { res.push_back(pts[pq.top().second]); pq.pop(); }
+    <span class="kw">return</span> res;
+}</pre>
+</div>
+<div class="code-panel" id="tab1">
+<pre><span class="cm">// Quickselect: partition like quicksort, recurse only on relevant half</span>
+<span class="kw">int</span> <span class="fn">dist2</span>(<span class="kw">vector</span>&lt;<span class="kw">int</span>&gt;&amp; p) { <span class="kw">return</span> p[<span class="nm">0</span>]*p[<span class="nm">0</span>]+p[<span class="nm">1</span>]*p[<span class="nm">1</span>]; }
+
+<span class="kw">void</span> <span class="fn">qsel</span>(<span class="kw">vector</span>&lt;<span class="kw">vector</span>&lt;<span class="kw">int</span>&gt;&gt;&amp; pts, <span class="kw">int</span> L, <span class="kw">int</span> R, <span class="kw">int</span> k) {
+    <span class="kw">if</span> (L &gt;= R) <span class="kw">return</span>;
+    <span class="kw">int</span> pivot = <span class="fn">dist2</span>(pts[L + (R-L)/2]);
+    <span class="kw">int</span> lo = L, hi = R;
+    <span class="kw">while</span> (lo &lt;= hi) {
+        <span class="kw">while</span> (<span class="fn">dist2</span>(pts[lo]) &lt; pivot) lo++;
+        <span class="kw">while</span> (<span class="fn">dist2</span>(pts[hi]) &gt; pivot) hi--;
+        <span class="kw">if</span> (lo &lt;= hi) swap(pts[lo++], pts[hi--]);
+    }
+    <span class="kw">if</span> (k &lt;= hi) <span class="fn">qsel</span>(pts, L, hi, k);
+    <span class="kw">else if</span> (k &gt; lo) <span class="fn">qsel</span>(pts, lo, R, k);
+}
+
+<span class="kw">vector</span>&lt;<span class="kw">vector</span>&lt;<span class="kw">int</span>&gt;&gt; <span class="fn">kClosest</span>(<span class="kw">vector</span>&lt;<span class="kw">vector</span>&lt;<span class="kw">int</span>&gt;&gt;&amp; pts, <span class="kw">int</span> k) {
+    <span class="fn">qsel</span>(pts, <span class="nm">0</span>, pts.size()-<span class="nm">1</span>, k);
+    <span class="kw">return</span> {pts.begin(), pts.begin()+k};
+}</pre>
+</div>
+
+<!-- points: [1,3]d²=10, [−2,2]d²=8, [5,1]d²=26, [2,2]d²=8, k=2 -->
+<!-- answer: [−2,2] and [2,2] (or [1,3] if dist²=10 chosen over 8... no)  -->
+<!-- points: [1,3]→10, [−2,2]→8, [5,1]→26, [0,1]→1  k=2 → [0,1],[−2,2] -->
+<div class="viz-area">
+  <svg id="plot" viewBox="0 0 240 240">
+    <!-- grid -->
+    <line x1="120" y1="0" x2="120" y2="240" stroke="#ddd" stroke-width="1"/>
+    <line x1="0" y1="120" x2="240" y2="120" stroke="#ddd" stroke-width="1"/>
+    <text x="122" y="12" font-size="10" fill="#bbb">y</text>
+    <text x="232" y="118" font-size="10" fill="#bbb">x</text>
+    <!-- origin -->
+    <circle cx="120" cy="120" r="4" fill="#e05050"/>
+    <text x="124" y="116" font-size="9" fill="#e05050">O</text>
+    <!-- points: scale 20px per unit -->
+    <!-- [0,1]: (120, 100) -->
+    <!-- [−2,2]: (80, 80) -->
+    <!-- [1,3]: (140, 60) -->
+    <!-- [5,1]: (220, 100) -->
+    <circle id="pt0" cx="120" cy="100" r="8" fill="#d4cfc9" stroke="#b0aba4" stroke-width="2"/>
+    <circle id="pt1" cx="80"  cy="80"  r="8" fill="#d4cfc9" stroke="#b0aba4" stroke-width="2"/>
+    <circle id="pt2" cx="140" cy="60"  r="8" fill="#d4cfc9" stroke="#b0aba4" stroke-width="2"/>
+    <circle id="pt3" cx="220" cy="100" r="8" fill="#d4cfc9" stroke="#b0aba4" stroke-width="2"/>
+    <text font-size="9" fill="#555">
+      <tspan x="122" y="100">[0,1]</tspan>
+      <tspan x="56" y="80">[-2,2]</tspan>
+      <tspan x="142" y="58">[1,3]</tspan>
+      <tspan x="222" y="100">[5,1]</tspan>
+    </text>
+    <!-- distance circles for kept points (shown at final step) -->
+    <circle id="dist-ring" cx="120" cy="120" r="0" fill="none" stroke="#5cb85c" stroke-width="1" stroke-dasharray="4 3" opacity="0"/>
+  </svg>
+  <div class="side-col">
+    <div class="sp-box">
+      <div class="sp-label">Points (k=2)</div>
+      <div class="pts-list" id="pts-list"></div>
+    </div>
+    <div class="sp-box">
+      <div class="sp-label">Max-heap (top=farthest)</div>
+      <div class="heap-items" id="heap-items"></div>
+    </div>
+  </div>
+</div>
+
+<div class="panels-fixed">
+  <div class="panel">
+    <div class="panel-label">Formula  (pts=[[0,1],[-2,2],[1,3],[5,1]], k=2)</div>
+    <div class="formula-grid">
+      <div class="formula-row" id="f0"><span class="label">dist²</span><span class="expr">x²+y² (no sqrt needed — order preserved)</span><span class="val" id="fv0"></span></div>
+      <div class="formula-row" id="f1"><span class="label">push</span><span class="expr">push (dist², point) into max-heap</span><span class="val" id="fv1"></span></div>
+      <div class="formula-row" id="f2"><span class="label">evict</span><span class="expr">if size > k → pop max-dist point</span><span class="val" id="fv2"></span></div>
+      <div class="formula-row" id="f3"><span class="label">result</span><span class="expr">remaining k points in heap</span><span class="val" id="fv3"></span></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="step-split">
+      <div class="step-what"><div class="step-label">What</div><div class="step-text" id="step-what">—</div></div>
+      <div class="step-why"><div class="step-label">Why</div><div class="step-text" id="step-why">—</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="btn" id="btn-prev" onclick="move(-1)" disabled>← Prev</button>
+  <button class="btn" id="btn-next" onclick="move(1)">Next →</button>
+  <button class="btn" onclick="reset()">R Reset</button>
+  <span class="progress" id="progress">Step 1 / 5</span>
+  <span class="hint">← → Space R</span>
+</div>
+
+<script>
+const POINTS=[
+  {coords:'[0,1]',  d2:1,  cx:120,cy:100},
+  {coords:'[-2,2]', d2:8,  cx:80, cy:80},
+  {coords:'[1,3]',  d2:10, cx:140,cy:60},
+  {coords:'[5,1]',  d2:26, cx:220,cy:100}
+];
+
+const steps=[
+  {
+    ptState:['active','neutral','neutral','neutral'],
+    heap:[{label:'[0,1]',d2:1,top:true}],
+    evicted:null, hl:[0,1],
+    fvals:{0:'0²+1²=1',1:'push ([0,1],1)',2:'',3:''},
+    what:"Process [0,1]: dist²=0²+1²=1. Push into max-heap. size=1 ≤ k=2, no eviction.",
+    why:"Max-heap: the top (largest dist²) is always the candidate to evict if a closer point appears."
+  },
+  {
+    ptState:['kept','active','neutral','neutral'],
+    heap:[{label:'[-2,2]',d2:8,top:true},{label:'[0,1]',d2:1}],
+    evicted:null, hl:[1],
+    fvals:{0:'(-2)²+2²=8',1:'push ([-2,2],8)',2:'size=2=k, ok',3:''},
+    what:"Process [-2,2]: dist²=8. Push. size=2 = k. No eviction. Top = [-2,2] (farthest).",
+    why:"Heap now holds our current best 2. If next point is closer than [-2,2], we'll swap it out."
+  },
+  {
+    ptState:['kept','kept','active','neutral'],
+    heap:[{label:'[-2,2]',d2:8,top:true},{label:'[0,1]',d2:1}],
+    evicted:{label:'[1,3]',d2:10}, hl:[2],
+    fvals:{0:'1²+3²=10',1:'push ([1,3],10)',2:'size=3 > k → pop max([1,3],10)',3:''},
+    what:"Process [1,3]: dist²=10 > top=8. Push → size=3 > k → pop max (which is [1,3] itself). Discarded.",
+    why:"[1,3] is farther than both current candidates. It's immediately evicted. The k-heap contract holds."
+  },
+  {
+    ptState:['kept','kept','evict','active'],
+    heap:[{label:'[-2,2]',d2:8,top:true},{label:'[0,1]',d2:1}],
+    evicted:{label:'[5,1]',d2:26}, hl:[2],
+    fvals:{0:'5²+1²=26',1:'push ([5,1],26)',2:'size=3 > k → pop max([5,1],26)',3:''},
+    what:"Process [5,1]: dist²=26. Push → pop max (itself). Discarded — farthest by far.",
+    why:"Again, the new point is farther than the current heap top (8), so it gets immediately removed."
+  },
+  {
+    ptState:['kept','kept','evict','evict'],
+    heap:[{label:'[-2,2]',d2:8,top:true},{label:'[0,1]',d2:1}],
+    evicted:null, hl:[3],
+    fvals:{0:'',1:'',2:'',3:'[[-2,2],[0,1]] ✓'},
+    what:"Done. Heap contains [[-2,2], [0,1]] — the 2 closest points to origin.",
+    why:"dist²([0,1])=1, dist²([-2,2])=8 are the two smallest. We avoided sorting all n points."
+  }
+];
+
+let cur=0;
+const PTCLS={neutral:'#d4cfc9',active:'#f0c040',kept:'#5cb85c',evict:'#e05050'};
+const PTSC={neutral:'#b0aba4',active:'#d4a800',kept:'#3a9a3a',evict:'#b02020'};
+
+function renderPts(ptState){
+  POINTS.forEach((p,i)=>{
+    const el=document.getElementById('pt'+i);
+    el.setAttribute('fill',PTCLS[ptState[i]]);
+    el.setAttribute('stroke',PTSC[ptState[i]]);
+  });
+  document.getElementById('pts-list').innerHTML=POINTS.map((p,i)=>`
+    <div class="pt-row${ptState[i]==='active'?' active':ptState[i]==='kept'?' kept':ptState[i]==='evict'?' evict':''}">
+      <span class="pt-coords">${p.coords}</span>
+      <span class="pt-dist">d²=${p.d2}</span>
+    </div>`).join('');
+}
+function renderHeap(heap,evicted){
+  const hi=document.getElementById('heap-items');
+  const items=[...heap];
+  if(evicted) items.unshift({...evicted,evict:true});
+  if(!items.length){hi.innerHTML='<div style="color:#bbb;font-size:.8rem">empty</div>';return;}
+  hi.innerHTML=items.map(d=>`
+    <div class="heap-item${d.top?' top':''}${d.evict?' evict':''}">
+      <span class="hi-coords">${d.label}</span>
+      <span class="hi-dist">d²=${d.d2}${d.top?' ← max':''}</span>
+    </div>`).join('');
+}
+function render(){
+  const s=steps[cur];
+  renderPts(s.ptState);
+  renderHeap(s.heap,s.evicted);
+  for(let i=0;i<4;i++){
+    document.getElementById('f'+i).className='formula-row'+(s.hl.includes(i)?' highlight':'');
+    document.getElementById('fv'+i).textContent=s.fvals[i]||'';
+  }
+  document.getElementById('step-what').textContent=s.what;
+  document.getElementById('step-why').textContent=s.why;
+  document.getElementById('progress').textContent='Step '+(cur+1)+' / '+steps.length;
+  document.getElementById('btn-prev').disabled=cur===0;
+  document.getElementById('btn-next').disabled=cur===steps.length-1;
+}
+function move(d){cur=Math.max(0,Math.min(steps.length-1,cur+d));render();}
+function reset(){cur=0;render();}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp') move(-1);
+  else if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key===' '){e.preventDefault();move(1);}
+  else if(e.key==='r'||e.key==='R'||e.key==='Escape') reset();
+});
+function showTab(i){
+  document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('active',i===j));
+  document.querySelectorAll('.code-panel').forEach((p,j)=>p.classList.toggle('active',i===j));
+}
+render();
+</script>
+</body>
+</html>

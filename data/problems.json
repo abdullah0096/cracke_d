@@ -45,7 +45,7 @@
     "difficulty": "Hard",
     "status": "new",
     "section": "Arrays & Two Pointers — 7",
-    "lesson_status": "none"
+    "lesson_status": "generated"
   },
   {
     "order": 5,
@@ -105,7 +105,7 @@
     "difficulty": "Hard",
     "status": "new",
     "section": "Sliding Window — 5",
-    "lesson_status": "none"
+    "lesson_status": "generated"
   },
   {
     "order": 10,
@@ -117,7 +117,7 @@
     "difficulty": "Medium",
     "status": "new",
     "section": "Sliding Window — 5",
-    "lesson_status": "none"
+    "lesson_status": "generated"
   },
   {
     "order": 11,
@@ -129,7 +129,7 @@
     "difficulty": "Medium",
     "status": "new",
     "section": "Sliding Window — 5",
-    "lesson_status": "none"
+    "lesson_status": "generated"
   },
   {
     "order": 12,
@@ -165,7 +165,7 @@
     "difficulty": "Medium",
     "status": "new",
     "section": "Binary Search — 4",
-    "lesson_status": "none"
+    "lesson_status": "generated"
   },
   {
     "order": 15,
@@ -189,7 +189,7 @@
     "difficulty": "Hard",
     "status": "new",
     "section": "Binary Search — 4",
-    "lesson_status": "none"
+    "lesson_status": "generated"
   },
   {
     "order": 17,
@@ -261,7 +261,7 @@
     "difficulty": "Medium",
     "status": "new",
     "section": "Linked Lists — 6",
-    "lesson_status": "none"
+    "lesson_status": "generated"
   },
   {
     "order": 23,
@@ -309,7 +309,7 @@
     "difficulty": "Hard",
     "status": "new",
     "section": "Stack & Queue — 5",
-    "lesson_status": "none"
+    "lesson_status": "generated"
   },
   {
     "order": 27,
@@ -321,7 +321,7 @@
     "difficulty": "Medium",
     "status": "new",
     "section": "Stack & Queue — 5",
-    "lesson_status": "none"
+    "lesson_status": "generated"
   },
   {
     "order": 28,
@@ -345,7 +345,7 @@
     "difficulty": "Medium",
     "status": "new",
     "section": "Trees & BST — 8",
-    "lesson_status": "none"
+    "lesson_status": "generated"
   },
   {
     "order": 30,
@@ -357,7 +357,7 @@
     "difficulty": "Medium",
     "status": "new",
     "section": "Trees & BST — 8",
-    "lesson_status": "none"
+    "lesson_status": "generated"
   },
   {
     "order": 31,
@@ -369,7 +369,7 @@
     "difficulty": "Hard",
     "status": "new",
     "section": "Trees & BST — 8",
-    "lesson_status": "none"
+    "lesson_status": "generated"
   },
   {
     "order": 32,
@@ -381,7 +381,7 @@
     "difficulty": "Hard",
     "status": "new",
     "section": "Trees & BST — 8",
-    "lesson_status": "none"
+    "lesson_status": "generated"
   },
   {
     "order": 33,
@@ -393,7 +393,7 @@
     "difficulty": "Medium",
     "status": "new",
     "section": "Trees & BST — 8",
-    "lesson_status": "none"
+    "lesson_status": "generated"
   },
   {
     "order": 34,
@@ -405,7 +405,7 @@
     "difficulty": "Medium",
     "status": "new",
     "section": "Trees & BST — 8",
-    "lesson_status": "none"
+    "lesson_status": "generated"
   },
   {
     "order": 35,
@@ -417,7 +417,7 @@
     "difficulty": "Medium",
     "status": "new",
     "section": "Trees & BST — 8",
-    "lesson_status": "none"
+    "lesson_status": "generated"
   },
   {
     "order": 36,
@@ -429,7 +429,7 @@
     "difficulty": "Medium",
     "status": "new",
     "section": "Heaps / Priority Queue — 5",
-    "lesson_status": "none"
+    "lesson_status": "generated"
   },
   {
     "order": 37,
@@ -441,7 +441,7 @@
     "difficulty": "Medium",
     "status": "new",
     "section": "Heaps / Priority Queue — 5",
-    "lesson_status": "none"
+    "lesson_status": "generated"
   },
   {
     "order": 38,
@@ -453,7 +453,7 @@
     "difficulty": "Medium",
     "status": "new",
     "section": "Heaps / Priority Queue — 5",
-    "lesson_status": "none"
+    "lesson_status": "generated"
   },
   {
     "order": 39,
@@ -465,7 +465,7 @@
     "difficulty": "Hard",
     "status": "new",
     "section": "Heaps / Priority Queue — 5",
-    "lesson_status": "none"
+    "lesson_status": "generated"
   },
   {
     "order": 40,
@@ -1797,6 +1797,18 @@
     "difficulty": "Medium",
     "status": "new",
     "section": "Design — 4",
+    "lesson_status": "none"
+  },
+  {
+    "order": 151,
+    "lc_num": 29,
+    "name": "Divide Two Integers",
+    "slug": "divide-two-integers",
+    "url": "https://leetcode.com/problems/divide-two-integers/",
+    "topic": "Math",
+    "difficulty": "Medium",
+    "status": "new",
+    "section": "Ad-hoc",
     "lesson_status": "none"
   }
 ]

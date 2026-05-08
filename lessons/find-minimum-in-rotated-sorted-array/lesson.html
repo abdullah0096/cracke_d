@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Find Minimum in Rotated Sorted Array — Interactive Lesson</title>
+  <style>
+    :root{--bg:#efede8;--bg2:#e5e2dc;--bg-info:#dbeafe;--bg-success:#dcfce7;--bg-warn:#fef3c7;--bg-danger:#fee2e2;--text:#0d0d0d;--text2:#2e2e2e;--text3:#666660;--text-info:#1d4ed8;--text-success:#15803d;--text-warn:#92400e;--text-danger:#991b1b;--border:#d0cdc7;--border2:#c4c1bb;--border-info:#93c5fd;--border-success:#86efac;--border-warn:#fcd34d;--mono:'SF Mono','Fira Code',Consolas,'Courier New',monospace;--r:8px;}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);max-width:780px;margin:0 auto;padding:2.5rem 1.5rem 4rem;line-height:1.5;}
+    .header{margin-bottom:2rem;}.header h1{font-size:26px;font-weight:600;margin-bottom:6px;}
+    .header-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}.header-meta a{font-size:13px;color:var(--text-info);text-decoration:none;}.header-meta a:hover{text-decoration:underline;}
+    .badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:4px;font-weight:500;}
+    .badge-medium{background:var(--bg-warn);color:var(--text-warn);border:0.5px solid var(--border-warn);}
+    .badge-bs{background:var(--bg-info);color:var(--text-info);border:0.5px solid var(--border-info);}
+    .section{padding:1.5rem 0;border-bottom:0.5px solid var(--border2);}.section:last-child{border-bottom:none;}
+    .sec-label{font-size:11px;font-weight:500;letter-spacing:.07em;color:var(--text3);text-transform:uppercase;margin:0 0 .4rem;}
+    .sec-title{font-size:19px;font-weight:500;color:var(--text);margin:0 0 1rem;}
+    .infobox{background:var(--bg2);border-radius:var(--r);padding:.875rem 1rem;border:0.5px solid var(--border2);margin:.625rem 0;}
+    .infobox-t{font-size:15px;font-weight:500;color:var(--text);margin:0 0 5px;}
+    .infobox-d{font-size:14px;color:var(--text2);line-height:1.7;margin:0;}
+    p.body{font-size:15px;color:var(--text2);line-height:1.7;margin:0 0 .75rem;}p.body:last-child{margin-bottom:0;}
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:.75rem;}
+    .rule-card{background:var(--bg2);border-radius:var(--r);padding:.75rem;border-left:2px solid transparent;}
+    .rule-card.rs{border-left-color:var(--border-success);}.rule-card.rw{border-left-color:var(--border-warn);}
+    .rule-t{font-size:12px;font-weight:500;margin:0 0 3px;}.rule-t.ts{color:var(--text-success);}.rule-t.tw{color:var(--text-warn);}
+    .rule-d{font-size:13px;color:var(--text2);margin:0;line-height:1.5;}
+    code{font-family:var(--mono);font-size:12.5px;background:var(--bg2);padding:2px 5px;border-radius:4px;color:var(--text2);}
+    pre.cb{font-family:var(--mono);font-size:13px;background:var(--bg2);border:0.5px solid var(--border2);border-radius:var(--r);padding:.875rem 1rem;overflow-x:auto;line-height:1.7;color:var(--text2);}
+    .kw{color:#6d5ae0;}.fn{color:#1a8f5e;}.cm{color:var(--text3);}.nu{color:#b85f0a;}.tp{color:#0d6e8a;}
+    .reveal-btn{font-size:13px;padding:6px 14px;border-radius:6px;border:0.5px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;margin-bottom:.75rem;display:inline-block;}
+    .reveal-btn:hover{background:var(--bg2);}.code-block{display:none;}.code-block.open{display:block;}
+    .tab-bar{display:flex;gap:4px;margin-bottom:.875rem;border-bottom:0.5px solid var(--border2);padding-bottom:.625rem;}
+    .tab-btn{font-size:13px;padding:5px 14px;border-radius:6px;border:0.5px solid transparent;background:transparent;color:var(--text2);cursor:pointer;}
+    .tab-btn.active{background:var(--bg2);color:var(--text);border-color:var(--border);}
+    .tab-btn:hover:not(.active){background:var(--bg2);}
+    .tab-pane{display:none;}.tab-pane.active{display:block;}
+    .approach-meta{display:flex;gap:8px;margin-bottom:.875rem;flex-wrap:wrap;}
+    .tag{font-size:12px;padding:3px 8px;border-radius:4px;font-weight:500;}
+    .tag-time{background:var(--bg-info);color:var(--text-info);border:0.5px solid var(--border-info);}
+    .tag-space{background:var(--bg-success);color:var(--text-success);border:0.5px solid var(--border-success);}
+    #arr-con{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 1rem;}
+    .arr-wrap{display:flex;flex-direction:column;align-items:center;flex-shrink:0;}
+    .aidx{font-size:11px;color:var(--text3);margin-bottom:3px;height:15px;font-family:var(--mono);text-align:center;width:44px;}
+    .acell{width:44px;height:44px;border-radius:8px;border:0.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:15px;font-weight:600;color:var(--text);background:var(--bg);transition:all .2s;}
+    .acell.am{background:var(--bg-info);border-color:var(--border-info);color:var(--text-info);}
+    .acell.as{background:var(--bg-success);border-color:var(--border-success);color:var(--text-success);}
+    .acell.ae{opacity:.3;}
+    .acell.af{background:var(--bg-success);border-color:var(--border-success);color:var(--text-success);outline:2px solid var(--border-success);}
+    .plbl{font-size:11px;font-weight:500;margin-top:3px;height:15px;color:transparent;text-align:center;width:44px;font-family:var(--mono);}
+    .plbl.pm{color:var(--text-info);}
+    .plbl.ps{color:var(--text-success);}
+    .panels-fixed{display:grid;grid-template-rows:175px 120px;gap:.875rem;margin-bottom:.875rem;}
+    .panels-fixed .formula-panel{margin-bottom:0;overflow:hidden;}
+    .panels-fixed .step-panel{margin-bottom:0;overflow:hidden;}
+    .kbd-hint{font-size:12px;color:var(--text3);margin-top:.5rem;}
+    .kbd-hint kbd{display:inline-block;padding:1px 5px;border-radius:3px;border:0.5px solid var(--border);background:var(--bg);font-size:11px;font-family:var(--mono);color:var(--text2);margin:0 1px;}
+    .formula-panel{background:var(--bg2);border:0.5px solid var(--border2);border-radius:var(--r);padding:1rem 1.25rem;margin-bottom:.875rem;transition:background .2s,border-color .2s;}
+    .formula-panel.is-right{border-color:var(--border-info);background:var(--bg-info);}
+    .formula-panel.is-left{border-color:var(--border-warn);background:var(--bg-warn);}
+    .formula-panel.is-found{border-color:var(--border-success);background:var(--bg-success);}
+    .formula-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:.875rem;}
+    .fitem-label{font-size:11px;color:var(--text3);font-family:var(--mono);margin:0 0 4px;}
+    .fitem-val{font-size:24px;font-weight:600;font-family:var(--mono);color:var(--text);margin:0;}
+    .fitem-sub{font-size:12px;color:var(--text3);font-family:var(--mono);margin:2px 0 0;}
+    .formula-eq{border-top:0.5px solid var(--border);padding-top:.75rem;font-size:14px;font-family:var(--mono);color:var(--text2);line-height:1.9;min-height:54px;}
+    .eq-highlight{color:var(--text-success);font-weight:600;}
+    .step-panel{border-radius:var(--r);padding:.875rem 1rem;border:0.5px solid var(--border2);background:var(--bg2);min-height:70px;margin:0 0 .75rem;transition:background .2s,border-color .2s;}
+    .step-panel.right{background:var(--bg-info);border-color:var(--border-info);}
+    .step-panel.left{background:var(--bg-warn);border-color:var(--border-warn);}
+    .step-panel.found{background:var(--bg-success);border-color:var(--border-success);}
+    .step-what{font-size:14px;font-weight:500;color:var(--text);margin:0 0 5px;}
+    .step-why{font-size:13px;color:var(--text2);margin:0;line-height:1.6;}
+    .ctrl-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:.75rem;}
+    .ctrl-btn{font-size:13px;padding:5px 14px;border-radius:var(--r);border:0.5px solid var(--border);background:transparent;color:var(--text);cursor:pointer;}
+    .ctrl-btn:hover{background:var(--bg2);}.ctrl-btn:disabled{opacity:.3;cursor:default;}
+    .ctrl-btn.pri{background:var(--bg-info);color:var(--text-info);border-color:var(--border-info);}
+    .ex-btn{font-size:13px;padding:4px 10px;border-radius:6px;border:0.5px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;}
+    .ex-btn.active,.ex-btn:hover{background:var(--bg2);color:var(--text);}
+    #sctr{font-size:13px;color:var(--text3);margin-left:6px;}
+    .corner{display:flex;gap:10px;padding:.75rem 0;border-bottom:0.5px solid var(--border2);align-items:flex-start;}
+    .corner:last-child{border-bottom:none;}
+    .cnum{width:22px;height:22px;border-radius:50%;background:var(--bg2);border:0.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;color:var(--text2);flex-shrink:0;}
+    .corner-title{font-size:15px;font-weight:500;color:var(--text);margin:0 0 2px;}
+    .corner-body{font-size:14px;color:var(--text2);margin:0;line-height:1.6;}
+    .cplx-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+    .ccard{background:var(--bg2);border-radius:var(--r);padding:.875rem 1rem;}
+    .ccard-l{font-size:12px;color:var(--text3);margin:0 0 3px;}
+    .ccard-v{font-size:20px;font-weight:500;font-family:var(--mono);color:var(--text);margin:0 0 4px;}
+    .ccard-n{font-size:13px;color:var(--text2);line-height:1.5;}
+    @media(max-width:520px){.two-col,.cplx-grid{grid-template-columns:1fr;}.formula-grid{grid-template-columns:1fr;}}
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Find Minimum in Rotated Sorted Array</h1>
+  <div class="header-meta">
+    <a href="https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/" target="_blank">LC #153</a>
+    <span class="badge badge-medium">Medium</span>
+    <span class="badge badge-bs">Binary Search</span>
+  </div>
+</div>
+
+<div class="section" style="padding-top:.5rem">
+  <p class="sec-label">Step 1</p>
+  <p class="sec-title">Which half contains the minimum?</p>
+
+  <p class="body">A sorted array rotated at some pivot splits into two ascending runs: a <strong>right-sorted half</strong> and a <strong>left-sorted half</strong>. The minimum is always at the pivot — the start of the right run (smaller values).</p>
+
+  <div class="infobox">
+    <p class="infobox-t">The binary decision</p>
+    <p class="infobox-d">
+      Compare <code>nums[mid]</code> with <code>nums[R]</code> (the rightmost element):<br><br>
+      <strong>nums[mid] &gt; nums[R]</strong>: mid is in the left (larger) sorted run. The minimum is to the right. Move <code>L = mid + 1</code>.<br><br>
+      <strong>nums[mid] ≤ nums[R]</strong>: mid is in the right (smaller) sorted run — or mid IS the minimum. The minimum is at mid or left of mid. Move <code>R = mid</code>.
+    </p>
+  </div>
+
+  <p class="body">When <code>L == R</code>, you've isolated a single element — that's the minimum. The comparison against <code>nums[R]</code> (not <code>nums[L]</code>) is critical: it correctly handles both the rotated and non-rotated cases.</p>
+</div>
+
+<div class="section">
+  <p class="sec-label">Step 2</p>
+  <p class="sec-title">Canonical C++ solution</p>
+
+  <button class="reveal-btn" id="reveal-btn" onclick="toggleCode()">▶ Reveal Code</button>
+  <div class="code-block" id="code-block">
+<pre class="cb"><span class="kw">int</span> <span class="fn">findMin</span>(<span class="tp">vector</span>&lt;<span class="kw">int</span>&gt;&amp; nums) {
+    <span class="kw">int</span> L = <span class="nu">0</span>, R = (<span class="kw">int</span>)nums.<span class="fn">size</span>() - <span class="nu">1</span>;
+
+    <span class="kw">while</span> (L &lt; R) {
+        <span class="kw">int</span> mid = L + (R - L) / <span class="nu">2</span>;
+
+        <span class="kw">if</span> (nums[mid] &gt; nums[R]) {
+            L = mid + <span class="nu">1</span>;  <span class="cm">// min is right of mid</span>
+        } <span class="kw">else</span> {
+            R = mid;       <span class="cm">// min is at mid or left of mid</span>
+        }
+    }
+    <span class="kw">return</span> nums[L];
+}</pre>
+  </div>
+
+  <div class="two-col" style="margin-top:.75rem">
+    <div class="rule-card rw"><p class="rule-t tw">nums[mid] > nums[R]</p><p class="rule-d">Mid is in the larger left run. Minimum is strictly right of mid. L = mid + 1.</p></div>
+    <div class="rule-card rs"><p class="rule-t ts">nums[mid] ≤ nums[R]</p><p class="rule-d">Mid is in the smaller right run (or is the min). R = mid — don't exclude mid.</p></div>
+  </div>
+</div>
+
+<div class="section">
+  <p class="sec-label">Step 3</p>
+  <p class="sec-title">Interactive dry run</p>
+
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:.875rem">
+    <button class="ex-btn active" id="ex0" onclick="loadEx(0)">Ex 1: [3,4,5,1,2]</button>
+    <button class="ex-btn" id="ex1" onclick="loadEx(1)">Ex 2: [4,5,6,7,0,1,2]</button>
+    <button class="ex-btn" id="ex2" onclick="loadEx(2)">Ex 3: [11,13,15,17]</button>
+  </div>
+
+  <div id="arr-con"></div>
+
+  <div class="panels-fixed">
+  <div class="formula-panel" id="formula-panel">
+    <div class="formula-grid">
+      <div><p class="fitem-label">L</p><p class="fitem-val" id="f-l">—</p><p class="fitem-sub">left bound</p></div>
+      <div><p class="fitem-label">mid</p><p class="fitem-val" id="f-m">—</p><p class="fitem-sub">L+(R-L)/2</p></div>
+      <div><p class="fitem-label">R</p><p class="fitem-val" id="f-r">—</p><p class="fitem-sub">right bound</p></div>
+    </div>
+    <div class="formula-eq" id="formula-eq">Select an example to begin.</div>
+  </div>
+  <div class="step-panel" id="step-panel">
+    <p class="step-what" id="step-what">—</p>
+    <p class="step-why"  id="step-why">Use the controls below to step through.</p>
+  </div>
+  </div>
+
+  <div class="ctrl-row">
+    <button class="ctrl-btn" id="bp" onclick="prevS()">← Prev</button>
+    <button class="ctrl-btn pri" id="bplay" onclick="togglePlay()">▶ Auto</button>
+    <button class="ctrl-btn" id="bn" onclick="nextS()">Next →</button>
+    <button class="ctrl-btn" onclick="resetAnim()">↺ Reset</button>
+    <span id="sctr"></span>
+  </div>
+  <p class="kbd-hint"><kbd>←</kbd><kbd>→</kbd> step &nbsp; <kbd>Space</kbd> auto/pause &nbsp; <kbd>R</kbd> reset</p>
+  <div style="margin-top:.875rem">
+    <p style="font-size:13px;color:var(--text3);margin:0 0 4px">Minimum:</p>
+    <p id="result-line" style="font-size:24px;font-weight:600;font-family:var(--mono);color:var(--text)">—</p>
+  </div>
+</div>
+
+<div class="section">
+  <p class="sec-label">Step 4</p>
+  <p class="sec-title">Corner cases to remember</p>
+
+  <div class="corner"><div class="cnum">1</div><div>
+    <p class="corner-title">Not rotated (already sorted)</p>
+    <p class="corner-body"><code>[1,2,3,4,5]</code>: <code>nums[mid] ≤ nums[R]</code> always true — R shrinks toward 0. Minimum is <code>nums[0]</code>. Handled correctly without a special case.</p>
+  </div></div>
+  <div class="corner"><div class="cnum">2</div><div>
+    <p class="corner-title">Single element</p>
+    <p class="corner-body"><code>L == R</code> from the start, loop doesn't execute, return <code>nums[0]</code>. Correct.</p>
+  </div></div>
+  <div class="corner"><div class="cnum">3</div><div>
+    <p class="corner-title">Two elements</p>
+    <p class="corner-body"><code>[2,1]</code>: mid=0, nums[0]=2 > nums[1]=1 → L=1. Loop exits, return nums[1]=1. <code>[1,2]</code>: mid=0, nums[0]=1 ≤ nums[1]=2 → R=0. Return nums[0]=1. Both correct.</p>
+  </div></div>
+  <div class="corner"><div class="cnum">4</div><div>
+    <p class="corner-title">Why compare mid to R, not to L?</p>
+    <p class="corner-body">Comparing to <code>nums[L]</code> fails when the array isn't rotated: <code>nums[mid] > nums[L]</code> always (naturally increasing), giving no useful information. Comparing to <code>nums[R]</code> always distinguishes the two sorted halves because the right boundary is always in the smaller run (or equal to it).</p>
+  </div></div>
+</div>
+
+<div class="section">
+  <p class="sec-label">Step 5</p>
+  <p class="sec-title">Approaches</p>
+  <div class="tab-bar">
+    <button class="tab-btn active" id="tab0" onclick="switchTab(0)">Binary search vs nums[R]</button>
+    <button class="tab-btn" id="tab1" onclick="switchTab(1)">Linear scan</button>
+  </div>
+  <div class="tab-pane active" id="pane0">
+    <div class="approach-meta"><span class="tag tag-time">Time: O(log n)</span><span class="tag tag-space">Space: O(1)</span></div>
+    <p class="body">The correct O(log n) approach. At each step, eliminate one half of the search space. Loop terminates when L=R.</p>
+  </div>
+  <div class="tab-pane" id="pane1">
+    <div class="approach-meta"><span class="tag tag-time">Time: O(n)</span><span class="tag tag-space">Space: O(1)</span></div>
+    <p class="body">Scan for the first element smaller than its predecessor — that's the rotation point (minimum). Simple to code, fails the O(log n) requirement. Only use as a fallback explanation, not the answer.</p>
+<pre class="cb"><span class="kw">int</span> <span class="fn">findMin</span>(<span class="tp">vector</span>&lt;<span class="kw">int</span>&gt;&amp; nums) {
+    <span class="kw">int</span> res = nums[<span class="nu">0</span>];
+    <span class="kw">for</span> (<span class="kw">int</span> x : nums) res = <span class="fn">min</span>(res, x);
+    <span class="kw">return</span> res;
+}</pre>
+  </div>
+</div>
+
+<div class="section">
+  <p class="sec-label">Step 6</p>
+  <p class="sec-title">Complexity</p>
+  <div class="cplx-grid">
+    <div class="ccard"><p class="ccard-l">Time</p><p class="ccard-v">O(log n)</p><p class="ccard-n">Each iteration halves the search space. At most ⌈log₂ n⌉ iterations.</p></div>
+    <div class="ccard"><p class="ccard-l">Space</p><p class="ccard-v">O(1)</p><p class="ccard-n">Three integer variables. No recursion stack — iterative binary search.</p></div>
+  </div>
+</div>
+
+<div class="section">
+  <p class="sec-label">Take home message</p>
+  <p class="sec-title">What to remember for similar problems</p>
+  <div style="border-left:2px solid var(--border-info);padding-left:1rem">
+    <p class="body">In any rotated-array problem, the key question is: <em>which half is "normal" (sorted) and which half contains the answer?</em> Comparing mid to R pins down the answer half in O(1) per step.</p>
+    <p class="body">For LC #33 (Search in Rotated Sorted Array), use the same split: if left half is sorted (<code>nums[L] ≤ nums[mid]</code>), check if target is in the left range; otherwise search right. The minimum-finding logic is a sub-skill of that problem.</p>
+    <p class="body">Always use <code>mid = L + (R-L)/2</code> (not <code>(L+R)/2</code>) to avoid integer overflow when L and R are large indices.</p>
+  </div>
+</div>
+
+<script>
+const EXPS=[[3,4,5,1,2],[4,5,6,7,0,1,2],[11,13,15,17]];
+let steps=[],cur=0,timer=null;
+
+function genSteps(nums){
+  const out=[];const n=nums.length;
+  let L=0,R=n-1;
+  const snap=(l,m,r,what,why,phase)=>out.push({nums,L:l,mid:m,R:r,what,why,phase});
+
+  snap(L,-1,R,`Array: [${nums.join(',')}]. L=${L}, R=${R}.`,`Compare nums[mid] to nums[R] to determine which half contains the minimum.`,'init');
+
+  while(L<R){
+    const mid=L+Math.floor((R-L)/2);
+    if(nums[mid]>nums[R]){
+      snap(L,mid,R,
+        `nums[mid=${mid}]=${nums[mid]} > nums[R=${R}]=${nums[R]} → min is right of mid. L=${mid+1}.`,
+        `Mid is in the larger left run. The rotation point (minimum) must be right of mid. Eliminate left half.`,'right');
+      L=mid+1;
+    } else {
+      snap(L,mid,R,
+        `nums[mid=${mid}]=${nums[mid]} ≤ nums[R=${R}]=${nums[R]} → min is at mid or left. R=${mid}.`,
+        `Mid is in the smaller right run — could be the minimum. Keep mid in the range: R=mid, not mid-1.`,'left');
+      R=mid;
+    }
+  }
+  snap(L,L,R,`L=R=${L}. Minimum = nums[${L}] = ${nums[L]}.`,`Search space collapsed to a single element.`,'found');
+  return out;
+}
+
+function render(s){
+  const con=document.getElementById('arr-con');con.innerHTML='';
+  s.nums.forEach((v,idx)=>{
+    const wrap=document.createElement('div');wrap.className='arr-wrap';
+    const idxEl=document.createElement('div');idxEl.className='aidx';idxEl.textContent=idx;
+    const cell=document.createElement('div');cell.className='acell';cell.textContent=v;
+    if(s.phase==='found'&&idx===s.L) cell.classList.add('af');
+    else if(idx===s.mid&&s.mid>=0) cell.classList.add('am');
+    else if(idx<s.L||idx>s.R) cell.classList.add('ae');
+    const lbl=document.createElement('div');lbl.className='plbl';
+    if(idx===s.L&&s.mid>=0){lbl.className='plbl ps';lbl.textContent='L';}
+    if(idx===s.mid&&s.mid>=0){lbl.className='plbl pm';lbl.textContent='mid';}
+    if(idx===s.R&&s.R!==s.mid){lbl.className='plbl ps';lbl.textContent='R';}
+    wrap.appendChild(idxEl);wrap.appendChild(cell);wrap.appendChild(lbl);con.appendChild(wrap);
+  });
+
+  const fp=document.getElementById('formula-panel');
+  document.getElementById('f-l').textContent=s.L;
+  document.getElementById('f-m').textContent=s.mid>=0?s.mid:'—';
+  document.getElementById('f-r').textContent=s.R;
+  const midV=s.mid>=0?s.nums[s.mid]:'—';
+  const rV=s.nums[s.R];
+  const eqStr=s.phase==='found'?`<span class="eq-highlight">nums[${s.L}] = ${s.nums[s.L]} ← minimum ✓</span>`
+    :s.phase==='right'?`nums[mid]=${midV} > nums[R]=${rV} → go right`
+    :s.phase==='left'?`nums[mid]=${midV} ≤ nums[R]=${rV} → go left/stay`
+    :`nums[mid] vs nums[R]`;
+  document.getElementById('formula-eq').innerHTML=eqStr;
+  fp.className='formula-panel'+(s.phase==='right'?' is-right':s.phase==='left'?' is-left':s.phase==='found'?' is-found':'');
+
+  const panel=document.getElementById('step-panel');
+  panel.className='step-panel'+(s.phase==='right'?' right':s.phase==='left'?' left':s.phase==='found'?' found':'');
+  document.getElementById('step-what').textContent=s.what||'—';
+  document.getElementById('step-why').textContent=s.why||'';
+
+  const rl=document.getElementById('result-line');
+  if(s.phase==='found'){rl.textContent=s.nums[s.L];rl.style.color='var(--text-success)';}
+  else{rl.textContent='…';rl.style.color='var(--text3)';}
+
+  document.getElementById('sctr').textContent=`Step ${cur+1} / ${steps.length}`;
+  document.getElementById('bp').disabled=cur===0;
+  document.getElementById('bn').disabled=cur===steps.length-1;
+}
+function nextS(){if(cur<steps.length-1){cur++;render(steps[cur]);}else stopPlay();}
+function prevS(){if(cur>0){cur--;render(steps[cur]);}}
+function togglePlay(){if(timer){stopPlay();}else{document.getElementById('bplay').textContent='⏸ Pause';timer=setInterval(()=>{if(cur<steps.length-1)nextS();else stopPlay();},1200);}}
+function stopPlay(){clearInterval(timer);timer=null;document.getElementById('bplay').textContent='▶ Auto';}
+function resetAnim(){stopPlay();cur=0;render(steps[0]);}
+function loadEx(idx){stopPlay();cur=0;[0,1,2].forEach(i=>document.getElementById('ex'+i).classList.toggle('active',i===idx));steps=genSteps(EXPS[idx]);render(steps[0]);}
+function toggleCode(){const b=document.getElementById('code-block'),btn=document.getElementById('reveal-btn');btn.textContent=b.classList.toggle('open')?'▼ Hide Code':'▶ Reveal Code';}
+function switchTab(idx){[0,1].forEach(i=>{document.getElementById('tab'+i).classList.toggle('active',i===idx);document.getElementById('pane'+i).classList.toggle('active',i===idx);});}
+loadEx(0);
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
+  if(e.key==='ArrowLeft'){e.preventDefault();prevS();}
+  if(e.key==='ArrowRight'){e.preventDefault();nextS();}
+  if(e.key===' '){e.preventDefault();togglePlay();}
+  if(e.key==='r'||e.key==='R'||e.key==='Escape')resetAnim();
+});
+</script>
+</body>
+</html>

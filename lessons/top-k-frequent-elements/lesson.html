@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Top K Frequent Elements — crack_d</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#efede8;color:#2c2825;font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh}
+header{padding:18px 32px 14px;border-bottom:1px solid #d8d3cc}
+h1{font-size:1.35rem;font-weight:700;letter-spacing:-.3px}
+.badge{display:inline-block;font-size:.72rem;font-weight:600;padding:2px 9px;border-radius:20px;margin-left:10px;vertical-align:middle;background:#f0c040;color:#5a4a00}
+.lc-link{font-size:.78rem;color:#888;text-decoration:none;margin-left:12px;vertical-align:middle}
+.lc-link:hover{color:#555}
+.tabs{display:flex;gap:0;padding:0 32px;border-bottom:1px solid #d8d3cc;background:#e8e4de}
+.tab{padding:9px 20px;font-size:.82rem;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;color:#888;transition:color .15s}
+.tab.active{color:#2c2825;border-bottom-color:#2c2825}
+.code-panel{padding:18px 32px;background:#1e1c1a;display:none;overflow-x:auto}
+.code-panel.active{display:block}
+pre{font-size:.8rem;line-height:1.6;font-family:'Fira Code','Cascadia Code',monospace;color:#ccc}
+.kw{color:#c792ea}.tp{color:#82aaff}.cm{color:#546e7a;font-style:italic}.fn{color:#82aaff}.str{color:#c3e88d}.nm{color:#f78c6c}
+
+.viz-area{padding:16px 32px 0;display:flex;gap:16px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+.freq-section,.heap-section,.result-section{background:#faf8f5;border:1px solid #d0cbc4;border-radius:8px;padding:12px 14px;min-width:140px}
+.section-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#999;margin-bottom:8px}
+.freq-rows{display:flex;flex-direction:column;gap:5px}
+.freq-row{display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:5px;transition:background .2s}
+.freq-row.active{background:#fff8dc}
+.freq-key{font-size:.9rem;font-weight:700;font-family:'Fira Code',monospace;width:24px}
+.freq-bar-wrap{flex:1;height:16px;background:#e8e4de;border-radius:3px;overflow:hidden}
+.freq-bar{height:100%;background:#6ab0e8;border-radius:3px;transition:width .3s}
+.freq-val{font-size:.8rem;font-weight:700;color:#555;width:20px;text-align:right;font-family:'Fira Code',monospace}
+.heap-slots{display:flex;flex-direction:column;gap:5px}
+.heap-slot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 8px;border-radius:5px;background:#efede8;border:1px solid #d0cbc4;font-size:.82rem;font-family:'Fira Code',monospace;transition:background .2s,border-color .2s}
+.heap-slot.active{background:#fff8dc;border-color:#f0c040}
+.heap-slot .slot-key{font-weight:700;color:#2c2825}
+.heap-slot .slot-freq{color:#888}
+.heap-slot.evict{background:#ffeaea;border-color:#e05050;opacity:.5;text-decoration:line-through}
+.result-chips{display:flex;flex-wrap:wrap;gap:5px;min-height:28px}
+.res-chip{padding:4px 10px;border-radius:5px;font-size:.88rem;font-weight:700;font-family:'Fira Code',monospace;background:#d4f0d4;border:1px solid #70b870;color:#1a5a1a}
+
+.panels-fixed{display:grid;grid-template-rows:175px 120px;gap:0;padding:12px 32px 20px}
+.panel{border:1px solid #d0cbc4;border-radius:8px;padding:14px 18px;background:#faf8f5;overflow:hidden}
+.panel+.panel{border-top:none;border-radius:0 0 8px 8px}
+.panel:first-child{border-radius:8px 8px 0 0}
+.panel-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#999;margin-bottom:8px}
+.formula-grid{display:flex;flex-direction:column;gap:5px}
+.formula-row{display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:5px;border:1px solid transparent;transition:background .2s,border-color .2s;font-size:.8rem;font-family:'Fira Code','Cascadia Code',monospace}
+.formula-row.highlight{background:#fff8dc;border-color:#f0c040}
+.formula-row .label{font-size:.68rem;font-weight:700;color:#aaa;width:64px;flex-shrink:0}
+.formula-row .expr{color:#2c2825;flex:1}
+.formula-row .val{margin-left:auto;font-weight:700;color:#c0392b;min-width:80px;text-align:right}
+.step-split{display:grid;grid-template-columns:1fr 1fr;gap:12px;height:100%}
+.step-what,.step-why{display:flex;flex-direction:column;gap:4px}
+.step-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#999}
+.step-text{font-size:.86rem;line-height:1.45;color:#2c2825}
+.controls{display:flex;align-items:center;gap:12px;padding:10px 32px 16px}
+.btn{padding:7px 18px;border:1px solid #c0bbb4;border-radius:6px;background:#faf8f5;cursor:pointer;font-size:.82rem;font-weight:600;color:#2c2825;transition:background .12s}
+.btn:hover{background:#efede8}
+.btn:disabled{opacity:.35;cursor:default}
+.progress{font-size:.78rem;color:#999;margin-left:auto}
+.hint{font-size:.74rem;color:#bbb;margin-left:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Top K Frequent Elements <span class="badge">Medium</span>
+    <a class="lc-link" href="https://leetcode.com/problems/top-k-frequent-elements/" target="_blank">#347 ↗</a>
+  </h1>
+</header>
+<div class="tabs">
+  <div class="tab active" onclick="showTab(0)">Min-Heap size k — O(n log k) / O(n)</div>
+  <div class="tab" onclick="showTab(1)">Bucket Sort — O(n) / O(n)</div>
+</div>
+<div class="code-panel active" id="tab0">
+<pre><span class="kw">vector</span>&lt;<span class="kw">int</span>&gt; <span class="fn">topKFrequent</span>(<span class="kw">vector</span>&lt;<span class="kw">int</span>&gt;&amp; nums, <span class="kw">int</span> k) {
+    unordered_map&lt;<span class="kw">int</span>,<span class="kw">int</span>&gt; freq;
+    <span class="kw">for</span> (<span class="kw">int</span> n : nums) freq[n]++;
+
+    <span class="cm">// min-heap (freq, val): keeps k largest-freq elements</span>
+    priority_queue&lt;pair&lt;<span class="kw">int</span>,<span class="kw">int</span>&gt;, vector&lt;pair&lt;<span class="kw">int</span>,<span class="kw">int</span>&gt;&gt;,
+                   greater&lt;&gt;&gt; pq;
+    <span class="kw">for</span> (<span class="kw">auto</span>&amp; [val, cnt] : freq) {
+        pq.push({cnt, val});
+        <span class="kw">if</span> (pq.size() &gt; k) pq.pop();   <span class="cm">// evict smallest-freq</span>
+    }
+    <span class="kw">vector</span>&lt;<span class="kw">int</span>&gt; res;
+    <span class="kw">while</span> (!pq.empty()) { res.push_back(pq.top().second); pq.pop(); }
+    <span class="kw">return</span> res;
+}</pre>
+</div>
+<div class="code-panel" id="tab1">
+<pre><span class="cm">// Bucket: buckets[freq] = list of elements with that frequency</span>
+<span class="cm">// Max freq ≤ n, so at most n buckets</span>
+<span class="kw">vector</span>&lt;<span class="kw">int</span>&gt; <span class="fn">topKFrequent</span>(<span class="kw">vector</span>&lt;<span class="kw">int</span>&gt;&amp; nums, <span class="kw">int</span> k) {
+    unordered_map&lt;<span class="kw">int</span>,<span class="kw">int</span>&gt; freq;
+    <span class="kw">for</span> (<span class="kw">int</span> n : nums) freq[n]++;
+    <span class="kw">int</span> n = nums.size();
+    <span class="kw">vector</span>&lt;<span class="kw">vector</span>&lt;<span class="kw">int</span>&gt;&gt; buckets(n + <span class="nm">1</span>);
+    <span class="kw">for</span> (<span class="kw">auto</span>&amp; [val, cnt] : freq) buckets[cnt].push_back(val);
+    <span class="kw">vector</span>&lt;<span class="kw">int</span>&gt; res;
+    <span class="kw">for</span> (<span class="kw">int</span> f = n; f &gt;= <span class="nm">1</span> &amp;&amp; res.size() &lt; k; f--)
+        <span class="kw">for</span> (<span class="kw">int</span> v : buckets[f]) res.push_back(v);
+    <span class="kw">return</span> res;
+}</pre>
+</div>
+
+<div class="viz-area">
+  <div class="freq-section">
+    <div class="section-label">Frequency map</div>
+    <div class="freq-rows" id="freq-rows"></div>
+  </div>
+  <div class="heap-section">
+    <div class="section-label">Min-heap (size≤k=2)</div>
+    <div class="heap-slots" id="heap-slots"></div>
+  </div>
+  <div class="result-section">
+    <div class="section-label">Result</div>
+    <div class="result-chips" id="result-chips"></div>
+  </div>
+</div>
+
+<div class="panels-fixed">
+  <div class="panel">
+    <div class="panel-label">Formula  (nums=[1,1,1,2,2,3], k=2)</div>
+    <div class="formula-grid">
+      <div class="formula-row" id="f0"><span class="label">count</span><span class="expr">freq: {1:3, 2:2, 3:1}</span><span class="val" id="fv0"></span></div>
+      <div class="formula-row" id="f1"><span class="label">push</span><span class="expr">push (freq,val) → heap size ≤ k</span><span class="val" id="fv1"></span></div>
+      <div class="formula-row" id="f2"><span class="label">evict</span><span class="expr">if size > k → pop min-freq</span><span class="val" id="fv2"></span></div>
+      <div class="formula-row" id="f3"><span class="label">result</span><span class="expr">drain heap → top-k by frequency</span><span class="val" id="fv3"></span></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="step-split">
+      <div class="step-what"><div class="step-label">What</div><div class="step-text" id="step-what">—</div></div>
+      <div class="step-why"><div class="step-label">Why</div><div class="step-text" id="step-why">—</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="btn" id="btn-prev" onclick="move(-1)" disabled>← Prev</button>
+  <button class="btn" id="btn-next" onclick="move(1)">Next →</button>
+  <button class="btn" onclick="reset()">R Reset</button>
+  <span class="progress" id="progress">Step 1 / 5</span>
+  <span class="hint">← → Space R</span>
+</div>
+
+<script>
+const FREQ_DATA=[{k:1,f:3},{k:2,f:2},{k:3,f:1}];
+const MAX_F=3;
+
+const steps=[
+  {
+    activeFreq:-1,
+    heap:[],
+    evicted:null,
+    result:[],
+    hl:[0],
+    fvals:{0:'done',1:'',2:'',3:''},
+    what:"Count frequencies: {1:3, 2:2, 3:1}. nums=[1,1,1,2,2,3], k=2.",
+    why:"O(n) pass. Now we need to find the k=2 most frequent elements without sorting all of them."
+  },
+  {
+    activeFreq:0,
+    heap:[{k:1,f:3}],
+    evicted:null,
+    result:[],
+    hl:[1],
+    fvals:{0:'',1:'push (3,1) → size=1',2:'',3:''},
+    what:"Process element 1 (freq=3). Push (3,1) into min-heap. size=1 ≤ k=2, no eviction.",
+    why:"Min-heap by frequency: the top is always the element with the LOWEST frequency in the heap — the one we'd discard if a better candidate appears."
+  },
+  {
+    activeFreq:1,
+    heap:[{k:2,f:2},{k:1,f:3}],
+    evicted:null,
+    result:[],
+    hl:[1],
+    fvals:{0:'',1:'push (2,2) → size=2',2:'size=k, no evict',3:''},
+    what:"Process element 2 (freq=2). Push (2,2). size=2 = k. No eviction needed.",
+    why:"Heap holds at most k=2 elements. The min (freq=2) is at top — if a future element has freq < 2, it gets discarded."
+  },
+  {
+    activeFreq:2,
+    heap:[{k:1,f:3},{k:2,f:2}],
+    evicted:{k:3,f:1},
+    result:[],
+    hl:[2],
+    fvals:{0:'',1:'push (1,3)',2:'size=3>k → pop min(1,3)',3:''},
+    what:"Process element 3 (freq=1). Push → size=3 > k. Pop min-freq: (1,3). Element 3 discarded.",
+    why:"Min-heap top has lowest freq in the heap. Since 1 < 2, element 3 is less frequent than either current top-2 → evict it."
+  },
+  {
+    activeFreq:-1,
+    heap:[{k:2,f:2},{k:1,f:3}],
+    evicted:null,
+    result:[1,2],
+    hl:[3],
+    fvals:{0:'',1:'',2:'',3:'[1, 2] ✓'},
+    what:"Done. Drain heap → [1, 2]. These are the 2 most frequent elements.",
+    why:"Heap always kept the k elements with highest frequency seen so far. Final heap = answer. Time: O(n log k)."
+  }
+];
+
+let cur=0;
+function renderFreq(activeIdx){
+  document.getElementById('freq-rows').innerHTML=FREQ_DATA.map((d,i)=>`
+    <div class="freq-row${i===activeIdx?' active':''}">
+      <span class="freq-key">${d.k}</span>
+      <div class="freq-bar-wrap"><div class="freq-bar" style="width:${d.f/MAX_F*100}%"></div></div>
+      <span class="freq-val">${d.f}</span>
+    </div>`).join('');
+}
+function renderHeap(heap,evicted){
+  const slots=document.getElementById('heap-slots');
+  const items=[...heap];
+  if(evicted) items.push({...evicted,evict:true});
+  if(items.length===0){slots.innerHTML='<div style="color:#bbb;font-size:.8rem;padding:4px">empty</div>';return;}
+  slots.innerHTML=items.map((d,i)=>`
+    <div class="heap-slot${i===0&&!d.evict?' active':''}${d.evict?' evict':''}">
+      <span class="slot-key">${d.k}</span>
+      <span class="slot-freq">freq=${d.f}</span>
+    </div>`).join('');
+}
+function renderResult(res){
+  document.getElementById('result-chips').innerHTML=res.map(v=>`<span class="res-chip">${v}</span>`).join('');
+}
+function render(){
+  const s=steps[cur];
+  renderFreq(s.activeFreq);
+  renderHeap(s.heap,s.evicted);
+  renderResult(s.result);
+  for(let i=0;i<4;i++){
+    document.getElementById('f'+i).className='formula-row'+(s.hl.includes(i)?' highlight':'');
+    document.getElementById('fv'+i).textContent=s.fvals[i]||'';
+  }
+  document.getElementById('step-what').textContent=s.what;
+  document.getElementById('step-why').textContent=s.why;
+  document.getElementById('progress').textContent='Step '+(cur+1)+' / '+steps.length;
+  document.getElementById('btn-prev').disabled=cur===0;
+  document.getElementById('btn-next').disabled=cur===steps.length-1;
+}
+function move(d){cur=Math.max(0,Math.min(steps.length-1,cur+d));render();}
+function reset(){cur=0;render();}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp') move(-1);
+  else if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key===' '){e.preventDefault();move(1);}
+  else if(e.key==='r'||e.key==='R'||e.key==='Escape') reset();
+});
+function showTab(i){
+  document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('active',i===j));
+  document.querySelectorAll('.code-panel').forEach((p,j)=>p.classList.toggle('active',i===j));
+}
+render();
+</script>
+</body>
+</html>

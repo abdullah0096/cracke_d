@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Largest Rectangle in Histogram — Interactive Lesson</title>
+  <style>
+    :root{--bg:#efede8;--bg2:#e5e2dc;--bg-info:#dbeafe;--bg-success:#dcfce7;--bg-warn:#fef3c7;--bg-danger:#fee2e2;--text:#0d0d0d;--text2:#2e2e2e;--text3:#666660;--text-info:#1d4ed8;--text-success:#15803d;--text-warn:#92400e;--text-danger:#991b1b;--border:#d0cdc7;--border2:#c4c1bb;--border-info:#93c5fd;--border-success:#86efac;--border-warn:#fcd34d;--border-danger:#fca5a5;--mono:'SF Mono','Fira Code',Consolas,'Courier New',monospace;--r:8px;}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);max-width:780px;margin:0 auto;padding:2.5rem 1.5rem 4rem;line-height:1.5;}
+    .header{margin-bottom:2rem;}.header h1{font-size:26px;font-weight:600;margin-bottom:6px;}
+    .header-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}.header-meta a{font-size:13px;color:var(--text-info);text-decoration:none;}.header-meta a:hover{text-decoration:underline;}
+    .badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:4px;font-weight:500;}
+    .badge-hard{background:var(--bg-danger);color:var(--text-danger);border:0.5px solid var(--border-danger);}
+    .badge-stk{background:var(--bg-info);color:var(--text-info);border:0.5px solid var(--border-info);}
+    .section{padding:1.5rem 0;border-bottom:0.5px solid var(--border2);}.section:last-child{border-bottom:none;}
+    .sec-label{font-size:11px;font-weight:500;letter-spacing:.07em;color:var(--text3);text-transform:uppercase;margin:0 0 .4rem;}
+    .sec-title{font-size:19px;font-weight:500;color:var(--text);margin:0 0 1rem;}
+    .infobox{background:var(--bg2);border-radius:var(--r);padding:.875rem 1rem;border:0.5px solid var(--border2);margin:.625rem 0;}
+    .infobox-t{font-size:15px;font-weight:500;color:var(--text);margin:0 0 5px;}
+    .infobox-d{font-size:14px;color:var(--text2);line-height:1.7;margin:0;}
+    p.body{font-size:15px;color:var(--text2);line-height:1.7;margin:0 0 .75rem;}p.body:last-child{margin-bottom:0;}
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:.75rem;}
+    .rule-card{background:var(--bg2);border-radius:var(--r);padding:.75rem;border-left:2px solid transparent;}
+    .rule-card.rs{border-left-color:var(--border-success);}.rule-card.rw{border-left-color:var(--border-warn);}
+    .rule-t{font-size:12px;font-weight:500;margin:0 0 3px;}.rule-t.ts{color:var(--text-success);}.rule-t.tw{color:var(--text-warn);}
+    .rule-d{font-size:13px;color:var(--text2);margin:0;line-height:1.5;}
+    code{font-family:var(--mono);font-size:12.5px;background:var(--bg2);padding:2px 5px;border-radius:4px;color:var(--text2);}
+    pre.cb{font-family:var(--mono);font-size:13px;background:var(--bg2);border:0.5px solid var(--border2);border-radius:var(--r);padding:.875rem 1rem;overflow-x:auto;line-height:1.7;color:var(--text2);}
+    .kw{color:#6d5ae0;}.fn{color:#1a8f5e;}.cm{color:var(--text3);}.nu{color:#b85f0a;}.tp{color:#0d6e8a;}
+    .reveal-btn{font-size:13px;padding:6px 14px;border-radius:6px;border:0.5px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;margin-bottom:.75rem;display:inline-block;}
+    .reveal-btn:hover{background:var(--bg2);}.code-block{display:none;}.code-block.open{display:block;}
+    .tab-bar{display:flex;gap:4px;margin-bottom:.875rem;border-bottom:0.5px solid var(--border2);padding-bottom:.625rem;}
+    .tab-btn{font-size:13px;padding:5px 14px;border-radius:6px;border:0.5px solid transparent;background:transparent;color:var(--text2);cursor:pointer;}
+    .tab-btn.active{background:var(--bg2);color:var(--text);border-color:var(--border);}
+    .tab-btn:hover:not(.active){background:var(--bg2);}
+    .tab-pane{display:none;}.tab-pane.active{display:block;}
+    .approach-meta{display:flex;gap:8px;margin-bottom:.875rem;flex-wrap:wrap;}
+    .tag{font-size:12px;padding:3px 8px;border-radius:4px;font-weight:500;}
+    .tag-time{background:var(--bg-info);color:var(--text-info);border:0.5px solid var(--border-info);}
+    .tag-space{background:var(--bg-success);color:var(--text-success);border:0.5px solid var(--border-success);}
+    #bar-con{display:flex;gap:3px;align-items:flex-end;margin:0 0 .5rem;height:120px;}
+    .bw{display:flex;flex-direction:column;align-items:center;flex-shrink:0;}
+    .bbar{width:36px;border-radius:4px 4px 0 0;border:0.5px solid var(--border);display:flex;align-items:flex-end;justify-content:center;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--text);background:var(--bg2);padding-bottom:2px;transition:all .2s;}
+    .bbar.cur{background:var(--bg-info);border-color:var(--border-info);color:var(--text-info);}
+    .bbar.pop{background:var(--bg-warn);border-color:var(--border-warn);color:var(--text-warn);}
+    .bbar.best{background:var(--bg-success);border-color:var(--border-success);color:var(--text-success);}
+    .bidx{font-size:11px;color:var(--text3);margin-top:2px;font-family:var(--mono);}
+    #stk-con{display:flex;gap:5px;margin:.5rem 0 1rem;flex-wrap:wrap;align-items:center;}
+    .stk-chip{font-family:var(--mono);font-size:13px;padding:4px 8px;border-radius:5px;background:var(--bg2);border:0.5px solid var(--border);color:var(--text2);}
+    .stk-chip.top{background:var(--bg-info);border-color:var(--border-info);color:var(--text-info);}
+    .panels-fixed{display:grid;grid-template-rows:175px 120px;gap:.875rem;margin-bottom:.875rem;}
+    .panels-fixed .formula-panel,.panels-fixed .step-panel{margin-bottom:0;overflow:hidden;}
+    .kbd-hint{font-size:12px;color:var(--text3);margin-top:.5rem;}
+    .kbd-hint kbd{display:inline-block;padding:1px 5px;border-radius:3px;border:0.5px solid var(--border);background:var(--bg);font-size:11px;font-family:var(--mono);color:var(--text2);margin:0 1px;}
+    .formula-panel{background:var(--bg2);border:0.5px solid var(--border2);border-radius:var(--r);padding:1rem 1.25rem;margin-bottom:.875rem;transition:background .2s,border-color .2s;}
+    .formula-panel.is-pop{border-color:var(--border-warn);background:var(--bg-warn);}
+    .formula-panel.is-push{border-color:var(--border-info);background:var(--bg-info);}
+    .formula-panel.is-best{border-color:var(--border-success);background:var(--bg-success);}
+    .formula-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:.875rem;}
+    .fitem-label{font-size:11px;color:var(--text3);font-family:var(--mono);margin:0 0 4px;}
+    .fitem-val{font-size:22px;font-weight:600;font-family:var(--mono);color:var(--text);margin:0;}
+    .fitem-sub{font-size:12px;color:var(--text3);font-family:var(--mono);margin:2px 0 0;}
+    .formula-eq{border-top:0.5px solid var(--border);padding-top:.75rem;font-size:14px;font-family:var(--mono);color:var(--text2);line-height:1.9;min-height:54px;}
+    .eq-highlight{color:var(--text-success);font-weight:600;}
+    .step-panel{border-radius:var(--r);padding:.875rem 1rem;border:0.5px solid var(--border2);background:var(--bg2);min-height:70px;margin:0 0 .75rem;transition:background .2s,border-color .2s;}
+    .step-panel.pop{background:var(--bg-warn);border-color:var(--border-warn);}
+    .step-panel.push{background:var(--bg-info);border-color:var(--border-info);}
+    .step-panel.best{background:var(--bg-success);border-color:var(--border-success);}
+    .step-what{font-size:14px;font-weight:500;color:var(--text);margin:0 0 5px;}
+    .step-why{font-size:13px;color:var(--text2);margin:0;line-height:1.6;}
+    .ctrl-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:.75rem;}
+    .ctrl-btn{font-size:13px;padding:5px 14px;border-radius:var(--r);border:0.5px solid var(--border);background:transparent;color:var(--text);cursor:pointer;}
+    .ctrl-btn:hover{background:var(--bg2);}.ctrl-btn:disabled{opacity:.3;cursor:default;}
+    .ctrl-btn.pri{background:var(--bg-info);color:var(--text-info);border-color:var(--border-info);}
+    .ex-btn{font-size:13px;padding:4px 10px;border-radius:6px;border:0.5px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;}
+    .ex-btn.active,.ex-btn:hover{background:var(--bg2);color:var(--text);}
+    #sctr{font-size:13px;color:var(--text3);margin-left:6px;}
+    .corner{display:flex;gap:10px;padding:.75rem 0;border-bottom:0.5px solid var(--border2);align-items:flex-start;}
+    .corner:last-child{border-bottom:none;}
+    .cnum{width:22px;height:22px;border-radius:50%;background:var(--bg2);border:0.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;color:var(--text2);flex-shrink:0;}
+    .corner-title{font-size:15px;font-weight:500;color:var(--text);margin:0 0 2px;}
+    .corner-body{font-size:14px;color:var(--text2);margin:0;line-height:1.6;}
+    .cplx-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+    .ccard{background:var(--bg2);border-radius:var(--r);padding:.875rem 1rem;}
+    .ccard-l{font-size:12px;color:var(--text3);margin:0 0 3px;}
+    .ccard-v{font-size:20px;font-weight:500;font-family:var(--mono);color:var(--text);margin:0 0 4px;}
+    .ccard-n{font-size:13px;color:var(--text2);line-height:1.5;}
+    @media(max-width:520px){.two-col,.cplx-grid{grid-template-columns:1fr;}.formula-grid{grid-template-columns:1fr 1fr;}}
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Largest Rectangle in Histogram</h1>
+  <div class="header-meta">
+    <a href="https://leetcode.com/problems/largest-rectangle-in-histogram/" target="_blank">LC #84</a>
+    <span class="badge badge-hard">Hard</span>
+    <span class="badge badge-stk">Stack (Monotonic)</span>
+  </div>
+</div>
+
+<div class="section" style="padding-top:.5rem">
+  <p class="sec-label">Step 1</p>
+  <p class="sec-title">What does a monotonic stack track?</p>
+
+  <p class="body">For each bar at index <code>i</code>, the largest rectangle using bar <code>i</code> as its height extends leftward until it hits a shorter bar and rightward until it hits a shorter bar. Brute force finds this in O(n) per bar — O(n²) total. The monotonic stack finds the left and right boundaries for all bars in O(n) total.</p>
+
+  <div class="infobox">
+    <p class="infobox-t">Monotonic increasing stack invariant</p>
+    <p class="infobox-d">
+      Keep a stack of indices in <strong>strictly increasing order of heights</strong>. When bar <code>i</code> is shorter than the stack top:<br><br>
+      1. Pop the top index <code>top</code>. Its height is <code>h[top]</code>.<br>
+      2. The right boundary is <code>i</code> (first shorter bar to the right).<br>
+      3. The left boundary is the new stack top (first shorter bar to the left), or 0 if the stack is empty.<br>
+      4. Width = <code>right − left − 1</code>. Area = <code>h[top] × width</code>.<br><br>
+      Keep popping while stack top ≥ h[i]. Then push i.
+    </p>
+  </div>
+
+  <p class="body">Sentinel: append a 0-height bar at the end. This forces all remaining bars to be popped at the end, eliminating a post-loop cleanup step.</p>
+</div>
+
+<div class="section">
+  <p class="sec-label">Step 2</p>
+  <p class="sec-title">Canonical C++ solution</p>
+
+  <button class="reveal-btn" id="reveal-btn" onclick="toggleCode()">▶ Reveal Code</button>
+  <div class="code-block" id="code-block">
+<pre class="cb"><span class="kw">int</span> <span class="fn">largestRectangleArea</span>(<span class="tp">vector</span>&lt;<span class="kw">int</span>&gt;&amp; heights) {
+    heights.<span class="fn">push_back</span>(<span class="nu">0</span>);           <span class="cm">// sentinel forces flush of all bars</span>
+    <span class="tp">stack</span>&lt;<span class="kw">int</span>&gt; stk;               <span class="cm">// indices, increasing heights</span>
+    <span class="kw">int</span> maxArea = <span class="nu">0</span>;
+
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="nu">0</span>; i &lt; (<span class="kw">int</span>)heights.<span class="fn">size</span>(); i++) {
+        <span class="kw">while</span> (!stk.<span class="fn">empty</span>() &amp;&amp; heights[stk.<span class="fn">top</span>()] &gt; heights[i]) {
+            <span class="kw">int</span> h = heights[stk.<span class="fn">top</span>()]; stk.<span class="fn">pop</span>();
+            <span class="kw">int</span> left = stk.<span class="fn">empty</span>() ? <span class="nu">0</span> : stk.<span class="fn">top</span>() + <span class="nu">1</span>;
+            maxArea = <span class="fn">max</span>(maxArea, h * (i - left));
+        }
+        stk.<span class="fn">push</span>(i);
+    }
+    heights.<span class="fn">pop_back</span>();             <span class="cm">// restore input</span>
+    <span class="kw">return</span> maxArea;
+}</pre>
+  </div>
+
+  <div class="two-col" style="margin-top:.75rem">
+    <div class="rule-card rw"><p class="rule-t tw">heights[i] &lt; stk.top()</p><p class="rule-d">Pop and compute area. h=heights[top], width = i − (new_top+1). Repeat until stack ≤ h[i].</p></div>
+    <div class="rule-card rs"><p class="rule-t ts">heights[i] ≥ stk.top()</p><p class="rule-d">Push i. Stack stays non-decreasing.</p></div>
+  </div>
+</div>
+
+<div class="section">
+  <p class="sec-label">Step 3</p>
+  <p class="sec-title">Interactive dry run</p>
+
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:.875rem">
+    <button class="ex-btn active" id="ex0" onclick="loadEx(0)">Ex 1: [2,1,5,6,2,3]</button>
+    <button class="ex-btn" id="ex1" onclick="loadEx(1)">Ex 2: [2,4]</button>
+    <button class="ex-btn" id="ex2" onclick="loadEx(2)">Ex 3: [6,2,5,4,5,1,6]</button>
+  </div>
+
+  <div id="bar-con"></div>
+  <p style="font-size:12px;color:var(--text3);margin-bottom:4px">Stack (bottom→top, showing index:height):</p>
+  <div id="stk-con"></div>
+
+  <div class="panels-fixed">
+  <div class="formula-panel" id="formula-panel">
+    <div class="formula-grid">
+      <div><p class="fitem-label">i (current)</p><p class="fitem-val" id="f-i">—</p><p class="fitem-sub">processing bar</p></div>
+      <div><p class="fitem-label">area computed</p><p class="fitem-val" id="f-area">—</p><p class="fitem-sub">this pop</p></div>
+      <div><p class="fitem-label">max area</p><p class="fitem-val" id="f-max">—</p><p class="fitem-sub">best so far</p></div>
+    </div>
+    <div class="formula-eq" id="formula-eq">Select an example to begin.</div>
+  </div>
+  <div class="step-panel" id="step-panel">
+    <p class="step-what" id="step-what">—</p>
+    <p class="step-why"  id="step-why">Use the controls below to step through.</p>
+  </div>
+  </div>
+
+  <div class="ctrl-row">
+    <button class="ctrl-btn" id="bp" onclick="prevS()">← Prev</button>
+    <button class="ctrl-btn pri" id="bplay" onclick="togglePlay()">▶ Auto</button>
+    <button class="ctrl-btn" id="bn" onclick="nextS()">Next →</button>
+    <button class="ctrl-btn" onclick="resetAnim()">↺ Reset</button>
+    <span id="sctr"></span>
+  </div>
+  <p class="kbd-hint"><kbd>←</kbd><kbd>→</kbd> step &nbsp; <kbd>Space</kbd> auto/pause &nbsp; <kbd>R</kbd> reset</p>
+  <div style="margin-top:.875rem">
+    <p style="font-size:13px;color:var(--text3);margin:0 0 4px">Largest rectangle:</p>
+    <p id="result-line" style="font-size:24px;font-weight:600;font-family:var(--mono);color:var(--text)">—</p>
+  </div>
+</div>
+
+<div class="section">
+  <p class="sec-label">Step 4</p>
+  <p class="sec-title">Corner cases to remember</p>
+  <div class="corner"><div class="cnum">1</div><div>
+    <p class="corner-title">Single bar</p>
+    <p class="corner-body"><code>[5]</code>: push 0, sentinel pops it. h=5, stack empty → left=0, width = 1−0=1, area=5. Correct.</p>
+  </div></div>
+  <div class="corner"><div class="cnum">2</div><div>
+    <p class="corner-title">All equal heights</p>
+    <p class="corner-body"><code>[3,3,3]</code>: sentinel pops all in reverse. Last pop: h=3, width=3, area=9. The maximum rectangle spans the full width.</p>
+  </div></div>
+  <div class="corner"><div class="cnum">3</div><div>
+    <p class="corner-title">Strictly decreasing</p>
+    <p class="corner-body"><code>[5,4,3,2,1]</code>: every new bar triggers pops. Area for height 5: width 1. Area for 4: width 2. … Height 1: width 5. Max = 9 (height 3, width 3). Verify this with the sentinel flush.</p>
+  </div></div>
+  <div class="corner"><div class="cnum">4</div><div>
+    <p class="corner-title">Width formula when stack is empty after pop</p>
+    <p class="corner-body">When the stack is empty after popping <code>top</code>, it means the popped bar was the shortest bar seen so far — it extends all the way to index 0. Width = <code>i − 0 = i</code>. The code uses <code>left = stk.empty() ? 0 : stk.top()+1</code>, so width = <code>i − left</code> = <code>i − 0 = i</code>. ✓</p>
+  </div></div>
+</div>
+
+<div class="section">
+  <p class="sec-label">Step 5</p>
+  <p class="sec-title">Approaches</p>
+  <div class="tab-bar">
+    <button class="tab-btn active" id="tab0" onclick="switchTab(0)">Monotonic stack</button>
+    <button class="tab-btn" id="tab1" onclick="switchTab(1)">Divide and conquer</button>
+  </div>
+  <div class="tab-pane active" id="pane0">
+    <div class="approach-meta"><span class="tag tag-time">Time: O(n)</span><span class="tag tag-space">Space: O(n)</span></div>
+    <p class="body">Each index is pushed and popped at most once. Total work: O(n). Stack space: O(n) worst case (monotone increasing input).</p>
+  </div>
+  <div class="tab-pane" id="pane1">
+    <div class="approach-meta"><span class="tag tag-time">Time: O(n log n) avg, O(n²) worst</span><span class="tag tag-space">Space: O(n)</span></div>
+    <p class="body">Find the minimum bar in the range. The rectangle including it spans the whole range at its height. Recursively solve left and right sub-ranges. Average O(n log n) with random inputs, O(n²) if the minimum is always at an edge (sorted input). The stack approach is strictly better.</p>
+  </div>
+</div>
+
+<div class="section">
+  <p class="sec-label">Step 6</p>
+  <p class="sec-title">Complexity</p>
+  <div class="cplx-grid">
+    <div class="ccard"><p class="ccard-l">Time</p><p class="ccard-v">O(n)</p><p class="ccard-n">Each bar pushed once, popped once. The inner while loop across all iterations pops at most n elements total.</p></div>
+    <div class="ccard"><p class="ccard-l">Space</p><p class="ccard-v">O(n)</p><p class="ccard-n">Stack holds at most n indices (when input is non-decreasing).</p></div>
+  </div>
+</div>
+
+<div class="section">
+  <p class="sec-label">Take home message</p>
+  <p class="sec-title">What to remember for similar problems</p>
+  <div style="border-left:2px solid var(--border-info);padding-left:1rem">
+    <p class="body">A <strong>monotonic stack</strong> efficiently maintains "the nearest smaller/larger element to the left/right" for all positions simultaneously. For each pop, you get both boundaries in O(1).</p>
+    <p class="body">The sentinel 0 at the end is a clean trick to avoid post-loop stack flushing. The same idea works for any "pop-everything-at-the-end" stack problem.</p>
+    <p class="body">Related problems: LC #85 (Maximal Rectangle — applies this per row), LC #42 (Trapping Rain Water — monotonic stack is an alternative to two-pointer).</p>
+  </div>
+</div>
+
+<script>
+const EXPS=[[2,1,5,6,2,3],[2,4],[6,2,5,4,5,1,6]];
+let steps=[],cur=0,timer=null;
+
+function genSteps(raw){
+  const heights=[...raw,0];
+  const out=[];const stk=[];let maxArea=0;
+  const MAX_H=Math.max(...raw,1);
+
+  const snap=(i,poppedIdx,area,what,why,phase)=>
+    out.push({heights:raw,i,stk:[...stk],poppedIdx,area,maxArea,what,why,phase,MAX_H});
+
+  snap(-1,-1,0,`Heights: [${raw.join(',')}]. Append sentinel 0.`,`Monotonic increasing stack. Process each bar; pop when shorter bar found.`,'init');
+
+  for(let i=0;i<heights.length;i++){
+    while(stk.length&&heights[stk[stk.length-1]]>heights[i]){
+      const top=stk.pop();
+      const h=heights[top];
+      const left=stk.length?stk[stk.length-1]+1:0;
+      const area=h*(i-left);
+      const isNew=area>maxArea;
+      maxArea=Math.max(maxArea,area);
+      snap(i,top,area,
+        `Pop idx=${top} (h=${h}). width=${i}-${left}=${i-left}. area=${area}. maxArea=${maxArea}.`,
+        `h[${top}]=${h} > h[${i}]=${heights[i]}. Right boundary=${i}, Left boundary=${left}. ${isNew?'New best!':''}`,
+        isNew?'best':'pop');
+    }
+    if(i<raw.length){
+      snap(i,-1,0,`Push idx=${i} (h=${heights[i]}) onto stack.`,`heights[${i}]=${heights[i]} ≥ stack top. Maintain non-decreasing invariant.`,'push');
+      stk.push(i);
+    }
+  }
+  snap(raw.length-1,-1,0,`Done. Largest rectangle = ${maxArea}.`,`All bars processed.`,'done');
+  return out;
+}
+
+function render(s){
+  const con=document.getElementById('bar-con');con.innerHTML='';
+  const MH=s.MAX_H||1;
+  s.heights.forEach((v,idx)=>{
+    const w=document.createElement('div');w.className='bw';
+    const b=document.createElement('div');b.className='bbar';
+    b.style.height=Math.max(Math.round((v/MH)*100),4)+'px';
+    b.textContent=v;
+    if(idx===s.i&&s.phase!=='pop'&&s.phase!=='best') b.classList.add('cur');
+    else if(idx===s.poppedIdx) b.classList.add(s.phase==='best'?'best':'pop');
+    const bi=document.createElement('div');bi.className='bidx';bi.textContent=idx;
+    w.appendChild(b);w.appendChild(bi);con.appendChild(w);
+  });
+
+  const sc=document.getElementById('stk-con');sc.innerHTML='';
+  if(s.stk.length===0){const e=document.createElement('span');e.style.cssText='font-size:13px;color:var(--text3)';e.textContent='(empty)';sc.appendChild(e);}
+  s.stk.forEach((idx,pos)=>{
+    const chip=document.createElement('span');
+    chip.className='stk-chip'+(pos===s.stk.length-1?' top':'');
+    chip.textContent=`${idx}:${s.heights[idx]}`;
+    sc.appendChild(chip);
+  });
+
+  const fp=document.getElementById('formula-panel');
+  document.getElementById('f-i').textContent=s.i>=0?s.i:'—';
+  document.getElementById('f-area').textContent=s.area>0?s.area:'—';
+  document.getElementById('f-max').textContent=s.maxArea;
+  const eqStr=s.phase==='best'?`<span class="eq-highlight">area=${s.area} — new maximum! ✓</span>`
+    :s.phase==='pop'?`area=${s.area}. maxArea stays ${s.maxArea}.`
+    :s.phase==='push'?`push(${s.i}). stack: [${s.stk.join(',')}]`
+    :`—`;
+  document.getElementById('formula-eq').innerHTML=eqStr;
+  fp.className='formula-panel'+(s.phase==='best'?' is-best':s.phase==='pop'?' is-pop':s.phase==='push'?' is-push':'');
+
+  const panel=document.getElementById('step-panel');
+  panel.className='step-panel'+(s.phase==='best'?' best':s.phase==='pop'?' pop':s.phase==='push'?' push':'');
+  document.getElementById('step-what').textContent=s.what||'—';
+  document.getElementById('step-why').textContent=s.why||'';
+
+  const rl=document.getElementById('result-line');
+  rl.textContent=s.maxArea;
+  rl.style.color=s.phase==='done'?'var(--text-success)':'var(--text)';
+
+  document.getElementById('sctr').textContent=`Step ${cur+1} / ${steps.length}`;
+  document.getElementById('bp').disabled=cur===0;
+  document.getElementById('bn').disabled=cur===steps.length-1;
+}
+function nextS(){if(cur<steps.length-1){cur++;render(steps[cur]);}else stopPlay();}
+function prevS(){if(cur>0){cur--;render(steps[cur]);}}
+function togglePlay(){if(timer){stopPlay();}else{document.getElementById('bplay').textContent='⏸ Pause';timer=setInterval(()=>{if(cur<steps.length-1)nextS();else stopPlay();},1100);}}
+function stopPlay(){clearInterval(timer);timer=null;document.getElementById('bplay').textContent='▶ Auto';}
+function resetAnim(){stopPlay();cur=0;render(steps[0]);}
+function loadEx(idx){stopPlay();cur=0;[0,1,2].forEach(i=>document.getElementById('ex'+i).classList.toggle('active',i===idx));steps=genSteps(EXPS[idx]);render(steps[0]);}
+function toggleCode(){const b=document.getElementById('code-block'),btn=document.getElementById('reveal-btn');btn.textContent=b.classList.toggle('open')?'▼ Hide Code':'▶ Reveal Code';}
+function switchTab(idx){[0,1].forEach(i=>{document.getElementById('tab'+i).classList.toggle('active',i===idx);document.getElementById('pane'+i).classList.toggle('active',i===idx);});}
+loadEx(0);
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
+  if(e.key==='ArrowLeft'){e.preventDefault();prevS();}
+  if(e.key==='ArrowRight'){e.preventDefault();nextS();}
+  if(e.key===' '){e.preventDefault();togglePlay();}
+  if(e.key==='r'||e.key==='R'||e.key==='Escape')resetAnim();
+});
+</script>
+</body>
+</html>

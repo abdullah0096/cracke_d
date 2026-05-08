@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Task Scheduler — crack_d</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#efede8;color:#2c2825;font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh}
+header{padding:18px 32px 14px;border-bottom:1px solid #d8d3cc}
+h1{font-size:1.35rem;font-weight:700;letter-spacing:-.3px}
+.badge{display:inline-block;font-size:.72rem;font-weight:600;padding:2px 9px;border-radius:20px;margin-left:10px;vertical-align:middle;background:#f0c040;color:#5a4a00}
+.lc-link{font-size:.78rem;color:#888;text-decoration:none;margin-left:12px;vertical-align:middle}
+.lc-link:hover{color:#555}
+.tabs{display:flex;gap:0;padding:0 32px;border-bottom:1px solid #d8d3cc;background:#e8e4de}
+.tab{padding:9px 20px;font-size:.82rem;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;color:#888;transition:color .15s}
+.tab.active{color:#2c2825;border-bottom-color:#2c2825}
+.code-panel{padding:18px 32px;background:#1e1c1a;display:none;overflow-x:auto}
+.code-panel.active{display:block}
+pre{font-size:.8rem;line-height:1.6;font-family:'Fira Code','Cascadia Code',monospace;color:#ccc}
+.kw{color:#c792ea}.tp{color:#82aaff}.cm{color:#546e7a;font-style:italic}.fn{color:#82aaff}.str{color:#c3e88d}.nm{color:#f78c6c}
+
+.viz-area{padding:16px 32px 0;display:flex;gap:20px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+.freq-col{display:flex;flex-direction:column;gap:6px;flex-shrink:0}
+.freq-row{display:flex;align-items:center;gap:8px}
+.freq-task{width:24px;height:24px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:800;color:#fff}
+.freq-bar-outer{height:24px;background:#e8e4de;border-radius:4px;overflow:hidden;width:120px}
+.freq-bar-inner{height:100%;border-radius:4px;transition:width .3s}
+.freq-cnt{font-size:.8rem;font-weight:700;color:#555;font-family:'Fira Code',monospace;width:16px;text-align:right}
+.schedule-section{flex:1;max-width:400px}
+.sched-label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#999;margin-bottom:8px}
+.sched-grid{display:flex;gap:4px;flex-wrap:wrap}
+.sched-slot{width:36px;height:36px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:700;border:2px solid transparent;transition:background .2s,border-color .2s}
+.slot-idle{background:#efede8;border-color:#d0cbc4;color:#aaa}
+.slot-pending{background:#e8e4de;border-color:#c8c3bc;color:#bbb;opacity:.4}
+.formula-display{margin-top:12px;background:#faf8f5;border:1px solid #d0cbc4;border-radius:8px;padding:10px 14px}
+.fd-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#999;margin-bottom:6px}
+.fd-expr{font-size:.88rem;font-family:'Fira Code',monospace;color:#2c2825}
+.fd-result{font-size:1.1rem;font-weight:800;color:#5cb85c;margin-top:4px}
+
+.panels-fixed{display:grid;grid-template-rows:175px 120px;gap:0;padding:12px 32px 20px}
+.panel{border:1px solid #d0cbc4;border-radius:8px;padding:14px 18px;background:#faf8f5;overflow:hidden}
+.panel+.panel{border-top:none;border-radius:0 0 8px 8px}
+.panel:first-child{border-radius:8px 8px 0 0}
+.panel-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#999;margin-bottom:8px}
+.formula-grid{display:flex;flex-direction:column;gap:5px}
+.formula-row{display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:5px;border:1px solid transparent;transition:background .2s,border-color .2s;font-size:.8rem;font-family:'Fira Code','Cascadia Code',monospace}
+.formula-row.highlight{background:#fff8dc;border-color:#f0c040}
+.formula-row.ans-hl{background:#d4f0d4;border-color:#5cb85c}
+.formula-row .label{font-size:.68rem;font-weight:700;color:#aaa;width:80px;flex-shrink:0}
+.formula-row .expr{color:#2c2825;flex:1}
+.formula-row .val{margin-left:auto;font-weight:700;color:#c0392b;min-width:60px;text-align:right}
+.step-split{display:grid;grid-template-columns:1fr 1fr;gap:12px;height:100%}
+.step-what,.step-why{display:flex;flex-direction:column;gap:4px}
+.step-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#999}
+.step-text{font-size:.86rem;line-height:1.45;color:#2c2825}
+.controls{display:flex;align-items:center;gap:12px;padding:10px 32px 16px}
+.btn{padding:7px 18px;border:1px solid #c0bbb4;border-radius:6px;background:#faf8f5;cursor:pointer;font-size:.82rem;font-weight:600;color:#2c2825;transition:background .12s}
+.btn:hover{background:#efede8}
+.btn:disabled{opacity:.35;cursor:default}
+.progress{font-size:.78rem;color:#999;margin-left:auto}
+.hint{font-size:.74rem;color:#bbb;margin-left:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Task Scheduler <span class="badge">Medium</span>
+    <a class="lc-link" href="https://leetcode.com/problems/task-scheduler/" target="_blank">#621 ↗</a>
+  </h1>
+</header>
+<div class="tabs">
+  <div class="tab active" onclick="showTab(0)">Greedy Math — O(n) / O(1)</div>
+  <div class="tab" onclick="showTab(1)">Priority Queue Simulation — O(n log n)</div>
+</div>
+<div class="code-panel active" id="tab0">
+<pre><span class="kw">int</span> <span class="fn">leastInterval</span>(<span class="kw">vector</span>&lt;<span class="kw">char</span>&gt;&amp; tasks, <span class="kw">int</span> n) {
+    <span class="kw">int</span> freq[<span class="nm">26</span>] = {};
+    <span class="kw">for</span> (<span class="kw">char</span> c : tasks) freq[c - <span class="str">'A'</span>]++;
+    <span class="kw">int</span> maxFreq = *max_element(freq, freq + <span class="nm">26</span>);
+    <span class="kw">int</span> maxFreqTasks = count(freq, freq + <span class="nm">26</span>, maxFreq);
+    <span class="cm">// (maxFreq-1) full frames of size (n+1), plus trailing tasks</span>
+    <span class="kw">return</span> max((<span class="kw">int</span>)tasks.size(),
+               (maxFreq - <span class="nm">1</span>) * (n + <span class="nm">1</span>) + maxFreqTasks);
+}</pre>
+</div>
+<div class="code-panel" id="tab1">
+<pre><span class="cm">// Simulate: greedy dispatch from max-freq task each slot</span>
+<span class="kw">int</span> <span class="fn">leastInterval</span>(<span class="kw">vector</span>&lt;<span class="kw">char</span>&gt;&amp; tasks, <span class="kw">int</span> n) {
+    map&lt;<span class="kw">char</span>,<span class="kw">int</span>&gt; freq;
+    <span class="kw">for</span> (<span class="kw">char</span> c : tasks) freq[c]++;
+    priority_queue&lt;<span class="kw">int</span>&gt; pq;
+    <span class="kw">for</span> (<span class="kw">auto</span>&amp; [c,f] : freq) pq.push(f);
+    <span class="kw">int</span> time = <span class="nm">0</span>;
+    <span class="kw">while</span> (!pq.empty()) {
+        vector&lt;<span class="kw">int</span>&gt; tmp;
+        <span class="kw">int</span> cycle = n + <span class="nm">1</span>;
+        <span class="kw">while</span> (cycle-- &amp;&amp; !pq.empty()) {
+            tmp.push_back(pq.top()-<span class="nm">1</span>); pq.pop();
+        }
+        <span class="kw">for</span> (<span class="kw">int</span> f : tmp) <span class="kw">if</span> (f > <span class="nm">0</span>) pq.push(f);
+        time += pq.empty() ? (<span class="kw">int</span>)tmp.size() : n + <span class="nm">1</span>;
+    }
+    <span class="kw">return</span> time;
+}</pre>
+</div>
+
+<div class="viz-area">
+  <div class="freq-col" id="freq-col">
+    <!-- rendered by JS -->
+  </div>
+  <div class="schedule-section">
+    <div class="sched-label">Schedule (n=2 cooldown)</div>
+    <div class="sched-grid" id="sched-grid"></div>
+    <div class="formula-display">
+      <div class="fd-label">Formula</div>
+      <div class="fd-expr" id="fd-expr">—</div>
+      <div class="fd-result" id="fd-result"></div>
+    </div>
+  </div>
+</div>
+
+<div class="panels-fixed">
+  <div class="panel">
+    <div class="panel-label">Formula  (tasks=[A,A,A,B,B,B,C,D], n=2)</div>
+    <div class="formula-grid">
+      <div class="formula-row" id="f0"><span class="label">maxFreq</span><span class="expr">max frequency = ?</span><span class="val" id="fv0"></span></div>
+      <div class="formula-row" id="f1"><span class="label">maxTasks</span><span class="expr">count of tasks with maxFreq</span><span class="val" id="fv1"></span></div>
+      <div class="formula-row" id="f2"><span class="label">frames</span><span class="expr">(maxFreq-1) frames × (n+1) slots</span><span class="val" id="fv2"></span></div>
+      <div class="formula-row" id="f3"><span class="label">tail</span><span class="expr">+ maxFreqTasks trailing slots</span><span class="val" id="fv3"></span></div>
+      <div class="formula-row" id="f4"><span class="label">result</span><span class="expr">max(tasks.size(), frames+tail)</span><span class="val" id="fv4"></span></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="step-split">
+      <div class="step-what"><div class="step-label">What</div><div class="step-text" id="step-what">—</div></div>
+      <div class="step-why"><div class="step-label">Why</div><div class="step-text" id="step-why">—</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="btn" id="btn-prev" onclick="move(-1)" disabled>← Prev</button>
+  <button class="btn" id="btn-next" onclick="move(1)">Next →</button>
+  <button class="btn" onclick="reset()">R Reset</button>
+  <span class="progress" id="progress">Step 1 / 5</span>
+  <span class="hint">← → Space R</span>
+</div>
+
+<script>
+// tasks = [A×3, B×3, C×1, D×1], n=2
+// Schedule: A B C A B D A B = 8 slots, 0 idle
+// Actually: max(8, (3-1)*(2+1)+2) = max(8,8) = 8
+const FREQ_DATA=[
+  {task:'A',freq:3,color:'#6ab0e8'},
+  {task:'B',freq:3,color:'#f47c3c'},
+  {task:'C',freq:1,color:'#5cb85c'},
+  {task:'D',freq:1,color:'#a070d0'}
+];
+const MAX_F=3;
+
+// Schedule slots: A B C A B D A B  (8 slots, no idle)
+const SCHEDULE=[
+  {task:'A',color:'#6ab0e8',show:false},
+  {task:'B',color:'#f47c3c',show:false},
+  {task:'C',color:'#5cb85c',show:false},
+  {task:'A',color:'#6ab0e8',show:false},
+  {task:'B',color:'#f47c3c',show:false},
+  {task:'D',color:'#a070d0',show:false},
+  {task:'A',color:'#6ab0e8',show:false},
+  {task:'B',color:'#f47c3c',show:false}
+];
+
+const steps=[
+  {
+    showSlots:0, hl:[0],
+    fvals:{0:'3 (A and B)',1:'',2:'',3:'',4:''},
+    fdExpr:'maxFreq = 3',fdResult:'',
+    what:"Count task frequencies: A=3, B=3, C=1, D=1. maxFreq = 3.",
+    why:"The most frequent task controls the minimum length — we must schedule it (maxFreq) times with at least n=2 gaps between."
+  },
+  {
+    showSlots:0, hl:[1],
+    fvals:{0:'3',1:'2 (A and B)',2:'',3:'',4:''},
+    fdExpr:'maxFreqTasks = 2',fdResult:'',
+    what:"maxFreqTasks = 2 (both A and B have frequency 3). This determines how many tasks fill the last 'tail'.",
+    why:"Multiple tasks tied for max frequency each get a slot in the final partial frame — no idle needed there."
+  },
+  {
+    showSlots:3, hl:[2],
+    fvals:{0:'3',1:'2',2:'(3-1)×(2+1)=6 slots',3:'',4:''},
+    fdExpr:'(maxFreq-1)×(n+1) = 2×3 = 6',fdResult:'',
+    what:"2 full frames of size (n+1)=3: [A,B,C] [A,B,D]. First 6 slots shown.",
+    why:"Each frame must start with A (most frequent) and fill n=2 more slots. We build (maxFreq-1)=2 such frames."
+  },
+  {
+    showSlots:8, hl:[3],
+    fvals:{0:'3',1:'2',2:'6',3:'+2 = 8',4:''},
+    fdExpr:'6 + maxFreqTasks(2) = 8',fdResult:'',
+    what:"Append the tail: A and B each appear once more (their 3rd occurrence). Total = 8 slots.",
+    why:"The (maxFreq-1)th frame is complete. We still need one more occurrence of each maxFreq task."
+  },
+  {
+    showSlots:8, hl:[4],
+    fvals:{0:'3',1:'2',2:'6',3:'+2=8',4:'max(8,8)=8'},
+    fdExpr:'max(tasks.size()=8, frames=8)',fdResult:'Answer = 8',
+    what:"max(tasks.size()=8, formula=8) = 8. No idle slots needed! Schedule: A B C A B D A B.",
+    why:"When many tasks exist, they fill idle slots — tasks.size() becomes the binding constraint. Here both are equal at 8."
+  }
+];
+
+let cur=0;
+function renderFreq(){
+  document.getElementById('freq-col').innerHTML=`
+    <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#999;margin-bottom:6px">Frequency</div>`+
+    FREQ_DATA.map(d=>`
+    <div class="freq-row">
+      <div class="freq-task" style="background:${d.color}">${d.task}</div>
+      <div class="freq-bar-outer"><div class="freq-bar-inner" style="width:${d.freq/MAX_F*100}%;background:${d.color}"></div></div>
+      <span class="freq-cnt">${d.freq}</span>
+    </div>`).join('');
+}
+function renderSchedule(showN){
+  document.getElementById('sched-grid').innerHTML=SCHEDULE.map((s,i)=>`
+    <div class="sched-slot" style="${i<showN?`background:${s.color};color:#fff;border-color:${s.color}`:'background:#e8e4de;border-color:#d0cbc4;color:#bbb'}">${i<showN?s.task:'·'}</div>`).join('');
+}
+function render(){
+  renderFreq();
+  const s=steps[cur];
+  renderSchedule(s.showSlots);
+  document.getElementById('fd-expr').textContent=s.fdExpr;
+  document.getElementById('fd-result').textContent=s.fdResult;
+  for(let i=0;i<5;i++){
+    document.getElementById('f'+i).className='formula-row'+(s.hl.includes(i)?(i===4?' ans-hl':' highlight'):'');
+    document.getElementById('fv'+i).textContent=s.fvals[i]||'';
+  }
+  document.getElementById('step-what').textContent=s.what;
+  document.getElementById('step-why').textContent=s.why;
+  document.getElementById('progress').textContent='Step '+(cur+1)+' / '+steps.length;
+  document.getElementById('btn-prev').disabled=cur===0;
+  document.getElementById('btn-next').disabled=cur===steps.length-1;
+}
+function move(d){cur=Math.max(0,Math.min(steps.length-1,cur+d));render();}
+function reset(){cur=0;render();}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp') move(-1);
+  else if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key===' '){e.preventDefault();move(1);}
+  else if(e.key==='r'||e.key==='R'||e.key==='Escape') reset();
+});
+function showTab(i){
+  document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('active',i===j));
+  document.querySelectorAll('.code-panel').forEach((p,j)=>p.classList.toggle('active',i===j));
+}
+render();
+</script>
+</body>
+</html>

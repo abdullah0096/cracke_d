@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Course Schedule II — crack_d</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#efede8;color:#2c2825;font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh}
+header{padding:18px 32px 14px;border-bottom:1px solid #d8d3cc}
+h1{font-size:1.35rem;font-weight:700;letter-spacing:-.3px}
+.badge{display:inline-block;font-size:.72rem;font-weight:600;padding:2px 9px;border-radius:20px;margin-left:10px;vertical-align:middle;background:#f0c040;color:#5a4a00}
+.lc-link{font-size:.78rem;color:#888;text-decoration:none;margin-left:12px;vertical-align:middle}
+.lc-link:hover{color:#555}
+.tabs{display:flex;gap:0;padding:0 32px;border-bottom:1px solid #d8d3cc;background:#e8e4de}
+.tab{padding:9px 20px;font-size:.82rem;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;color:#888;transition:color .15s}
+.tab.active{color:#2c2825;border-bottom-color:#2c2825}
+.code-panel{padding:18px 32px;background:#1e1c1a;display:none;overflow-x:auto}
+.code-panel.active{display:block}
+pre{font-size:.8rem;line-height:1.6;font-family:'Fira Code','Cascadia Code',monospace;color:#ccc}
+.kw{color:#c792ea}.tp{color:#82aaff}.cm{color:#546e7a;font-style:italic}.fn{color:#82aaff}.str{color:#c3e88d}.nm{color:#f78c6c}
+
+.viz-area{padding:16px 32px 0;display:flex;gap:16px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+svg#dag{width:300px;height:220px;border:1px solid #d0cbc4;border-radius:8px;background:#faf8f5}
+.side-col{display:flex;flex-direction:column;gap:10px;flex:1;max-width:220px}
+.sp-box{background:#faf8f5;border:1px solid #d0cbc4;border-radius:8px;padding:10px 12px}
+.sp-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#999;margin-bottom:5px}
+.indeg-rows{display:flex;flex-direction:column;gap:4px}
+.indeg-row{display:flex;align-items:center;gap:8px;font-size:.82rem;font-family:'Fira Code',monospace;padding:3px 6px;border-radius:4px;transition:background .2s}
+.indeg-row.active{background:#fff8dc}
+.indeg-row.zero{background:#d4f0d4}
+.indeg-key{font-weight:700;width:20px}
+.indeg-val{font-weight:700;color:#c0392b}
+.order-chips{display:flex;flex-wrap:wrap;gap:5px;min-height:28px}
+.oc{padding:4px 10px;border-radius:5px;font-size:.82rem;font-weight:700;font-family:'Fira Code',monospace;background:#d4f0d4;border:1px solid #70b870;color:#1a5a1a}
+.queue-chips{display:flex;flex-wrap:wrap;gap:5px;min-height:24px}
+.qc{padding:3px 8px;border-radius:4px;font-size:.8rem;font-weight:700;font-family:'Fira Code',monospace;background:#fff8dc;border:1px solid #f0c040;color:#5a4a00}
+
+.node-neutral{fill:#d4cfc9;stroke:#b0aba4}
+.node-active{fill:#f0c040;stroke:#d4a800}
+.node-done{fill:#5cb85c;stroke:#3a9a3a}
+.node-queue{fill:#6ab0e8;stroke:#4090c8}
+.edge{stroke:#b0aba4;stroke-width:1.5;fill:none;marker-end:url(#arrowhead)}
+
+.panels-fixed{display:grid;grid-template-rows:175px 120px;gap:0;padding:12px 32px 20px}
+.panel{border:1px solid #d0cbc4;border-radius:8px;padding:14px 18px;background:#faf8f5;overflow:hidden}
+.panel+.panel{border-top:none;border-radius:0 0 8px 8px}
+.panel:first-child{border-radius:8px 8px 0 0}
+.panel-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#999;margin-bottom:8px}
+.formula-grid{display:flex;flex-direction:column;gap:5px}
+.formula-row{display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:5px;border:1px solid transparent;transition:background .2s,border-color .2s;font-size:.8rem;font-family:'Fira Code','Cascadia Code',monospace}
+.formula-row.highlight{background:#fff8dc;border-color:#f0c040}
+.formula-row .label{font-size:.68rem;font-weight:700;color:#aaa;width:68px;flex-shrink:0}
+.formula-row .expr{color:#2c2825;flex:1}
+.formula-row .val{margin-left:auto;font-weight:700;color:#c0392b;min-width:60px;text-align:right}
+.step-split{display:grid;grid-template-columns:1fr 1fr;gap:12px;height:100%}
+.step-what,.step-why{display:flex;flex-direction:column;gap:4px}
+.step-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#999}
+.step-text{font-size:.86rem;line-height:1.45;color:#2c2825}
+.controls{display:flex;align-items:center;gap:12px;padding:10px 32px 16px}
+.btn{padding:7px 18px;border:1px solid #c0bbb4;border-radius:6px;background:#faf8f5;cursor:pointer;font-size:.82rem;font-weight:600;color:#2c2825;transition:background .12s}
+.btn:hover{background:#efede8}
+.btn:disabled{opacity:.35;cursor:default}
+.progress{font-size:.78rem;color:#999;margin-left:auto}
+.hint{font-size:.74rem;color:#bbb;margin-left:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Course Schedule II <span class="badge">Medium</span>
+    <a class="lc-link" href="https://leetcode.com/problems/course-schedule-ii/" target="_blank">#210 ↗</a>
+  </h1>
+</header>
+<div class="tabs">
+  <div class="tab active" onclick="showTab(0)">Kahn's BFS (Topological Sort) — O(V+E)</div>
+  <div class="tab" onclick="showTab(1)">DFS Post-order — O(V+E)</div>
+</div>
+<div class="code-panel active" id="tab0">
+<pre><span class="kw">vector</span>&lt;<span class="kw">int</span>&gt; <span class="fn">findOrder</span>(<span class="kw">int</span> n, <span class="kw">vector</span>&lt;<span class="kw">vector</span>&lt;<span class="kw">int</span>&gt;&gt;&amp; prereqs) {
+    <span class="kw">vector</span>&lt;<span class="kw">vector</span>&lt;<span class="kw">int</span>&gt;&gt; adj(n);
+    <span class="kw">vector</span>&lt;<span class="kw">int</span>&gt; indeg(n, <span class="nm">0</span>);
+    <span class="kw">for</span> (<span class="kw">auto</span>&amp; p : prereqs) {
+        adj[p[<span class="nm">1</span>]].push_back(p[<span class="nm">0</span>]);  <span class="cm">// p[1] → p[0]</span>
+        indeg[p[<span class="nm">0</span>]]++;
+    }
+    queue&lt;<span class="kw">int</span>&gt; q;
+    <span class="kw">for</span> (<span class="kw">int</span> i=<span class="nm">0</span>; i&lt;n; i++) <span class="kw">if</span>(!indeg[i]) q.push(i);
+    <span class="kw">vector</span>&lt;<span class="kw">int</span>&gt; order;
+    <span class="kw">while</span> (!q.empty()) {
+        <span class="kw">int</span> cur = q.front(); q.pop();
+        order.push_back(cur);
+        <span class="kw">for</span> (<span class="kw">int</span> nb : adj[cur])
+            <span class="kw">if</span> (--indeg[nb] == <span class="nm">0</span>) q.push(nb);
+    }
+    <span class="kw">return</span> order.size()==n ? order : <span class="kw">vector</span>&lt;<span class="kw">int</span>&gt;{}; <span class="cm">// cycle → empty</span>
+}</pre>
+</div>
+<div class="code-panel" id="tab1">
+<pre><span class="cm">// DFS: state 0=unvisited, 1=visiting(in stack), 2=done</span>
+<span class="kw">bool</span> <span class="fn">dfs</span>(<span class="kw">int</span> u, <span class="kw">vector</span>&lt;<span class="kw">vector</span>&lt;<span class="kw">int</span>&gt;&gt;&amp; adj,
+         <span class="kw">vector</span>&lt;<span class="kw">int</span>&gt;&amp; state, <span class="kw">vector</span>&lt;<span class="kw">int</span>&gt;&amp; order) {
+    state[u] = <span class="nm">1</span>;
+    <span class="kw">for</span> (<span class="kw">int</span> v : adj[u]) {
+        <span class="kw">if</span> (state[v]==<span class="nm">1</span>) <span class="kw">return false</span>;  <span class="cm">// back edge → cycle</span>
+        <span class="kw">if</span> (state[v]==<span class="nm">0</span> &amp;&amp; !<span class="fn">dfs</span>(v,adj,state,order)) <span class="kw">return false</span>;
+    }
+    state[u] = <span class="nm">2</span>;
+    order.push_back(u);    <span class="cm">// post-order → reverse = topo order</span>
+    <span class="kw">return true</span>;
+}</pre>
+</div>
+
+<!-- 4 courses: prereqs [[1,0],[2,0],[3,1],[3,2]] -->
+<!-- 0→1, 0→2, 1→3, 2→3 -->
+<!-- indegree: 0:0, 1:1, 2:1, 3:2 -->
+<!-- topo order: 0, 1, 2, 3 -->
+<div class="viz-area">
+  <svg id="dag" viewBox="0 0 300 220">
+    <defs>
+      <marker id="arrowhead" markerWidth="8" markerHeight="6" refX="6" refY="3" orient="auto">
+        <polygon points="0 0, 8 3, 0 6" fill="#b0aba4"/>
+      </marker>
+    </defs>
+    <line x1="60" y1="60" x2="100" y2="140" class="edge"/>
+    <line x1="60" y1="60" x2="200" y2="140" class="edge"/>
+    <line x1="110" y1="160" x2="138" y2="190" class="edge"/>
+    <line x1="210" y1="160" x2="162" y2="190" class="edge"/>
+    <circle id="nd0" cx="60"  cy="50"  r="22" class="node-neutral" stroke-width="2"/>
+    <circle id="nd1" cx="110" cy="150" r="22" class="node-neutral" stroke-width="2"/>
+    <circle id="nd2" cx="210" cy="150" r="22" class="node-neutral" stroke-width="2"/>
+    <circle id="nd3" cx="160" cy="200" r="22" class="node-neutral" stroke-width="2"/>
+    <text class="nlabel dark" x="60"  y="50"  style="font-size:13px;font-weight:700;fill:#2c2825;dominant-baseline:central;text-anchor:middle">0</text>
+    <text class="nlabel dark" x="110" y="150" style="font-size:13px;font-weight:700;fill:#2c2825;dominant-baseline:central;text-anchor:middle">1</text>
+    <text class="nlabel dark" x="210" y="150" style="font-size:13px;font-weight:700;fill:#2c2825;dominant-baseline:central;text-anchor:middle">2</text>
+    <text class="nlabel dark" x="160" y="200" style="font-size:13px;font-weight:700;fill:#2c2825;dominant-baseline:central;text-anchor:middle">3</text>
+    <text x="60" y="24" style="font-size:9px;fill:#888;text-anchor:middle">course 0</text>
+    <text x="110" y="124" style="font-size:9px;fill:#888;text-anchor:middle">course 1</text>
+    <text x="210" y="124" style="font-size:9px;fill:#888;text-anchor:middle">course 2</text>
+    <text x="160" y="174" style="font-size:9px;fill:#888;text-anchor:middle">course 3</text>
+  </svg>
+  <div class="side-col">
+    <div class="sp-box">
+      <div class="sp-label">In-degrees</div>
+      <div class="indeg-rows" id="indeg-rows"></div>
+    </div>
+    <div class="sp-box">
+      <div class="sp-label">Queue</div>
+      <div class="queue-chips" id="queue-chips"></div>
+    </div>
+    <div class="sp-box">
+      <div class="sp-label">Order</div>
+      <div class="order-chips" id="order-chips"></div>
+    </div>
+  </div>
+</div>
+
+<div class="panels-fixed">
+  <div class="panel">
+    <div class="panel-label">Formula  (n=4, prereqs=[[1,0],[2,0],[3,1],[3,2]])</div>
+    <div class="formula-grid">
+      <div class="formula-row" id="f0"><span class="label">indegree</span><span class="expr">count incoming edges per node</span><span class="val" id="fv0"></span></div>
+      <div class="formula-row" id="f1"><span class="label">seed</span><span class="expr">enqueue all nodes with indegree=0</span><span class="val" id="fv1"></span></div>
+      <div class="formula-row" id="f2"><span class="label">process</span><span class="expr">pop node, append to order, --indeg[nb]</span><span class="val" id="fv2"></span></div>
+      <div class="formula-row" id="f3"><span class="label">cycle?</span><span class="expr">if order.size() < n → cycle detected</span><span class="val" id="fv3"></span></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="step-split">
+      <div class="step-what"><div class="step-label">What</div><div class="step-text" id="step-what">—</div></div>
+      <div class="step-why"><div class="step-label">Why</div><div class="step-text" id="step-why">—</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="btn" id="btn-prev" onclick="move(-1)" disabled>← Prev</button>
+  <button class="btn" id="btn-next" onclick="move(1)">Next →</button>
+  <button class="btn" onclick="reset()">R Reset</button>
+  <span class="progress" id="progress">Step 1 / 5</span>
+  <span class="hint">← → Space R</span>
+</div>
+
+<script>
+const NID=['nd0','nd1','nd2','nd3'];
+const NCLS={neutral:'node-neutral',active:'node-active',done:'node-done',queue:'node-queue'};
+const steps=[
+  {
+    nc:{nd0:'neutral',nd1:'neutral',nd2:'neutral',nd3:'neutral'},
+    indeg:[{k:0,v:0,cls:'zero'},{k:1,v:1,cls:''},{k:2,v:1,cls:''},{k:3,v:2,cls:''}],
+    queue:[],order:[],hl:[0,1],
+    fvals:{0:'[0:0, 1:1, 2:1, 3:2]',1:'→ enqueue 0',2:'',3:''},
+    what:"Build in-degree map: course 0 has no prerequisites (in-degree 0). Enqueue 0 — it can be taken immediately.",
+    why:"Kahn's algorithm: start with nodes that have no prerequisites. Process one at a time, unlocking their dependents."
+  },
+  {
+    nc:{nd0:'active',nd1:'queue',nd2:'queue',nd3:'neutral'},
+    indeg:[{k:0,v:0,cls:'zero'},{k:1,v:0,cls:'zero'},{k:2,v:0,cls:'zero'},{k:3,v:2,cls:''}],
+    queue:[1,2],order:[0],hl:[2],
+    fvals:{0:'',1:'',2:'pop 0 → order=[0], --indeg[1]=0, --indeg[2]=0',3:''},
+    what:"Pop 0. Append to order. Reduce neighbors 1 and 2: both reach in-degree 0 → enqueue both.",
+    why:"Removing node 0 (taking course 0) unblocks its dependents. Any node whose in-degree reaches 0 can now be taken."
+  },
+  {
+    nc:{nd0:'done',nd1:'active',nd2:'queue',nd3:'neutral'},
+    indeg:[{k:0,v:0,cls:'zero'},{k:1,v:0,cls:'zero'},{k:2,v:0,cls:'zero'},{k:3,v:1,cls:''}],
+    queue:[2],order:[0,1],hl:[2],
+    fvals:{0:'',1:'',2:'pop 1 → order=[0,1], --indeg[3]=1',3:''},
+    what:"Pop 1. Append to order. Reduce neighbor 3: in-degree 3→1. Not 0 yet, so 3 not enqueued.",
+    why:"Course 3 requires both 1 and 2. After completing 1, it still needs 2. Course 3 enters queue only when all prereqs done."
+  },
+  {
+    nc:{nd0:'done',nd1:'done',nd2:'active',nd3:'queue'},
+    indeg:[{k:0,v:0,cls:'zero'},{k:1,v:0,cls:'zero'},{k:2,v:0,cls:'zero'},{k:3,v:0,cls:'zero'}],
+    queue:[3],order:[0,1,2],hl:[2],
+    fvals:{0:'',1:'',2:'pop 2 → order=[0,1,2], --indeg[3]=0 → enqueue 3',3:''},
+    what:"Pop 2. Reduce 3: in-degree 2→0 → enqueue 3. Now 3 can be taken.",
+    why:"Both of 3's prerequisites (courses 1 and 2) have been processed. In-degree hits 0 → unlocked."
+  },
+  {
+    nc:{nd0:'done',nd1:'done',nd2:'done',nd3:'done'},
+    indeg:[{k:0,v:0,cls:'zero'},{k:1,v:0,cls:'zero'},{k:2,v:0,cls:'zero'},{k:3,v:0,cls:'zero'}],
+    queue:[],order:[0,1,2,3],hl:[3],
+    fvals:{0:'',1:'',2:'',3:'order.size()==4==n → no cycle'},
+    what:"Pop 3. order=[0,1,2,3]. size=4=n → valid order. Return [0,1,2,3].",
+    why:"If a cycle existed, some nodes would never reach in-degree 0 → queue empties before all n nodes are processed."
+  }
+];
+
+let cur=0;
+function render(){
+  const s=steps[cur];
+  NID.forEach(id=>document.getElementById(id).className.baseVal=NCLS[s.nc[id]]||NCLS.neutral);
+  document.getElementById('indeg-rows').innerHTML=s.indeg.map(d=>`
+    <div class="indeg-row ${d.cls}">
+      <span class="indeg-key">${d.k}</span>
+      <span style="color:#aaa;font-size:.8rem">in=</span>
+      <span class="indeg-val">${d.v}</span>
+    </div>`).join('');
+  document.getElementById('queue-chips').innerHTML=s.queue.map(v=>`<span class="qc">${v}</span>`).join('')||'<span style="color:#bbb;font-size:.8rem">empty</span>';
+  document.getElementById('order-chips').innerHTML=s.order.map(v=>`<span class="oc">${v}</span>`).join('');
+  for(let i=0;i<4;i++){
+    document.getElementById('f'+i).className='formula-row'+(s.hl.includes(i)?' highlight':'');
+    document.getElementById('fv'+i).textContent=s.fvals[i]||'';
+  }
+  document.getElementById('step-what').textContent=s.what;
+  document.getElementById('step-why').textContent=s.why;
+  document.getElementById('progress').textContent='Step '+(cur+1)+' / '+steps.length;
+  document.getElementById('btn-prev').disabled=cur===0;
+  document.getElementById('btn-next').disabled=cur===steps.length-1;
+}
+function move(d){cur=Math.max(0,Math.min(steps.length-1,cur+d));render();}
+function reset(){cur=0;render();}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp') move(-1);
+  else if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key===' '){e.preventDefault();move(1);}
+  else if(e.key==='r'||e.key==='R'||e.key==='Escape') reset();
+});
+function showTab(i){
+  document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('active',i===j));
+  document.querySelectorAll('.code-panel').forEach((p,j)=>p.classList.toggle('active',i===j));
+}
+render();
+</script>
+</body>
+</html>

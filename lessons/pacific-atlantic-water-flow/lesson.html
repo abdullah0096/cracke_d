@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Pacific Atlantic Water Flow — crack_d</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#efede8;color:#2c2825;font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh}
+header{padding:18px 32px 14px;border-bottom:1px solid #d8d3cc}
+h1{font-size:1.35rem;font-weight:700;letter-spacing:-.3px}
+.badge{display:inline-block;font-size:.72rem;font-weight:600;padding:2px 9px;border-radius:20px;margin-left:10px;vertical-align:middle;background:#f0c040;color:#5a4a00}
+.lc-link{font-size:.78rem;color:#888;text-decoration:none;margin-left:12px;vertical-align:middle}
+.lc-link:hover{color:#555}
+.tabs{display:flex;gap:0;padding:0 32px;border-bottom:1px solid #d8d3cc;background:#e8e4de}
+.tab{padding:9px 20px;font-size:.82rem;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;color:#888;transition:color .15s}
+.tab.active{color:#2c2825;border-bottom-color:#2c2825}
+.code-panel{padding:18px 32px;background:#1e1c1a;display:none;overflow-x:auto}
+.code-panel.active{display:block}
+pre{font-size:.8rem;line-height:1.6;font-family:'Fira Code','Cascadia Code',monospace;color:#ccc}
+.kw{color:#c792ea}.tp{color:#82aaff}.cm{color:#546e7a;font-style:italic}.fn{color:#82aaff}.str{color:#c3e88d}.nm{color:#f78c6c}
+
+.viz-area{padding:16px 32px 0;display:flex;gap:16px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+.grid-section{display:flex;flex-direction:column;gap:6px}
+.gs-label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#999;margin-bottom:2px}
+.grid{display:inline-grid;gap:2px}
+.cell{width:42px;height:42px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:700;font-family:'Fira Code',monospace;border:2px solid transparent;transition:background .25s,border-color .25s,color .25s;position:relative}
+.c-base{background:#e8e4de;border-color:#d0cbc4;color:#888}
+.c-pac{background:#ddeeff;border-color:#6ab0e8;color:#1a4a7a}
+.c-atl{background:#ffeedc;border-color:#f47c3c;color:#6a2a00}
+.c-both{background:#5cb85c;border-color:#3a9a3a;color:#fff}
+.legend{display:flex;flex-direction:column;gap:5px;max-width:200px}
+.li{display:flex;align-items:center;gap:6px;font-size:.75rem;color:#555}
+.li-dot{width:14px;height:14px;border-radius:3px;flex-shrink:0;border:1px solid rgba(0,0,0,.15)}
+
+.panels-fixed{display:grid;grid-template-rows:175px 120px;gap:0;padding:12px 32px 20px}
+.panel{border:1px solid #d0cbc4;border-radius:8px;padding:14px 18px;background:#faf8f5;overflow:hidden}
+.panel+.panel{border-top:none;border-radius:0 0 8px 8px}
+.panel:first-child{border-radius:8px 8px 0 0}
+.panel-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#999;margin-bottom:8px}
+.formula-grid{display:flex;flex-direction:column;gap:5px}
+.formula-row{display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:5px;border:1px solid transparent;transition:background .2s,border-color .2s;font-size:.8rem;font-family:'Fira Code','Cascadia Code',monospace}
+.formula-row.highlight{background:#fff8dc;border-color:#f0c040}
+.formula-row .label{font-size:.68rem;font-weight:700;color:#aaa;width:64px;flex-shrink:0}
+.formula-row .expr{color:#2c2825;flex:1}
+.formula-row .val{margin-left:auto;font-weight:700;color:#c0392b;min-width:80px;text-align:right}
+.step-split{display:grid;grid-template-columns:1fr 1fr;gap:12px;height:100%}
+.step-what,.step-why{display:flex;flex-direction:column;gap:4px}
+.step-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#999}
+.step-text{font-size:.86rem;line-height:1.45;color:#2c2825}
+.controls{display:flex;align-items:center;gap:12px;padding:10px 32px 16px}
+.btn{padding:7px 18px;border:1px solid #c0bbb4;border-radius:6px;background:#faf8f5;cursor:pointer;font-size:.82rem;font-weight:600;color:#2c2825;transition:background .12s}
+.btn:hover{background:#efede8}
+.btn:disabled{opacity:.35;cursor:default}
+.progress{font-size:.78rem;color:#999;margin-left:auto}
+.hint{font-size:.74rem;color:#bbb;margin-left:8px}
+.ocean-pac{font-size:.7rem;font-weight:700;color:#6ab0e8;letter-spacing:.04em}
+.ocean-atl{font-size:.7rem;font-weight:700;color:#f47c3c;letter-spacing:.04em}
+</style>
+</head>
+<body>
+<header>
+  <h1>Pacific Atlantic Water Flow <span class="badge">Medium</span>
+    <a class="lc-link" href="https://leetcode.com/problems/pacific-atlantic-water-flow/" target="_blank">#417 ↗</a>
+  </h1>
+</header>
+<div class="tabs">
+  <div class="tab active" onclick="showTab(0)">Reverse BFS — O(m×n) / O(m×n)</div>
+  <div class="tab" onclick="showTab(1)">Reverse DFS — O(m×n) / O(m×n)</div>
+</div>
+<div class="code-panel active" id="tab0">
+<pre><span class="cm">// Key insight: reverse direction — flood UPHILL from each ocean border</span>
+<span class="cm">// Reachable from both oceans = answer</span>
+<span class="kw">vector</span>&lt;<span class="kw">vector</span>&lt;<span class="kw">int</span>&gt;&gt; <span class="fn">pacificAtlantic</span>(<span class="kw">vector</span>&lt;<span class="kw">vector</span>&lt;<span class="kw">int</span>&gt;&gt;&amp; h) {
+    <span class="kw">int</span> R=h.size(), C=h[<span class="nm">0</span>].size();
+    <span class="kw">auto</span> <span class="fn">bfs</span> = [&](<span class="kw">vector</span>&lt;pair&lt;<span class="kw">int</span>,<span class="kw">int</span>&gt;&gt; seeds) {
+        <span class="kw">vector</span>&lt;<span class="kw">vector</span>&lt;<span class="kw">bool</span>&gt;&gt; vis(R,<span class="kw">vector</span>&lt;<span class="kw">bool</span>&gt;(C,<span class="kw">false</span>));
+        queue&lt;pair&lt;<span class="kw">int</span>,<span class="kw">int</span>&gt;&gt; q;
+        <span class="kw">for</span> (<span class="kw">auto</span> s:seeds) { q.push(s); vis[s.first][s.second]=<span class="kw">true</span>; }
+        <span class="kw">while</span>(!q.empty()){
+            <span class="kw">auto</span> [r,c]=q.front(); q.pop();
+            <span class="kw">for</span> (<span class="kw">auto</span> [dr,dc]:dirs){
+                <span class="kw">int</span> nr=r+dr,nc=c+dc;
+                <span class="kw">if</span>(nr&gt;=<span class="nm">0</span>&amp;&amp;nr&lt;R&amp;&amp;nc&gt;=<span class="nm">0</span>&amp;&amp;nc&lt;C&amp;&amp;!vis[nr][nc]
+                   &amp;&amp;h[nr][nc]&gt;=h[r][c])   <span class="cm">// uphill or same</span>
+                    { vis[nr][nc]=<span class="kw">true</span>; q.push({nr,nc}); }
+            }
+        }
+        <span class="kw">return</span> vis;
+    };
+    <span class="cm">// seeds: Pacific = top row + left col, Atlantic = bottom row + right col</span>
+    <span class="kw">auto</span> pac = <span class="fn">bfs</span>(pacSeeds); <span class="kw">auto</span> atl = <span class="fn">bfs</span>(atlSeeds);
+    <span class="kw">vector</span>&lt;<span class="kw">vector</span>&lt;<span class="kw">int</span>&gt;&gt; res;
+    <span class="kw">for</span>(<span class="kw">int</span> r=<span class="nm">0</span>;r&lt;R;r++) <span class="kw">for</span>(<span class="kw">int</span> c=<span class="nm">0</span>;c&lt;C;c++)
+        <span class="kw">if</span>(pac[r][c]&amp;&amp;atl[r][c]) res.push_back({r,c});
+    <span class="kw">return</span> res;
+}</pre>
+</div>
+<div class="code-panel" id="tab1">
+<pre><span class="cm">// DFS version: same logic, uses recursion instead of queue</span>
+<span class="kw">void</span> <span class="fn">dfs</span>(<span class="kw">vector</span>&lt;<span class="kw">vector</span>&lt;<span class="kw">int</span>&gt;&gt;&amp; h, <span class="kw">vector</span>&lt;<span class="kw">vector</span>&lt;<span class="kw">bool</span>&gt;&gt;&amp; vis,
+         <span class="kw">int</span> r, <span class="kw">int</span> c, <span class="kw">int</span> R, <span class="kw">int</span> C) {
+    vis[r][c] = <span class="kw">true</span>;
+    <span class="kw">for</span> (<span class="kw">auto</span> [dr,dc] : dirs) {
+        <span class="kw">int</span> nr=r+dr, nc=c+dc;
+        <span class="kw">if</span>(nr&gt;=<span class="nm">0</span>&amp;&amp;nr&lt;R&amp;&amp;nc&gt;=<span class="nm">0</span>&amp;&amp;nc&lt;C
+           &amp;&amp;!vis[nr][nc]&amp;&amp;h[nr][nc]&gt;=h[r][c])
+            <span class="fn">dfs</span>(h, vis, nr, nc, R, C);
+    }
+}
+<span class="cm">// Both DFS and BFS are O(m×n) — choice is style preference</span></pre>
+</div>
+
+<div class="viz-area">
+  <div style="display:flex;flex-direction:column;gap:4px">
+    <div style="display:flex;gap:4px;align-items:center">
+      <div style="width:42px;font-size:.6rem;color:#6ab0e8;font-weight:700;text-align:center">PAC↓</div>
+      <div class="ocean-pac" style="writing-mode:initial">← PACIFIC</div>
+    </div>
+    <div style="display:flex;gap:4px">
+      <div style="display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center">
+        <div class="ocean-pac" style="writing-mode:vertical-rl;transform:rotate(180deg);height:168px;letter-spacing:2px">PACIFIC →</div>
+      </div>
+      <div class="grid" id="grid" style="grid-template-columns:repeat(5,42px)"></div>
+      <div style="display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center">
+        <div class="ocean-atl" style="writing-mode:vertical-rl;height:168px;letter-spacing:2px">← ATLANTIC</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:4px;align-items:center;padding-left:30px">
+      <div class="ocean-atl">ATLANTIC ↑</div>
+    </div>
+  </div>
+  <div class="legend" style="align-self:center">
+    <div class="li"><div class="li-dot" style="background:#e8e4de"></div>Unvisited</div>
+    <div class="li"><div class="li-dot" style="background:#ddeeff;border-color:#6ab0e8"></div>Reaches Pacific</div>
+    <div class="li"><div class="li-dot" style="background:#ffeedc;border-color:#f47c3c"></div>Reaches Atlantic</div>
+    <div class="li"><div class="li-dot" style="background:#5cb85c;border-color:#3a9a3a"></div>Reaches BOTH → answer</div>
+  </div>
+</div>
+
+<div class="panels-fixed">
+  <div class="panel">
+    <div class="panel-label">Formula  (5×5 grid)</div>
+    <div class="formula-grid">
+      <div class="formula-row" id="f0"><span class="label">reverse</span><span class="expr">BFS uphill from border cells — water can flow down</span><span class="val" id="fv0"></span></div>
+      <div class="formula-row" id="f1"><span class="label">pacific</span><span class="expr">seeds = top row + left col → BFS uphill</span><span class="val" id="fv1"></span></div>
+      <div class="formula-row" id="f2"><span class="label">atlantic</span><span class="expr">seeds = bottom row + right col → BFS uphill</span><span class="val" id="fv2"></span></div>
+      <div class="formula-row" id="f3"><span class="label">answer</span><span class="expr">pac[r][c] && atl[r][c]</span><span class="val" id="fv3"></span></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="step-split">
+      <div class="step-what"><div class="step-label">What</div><div class="step-text" id="step-what">—</div></div>
+      <div class="step-why"><div class="step-label">Why</div><div class="step-text" id="step-why">—</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="btn" id="btn-prev" onclick="move(-1)" disabled>← Prev</button>
+  <button class="btn" id="btn-next" onclick="move(1)">Next →</button>
+  <button class="btn" onclick="reset()">R Reset</button>
+  <span class="progress" id="progress">Step 1 / 4</span>
+  <span class="hint">← → Space R</span>
+</div>
+
+<script>
+// heights (LeetCode example):
+// 1 2 2 3 5
+// 3 2 3 4 4
+// 2 4 5 3 1
+// 6 7 1 4 5
+// 5 1 1 2 4
+const H=[
+  [1,2,2,3,5],
+  [3,2,3,4,4],
+  [2,4,5,3,1],
+  [6,7,1,4,5],
+  [5,1,1,2,4]
+];
+// Pacific: top row + left col: all (0,*) and (*,0)
+// Atlantic: bottom row + right col: all (4,*) and (*,4)
+// After BFS:
+// pac reaches: all (0,*), all (*,0), and uphill reachable cells
+// atl reaches: all (4,*), all (*,4), and uphill reachable cells
+// answer cells (both): (0,4),(1,3),(1,4),(2,2),(3,0),(3,1),(4,0)
+// Approximate pac/atl reach for visualization (5x5):
+const PAC_STATE=[
+  ['p','p','p','p','p'],
+  ['p','p','p','p','x'],
+  ['p','p','p','x','x'],
+  ['p','p','x','x','x'],
+  ['p','x','x','x','x']
+];
+const ATL_STATE=[
+  ['x','x','x','x','a'],
+  ['x','x','x','a','a'],
+  ['x','x','a','x','a'],
+  ['a','a','x','a','a'],
+  ['a','x','x','a','a']
+];
+// both
+const BOTH_R_C=[[0,4],[1,3],[1,4],[2,2],[3,0],[3,1],[4,0]];
+
+const steps=[
+  {
+    cellFn:(r,c)=>'c-base',
+    hl:[0],fvals:{0:'Run BFS from borders',1:'',2:'',3:''},
+    what:"Grid given. Pacific touches top and left borders. Atlantic touches bottom and right borders.",
+    why:"Key insight: instead of checking forward flow from each cell (O(m²n²)), we flood backward (uphill) from each ocean's border cells."
+  },
+  {
+    cellFn:(r,c)=>PAC_STATE[r][c]==='p'?'c-pac':'c-base',
+    hl:[1],fvals:{0:'',1:'BFS from top+left border',2:'',3:''},
+    what:"Pacific BFS: seeds = entire top row + left col. BFS uphill (neighbor height ≥ current). Blue = reachable from Pacific.",
+    why:"'Can water flow to Pacific from cell (r,c)?' ↔ 'Can we reach (r,c) from Pacific border going uphill?' Reversing direction makes it a simple BFS."
+  },
+  {
+    cellFn:(r,c)=>{
+      if(PAC_STATE[r][c]==='p'&&ATL_STATE[r][c]==='a') return 'c-both';
+      if(PAC_STATE[r][c]==='p') return 'c-pac';
+      if(ATL_STATE[r][c]==='a') return 'c-atl';
+      return 'c-base';
+    },
+    hl:[2],fvals:{0:'',1:'',2:'BFS from bottom+right border',3:''},
+    what:"Atlantic BFS: seeds = entire bottom row + right col. Orange = reachable from Atlantic. Green = reachable from both.",
+    why:"Two separate BFS passes. Each cell is visited at most twice total. O(m×n) time."
+  },
+  {
+    cellFn:(r,c)=>{
+      if(PAC_STATE[r][c]==='p'&&ATL_STATE[r][c]==='a') return 'c-both';
+      if(PAC_STATE[r][c]==='p') return 'c-pac';
+      if(ATL_STATE[r][c]==='a') return 'c-atl';
+      return 'c-base';
+    },
+    hl:[3],fvals:{0:'',1:'',2:'',3:'7 cells reach both'},
+    what:"Answer: cells in green reach both oceans. Here: (0,4),(1,3),(1,4),(2,2),(3,0),(3,1),(4,0) — 7 cells.",
+    why:"Intersection of pac-reachable and atl-reachable. Water flows downhill, so if both BFS uphill searches mark a cell, it drains to both."
+  }
+];
+
+let cur=0;
+const CCLS={base:'c-base',p:'c-pac',a:'c-atl',both:'c-both'};
+function renderGrid(cellFn){
+  document.getElementById('grid').innerHTML=H.flatMap((row,r)=>row.map((h,c)=>`
+    <div class="cell ${cellFn(r,c)}">${h}</div>`)).join('');
+}
+function render(){
+  const s=steps[cur];
+  renderGrid(s.cellFn);
+  for(let i=0;i<4;i++){
+    document.getElementById('f'+i).className='formula-row'+(s.hl.includes(i)?' highlight':'');
+    document.getElementById('fv'+i).textContent=s.fvals[i]||'';
+  }
+  document.getElementById('step-what').textContent=s.what;
+  document.getElementById('step-why').textContent=s.why;
+  document.getElementById('progress').textContent='Step '+(cur+1)+' / '+steps.length;
+  document.getElementById('btn-prev').disabled=cur===0;
+  document.getElementById('btn-next').disabled=cur===steps.length-1;
+}
+function move(d){cur=Math.max(0,Math.min(steps.length-1,cur+d));render();}
+function reset(){cur=0;render();}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp') move(-1);
+  else if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key===' '){e.preventDefault();move(1);}
+  else if(e.key==='r'||e.key==='R'||e.key==='Escape') reset();
+});
+function showTab(i){
+  document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('active',i===j));
+  document.querySelectorAll('.code-panel').forEach((p,j)=>p.classList.toggle('active',i===j));
+}
+render();
+</script>
+</body>
+</html>

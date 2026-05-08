@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Binary Tree Maximum Path Sum — crack_d</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#efede8;color:#2c2825;font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh}
+header{padding:18px 32px 14px;border-bottom:1px solid #d8d3cc}
+h1{font-size:1.35rem;font-weight:700;letter-spacing:-.3px}
+.badge{display:inline-block;font-size:.72rem;font-weight:600;padding:2px 9px;border-radius:20px;margin-left:10px;vertical-align:middle;background:#e05050;color:#fff}
+.lc-link{font-size:.78rem;color:#888;text-decoration:none;margin-left:12px;vertical-align:middle}
+.lc-link:hover{color:#555}
+.tabs{display:flex;gap:0;padding:0 32px;border-bottom:1px solid #d8d3cc;background:#e8e4de}
+.tab{padding:9px 20px;font-size:.82rem;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;color:#888;transition:color .15s}
+.tab.active{color:#2c2825;border-bottom-color:#2c2825}
+.code-panel{padding:18px 32px;background:#1e1c1a;display:none;overflow-x:auto}
+.code-panel.active{display:block}
+pre{font-size:.8rem;line-height:1.6;font-family:'Fira Code','Cascadia Code',monospace;color:#ccc}
+.kw{color:#c792ea}.tp{color:#82aaff}.cm{color:#546e7a;font-style:italic}.fn{color:#82aaff}.str{color:#c3e88d}.nm{color:#f78c6c}
+
+.viz-area{padding:20px 32px 0;display:flex;justify-content:center}
+svg#tree{width:100%;max-width:560px;height:230px}
+
+.panels-fixed{display:grid;grid-template-rows:175px 120px;gap:0;padding:0 32px 20px}
+.panel{border:1px solid #d0cbc4;border-radius:8px;padding:14px 18px;background:#faf8f5;overflow:hidden}
+.panel+.panel{border-top:none;border-radius:0 0 8px 8px}
+.panel:first-child{border-radius:8px 8px 0 0}
+.panel-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#999;margin-bottom:8px}
+
+.formula-grid{display:flex;flex-direction:column;gap:5px}
+.formula-row{display:flex;align-items:center;gap:10px;padding:5px 10px;border-radius:5px;border:1px solid transparent;transition:background .2s,border-color .2s;font-size:.8rem;font-family:'Fira Code','Cascadia Code',monospace}
+.formula-row.highlight{background:#fff8dc;border-color:#f0c040}
+.formula-row .label{font-size:.68rem;font-weight:700;color:#aaa;width:68px;flex-shrink:0}
+.formula-row .expr{color:#2c2825;flex:1}
+.formula-row .val{margin-left:auto;font-weight:700;color:#c0392b;min-width:70px;text-align:right;font-size:.8rem}
+
+.step-split{display:grid;grid-template-columns:1fr 1fr;gap:12px;height:100%}
+.step-what,.step-why{display:flex;flex-direction:column;gap:4px}
+.step-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#999}
+.step-text{font-size:.86rem;line-height:1.45;color:#2c2825}
+
+.controls{display:flex;align-items:center;gap:12px;padding:10px 32px 16px}
+.btn{padding:7px 18px;border:1px solid #c0bbb4;border-radius:6px;background:#faf8f5;cursor:pointer;font-size:.82rem;font-weight:600;color:#2c2825;transition:background .12s}
+.btn:hover{background:#efede8}
+.btn:disabled{opacity:.35;cursor:default}
+.progress{font-size:.78rem;color:#999;margin-left:auto}
+.hint{font-size:.74rem;color:#bbb;margin-left:8px}
+
+.node-neutral{fill:#d4cfc9;stroke:#b0aba4}
+.node-active{fill:#f0c040;stroke:#d4a800}
+.node-done{fill:#a0c8a0;stroke:#70a870}
+.node-ans{fill:#5cb85c;stroke:#3a9a3a}
+.edge{stroke:#c0bbb4;stroke-width:2;fill:none}
+.node-label{font-size:13px;font-weight:700;fill:#fff;dominant-baseline:central;text-anchor:middle;pointer-events:none}
+.node-label.dark{fill:#2c2825}
+.ans-badge{font-size:11px;font-weight:800;fill:#5cb85c}
+.gain-tag{font-size:10px;font-weight:700;fill:#666}
+</style>
+</head>
+<body>
+<header>
+  <h1>Binary Tree Maximum Path Sum <span class="badge">Hard</span>
+    <a class="lc-link" href="https://leetcode.com/problems/binary-tree-maximum-path-sum/" target="_blank">#124 ↗</a>
+  </h1>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab(0)">Recursive DFS — O(n) / O(h)</div>
+  <div class="tab" onclick="showTab(1)">Key Insight — Split vs. Pass Up</div>
+</div>
+
+<div class="code-panel active" id="tab0">
+<pre><span class="kw">int</span> ans = INT_MIN;
+
+<span class="kw">int</span> <span class="fn">dfs</span>(<span class="tp">TreeNode</span>* root) {
+    <span class="kw">if</span> (!root) <span class="kw">return</span> <span class="nm">0</span>;
+    <span class="kw">int</span> left_gain  = max(<span class="nm">0</span>, <span class="fn">dfs</span>(root-&gt;left));   <span class="cm">// ignore negative arms</span>
+    <span class="kw">int</span> right_gain = max(<span class="nm">0</span>, <span class="fn">dfs</span>(root-&gt;right));
+    ans = max(ans, root-&gt;val + left_gain + right_gain); <span class="cm">// "bent" path</span>
+    <span class="kw">return</span> root-&gt;val + max(left_gain, right_gain);     <span class="cm">// only ONE arm upward</span>
+}
+
+<span class="kw">int</span> <span class="fn">maxPathSum</span>(<span class="tp">TreeNode</span>* root) {
+    <span class="fn">dfs</span>(root);
+    <span class="kw">return</span> ans;
+}</pre>
+</div>
+
+<div class="code-panel" id="tab1">
+<pre><span class="cm">// Why two separate values?</span>
+<span class="cm">//</span>
+<span class="cm">// The "path" in this problem can bend (go left-root-right).</span>
+<span class="cm">// But once bent, it CANNOT continue upward — a path is a sequence</span>
+<span class="cm">// of nodes with no branching.</span>
+<span class="cm">//</span>
+<span class="cm">// So at each node we track two things:</span>
+<span class="cm">//   1. Best path THROUGH this node (may bend) → update global ans</span>
+<span class="cm">//   2. Best single-arm extension → returned to parent</span>
+<span class="cm">//</span>
+<span class="cm">// Example tree: [-10, 9, 20, null, null, 15, 7]</span>
+<span class="cm">//</span>
+<span class="cm">//      -10</span>
+<span class="cm">//     /   \</span>
+<span class="cm">//    9    20       ← dfs(20) sees left=15, right=7</span>
+<span class="cm">//        /  \         bent path = 15+20+7 = 42 ← ans!</span>
+<span class="cm">//       15   7        returns 20+15 = 35 upward</span>
+<span class="cm">//</span>
+<span class="cm">// dfs(-10): left_gain=max(0,9)=9, right_gain=max(0,35)=35</span>
+<span class="cm">//   bent = -10+9+35 = 34 (not better than 42)</span>
+<span class="cm">//   returns -10+35 = 25 (ignored, root has no parent)</span>
+<span class="cm">//</span>
+<span class="cm">// Answer: 42</span>
+</pre>
+</div>
+
+<div class="viz-area">
+  <svg id="tree" viewBox="0 0 560 230">
+    <line class="edge" x1="270" y1="52" x2="135" y2="108"/>
+    <line class="edge" x1="270" y1="52" x2="405" y2="108"/>
+    <line class="edge" x1="405" y1="132" x2="320" y2="185"/>
+    <line class="edge" x1="405" y1="132" x2="490" y2="185"/>
+    <!-- nodes -->
+    <circle id="n-r" cx="270" cy="40" r="24" class="node-neutral" stroke-width="2"/>
+    <circle id="n-l" cx="135" cy="120" r="24" class="node-neutral" stroke-width="2"/>
+    <circle id="n-rr" cx="405" cy="120" r="24" class="node-neutral" stroke-width="2"/>
+    <circle id="n-rl" cx="320" cy="197" r="24" class="node-neutral" stroke-width="2"/>
+    <circle id="n-rr2" cx="490" cy="197" r="24" class="node-neutral" stroke-width="2"/>
+    <!-- labels -->
+    <text class="node-label dark" id="l-r" x="270" y="40">-10</text>
+    <text class="node-label dark" id="l-l" x="135" y="120">9</text>
+    <text class="node-label" id="l-rr" x="405" y="120">20</text>
+    <text class="node-label" id="l-rl" x="320" y="197">15</text>
+    <text class="node-label" id="l-rr2" x="490" y="197">7</text>
+    <!-- gain tags (shown per step) -->
+    <text class="gain-tag" id="g-l" x="135" y="99" text-anchor="middle"></text>
+    <text class="gain-tag" id="g-rr" x="405" y="99" text-anchor="middle"></text>
+    <text class="gain-tag" id="g-rl" x="320" y="176" text-anchor="middle"></text>
+    <text class="gain-tag" id="g-rr2" x="490" y="176" text-anchor="middle"></text>
+    <!-- ans display -->
+    <text class="ans-badge" id="ans-disp" x="30" y="30">ans = -∞</text>
+  </svg>
+</div>
+
+<div class="panels-fixed">
+  <div class="panel">
+    <div class="panel-label">Formula — node = <span id="cur-node-label">?</span></div>
+    <div class="formula-grid">
+      <div class="formula-row" id="f0"><span class="label">left</span><span class="expr">left_gain = max(0, dfs(→left))</span><span class="val" id="fv0"></span></div>
+      <div class="formula-row" id="f1"><span class="label">right</span><span class="expr">right_gain = max(0, dfs(→right))</span><span class="val" id="fv1"></span></div>
+      <div class="formula-row" id="f2"><span class="label">bent</span><span class="expr">val + left_gain + right_gain</span><span class="val" id="fv2"></span></div>
+      <div class="formula-row" id="f3"><span class="label">ans</span><span class="expr">max(ans, bent)</span><span class="val" id="fv3"></span></div>
+      <div class="formula-row" id="f4"><span class="label">return</span><span class="expr">val + max(left_gain, right_gain)</span><span class="val" id="fv4"></span></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="step-split">
+      <div class="step-what"><div class="step-label">What</div><div class="step-text" id="step-what">—</div></div>
+      <div class="step-why"><div class="step-label">Why</div><div class="step-text" id="step-why">—</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="btn" id="btn-prev" onclick="move(-1)" disabled>← Prev</button>
+  <button class="btn" id="btn-next" onclick="move(1)">Next →</button>
+  <button class="btn" onclick="reset()">R Reset</button>
+  <span class="progress" id="progress">Step 1 / 6</span>
+  <span class="hint">← → Space R</span>
+</div>
+
+<script>
+// nodes: r=-10, l=9, rr=20, rl=15, rr2=7
+const NODES = ['r','l','rr','rl','rr2'];
+const CLS = {neutral:'node-neutral',active:'node-active',done:'node-done',ans:'node-ans'};
+
+const steps = [
+  {
+    cls:{r:'neutral',l:'active',rr:'neutral',rl:'neutral',rr2:'neutral'},
+    gains:{l:'',rr:'',rl:'',rr2:''},
+    curNode:'9 (leaf)',
+    hl:[0,1],
+    fvals:{0:'max(0,0)=0',1:'max(0,0)=0',2:'9+0+0=9',3:'max(-∞,9)=9',4:'9+0=9'},
+    ansText:'ans = 9',
+    what:"Visit node 9 (leaf). Both children null → gains 0. Bent path = 9. Return 9 to parent.",
+    why:"Leaf has no children. max(0, null) = 0. The path through a single leaf is just its own value."
+  },
+  {
+    cls:{r:'neutral',l:'done',rr:'neutral',rl:'active',rr2:'neutral'},
+    gains:{l:'↑9',rr:'',rl:'',rr2:''},
+    curNode:'15 (leaf)',
+    hl:[0,1],
+    fvals:{0:'max(0,0)=0',1:'max(0,0)=0',2:'15+0+0=15',3:'max(9,15)=15',4:'15+0=15'},
+    ansText:'ans = 15',
+    what:"Visit node 15 (leaf). Bent path = 15. ans updated to 15. Return 15 to parent (20).",
+    why:"Same as node 9 — single node path. We explore nodes in post-order (left subtree of 20 first)."
+  },
+  {
+    cls:{r:'neutral',l:'done',rr:'neutral',rl:'done',rr2:'active'},
+    gains:{l:'↑9',rr:'',rl:'↑15',rr2:''},
+    curNode:'7 (leaf)',
+    hl:[0,1],
+    fvals:{0:'max(0,0)=0',1:'max(0,0)=0',2:'7+0+0=7',3:'max(15,7)=15',4:'7+0=7'},
+    ansText:'ans = 15',
+    what:"Visit node 7 (leaf). Bent path = 7. ans stays 15. Return 7 to parent (20).",
+    why:"7 < 15, so ans doesn't update. Node 7 still returns 7 to its parent — it adds positive value."
+  },
+  {
+    cls:{r:'neutral',l:'done',rr:'active',rl:'done',rr2:'done'},
+    gains:{l:'↑9',rr:'',rl:'↑15',rr2:'↑7'},
+    curNode:'20',
+    hl:[0,1,2,3,4],
+    fvals:{0:'max(0,15)=15',1:'max(0,7)=7',2:'20+15+7=42',3:'max(15,42)=42',4:'20+15=35'},
+    ansText:'ans = 42 ✓',
+    what:"Visit node 20. left_gain=15, right_gain=7. Bent 15+20+7=42 → new ans! Return 20+15=35 up.",
+    why:"The bent path (left-root-right) gives the global max. But we can only pass ONE arm up — a path can't branch."
+  },
+  {
+    cls:{r:'active',l:'done',rr:'ans',rl:'done',rr2:'done'},
+    gains:{l:'↑9',rr:'↑35',rl:'↑15',rr2:'↑7'},
+    curNode:'-10 (root)',
+    hl:[0,1,2,3,4],
+    fvals:{0:'max(0,9)=9',1:'max(0,35)=35',2:'-10+9+35=34',3:'max(42,34)=42',4:'-10+35=25'},
+    ansText:'ans = 42',
+    what:"Visit root(-10). left=9, right=35. Bent=-10+9+35=34 < 42. ans stays 42. Return 25.",
+    why:"Negative root drags down the bent path. The best overall path remains 15→20→7 = 42."
+  },
+  {
+    cls:{r:'ans',l:'done',rr:'ans',rl:'ans',rr2:'ans'},
+    gains:{l:'↑9',rr:'↑35',rl:'↑15',rr2:'↑7'},
+    curNode:'Done',
+    hl:[3],
+    fvals:{0:'',1:'',2:'',3:'42',4:''},
+    ansText:'Answer = 42',
+    what:"Final answer: 42 (path: 15 → 20 → 7).",
+    why:"The winning path bends at node 20. It includes positive arms from both children but skips the negative root (-10)."
+  }
+];
+
+let cur=0;
+function render(){
+  const s=steps[cur];
+  NODES.forEach(id=>{
+    document.getElementById('n-'+id).className.baseVal=CLS[s.cls[id]]||CLS.neutral;
+  });
+  ['l','rr','rl','rr2'].forEach(id=>{
+    document.getElementById('g-'+id).textContent=s.gains[id]||'';
+  });
+  document.getElementById('cur-node-label').textContent=s.curNode;
+  for(let i=0;i<5;i++){
+    document.getElementById('f'+i).className='formula-row'+(s.hl.includes(i)?' highlight':'');
+    document.getElementById('fv'+i).textContent=s.fvals[i]||'';
+  }
+  document.getElementById('ans-disp').textContent=s.ansText;
+  document.getElementById('step-what').textContent=s.what;
+  document.getElementById('step-why').textContent=s.why;
+  document.getElementById('progress').textContent='Step '+(cur+1)+' / '+steps.length;
+  document.getElementById('btn-prev').disabled=cur===0;
+  document.getElementById('btn-next').disabled=cur===steps.length-1;
+}
+function move(d){cur=Math.max(0,Math.min(steps.length-1,cur+d));render();}
+function reset(){cur=0;render();}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp') move(-1);
+  else if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key===' '){e.preventDefault();move(1);}
+  else if(e.key==='r'||e.key==='R'||e.key==='Escape') reset();
+});
+function showTab(i){
+  document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('active',i===j));
+  document.querySelectorAll('.code-panel').forEach((p,j)=>p.classList.toggle('active',i===j));
+}
+render();
+</script>
+</body>
+</html>

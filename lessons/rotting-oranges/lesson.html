@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Rotting Oranges — crack_d</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#efede8;color:#2c2825;font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh}
+header{padding:18px 32px 14px;border-bottom:1px solid #d8d3cc}
+h1{font-size:1.35rem;font-weight:700;letter-spacing:-.3px}
+.badge{display:inline-block;font-size:.72rem;font-weight:600;padding:2px 9px;border-radius:20px;margin-left:10px;vertical-align:middle;background:#f0c040;color:#5a4a00}
+.lc-link{font-size:.78rem;color:#888;text-decoration:none;margin-left:12px;vertical-align:middle}
+.lc-link:hover{color:#555}
+.tabs{display:flex;gap:0;padding:0 32px;border-bottom:1px solid #d8d3cc;background:#e8e4de}
+.tab{padding:9px 20px;font-size:.82rem;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;color:#888;transition:color .15s}
+.tab.active{color:#2c2825;border-bottom-color:#2c2825}
+.code-panel{padding:18px 32px;background:#1e1c1a;display:none;overflow-x:auto}
+.code-panel.active{display:block}
+pre{font-size:.8rem;line-height:1.6;font-family:'Fira Code','Cascadia Code',monospace;color:#ccc}
+.kw{color:#c792ea}.tp{color:#82aaff}.cm{color:#546e7a;font-style:italic}.fn{color:#82aaff}.str{color:#c3e88d}.nm{color:#f78c6c}
+
+.viz-area{padding:16px 32px 0;display:flex;gap:20px;align-items:flex-start;justify-content:center}
+.grid{display:inline-grid;gap:3px;grid-template-columns:repeat(4,52px)}
+.cell{width:52px;height:52px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;border:2px solid transparent;transition:background .25s,border-color .25s}
+.c-empty{background:#e8e4de;border-color:#d0cbc4}
+.c-fresh{background:#d4f0d4;border-color:#70b870}
+.c-rotten{background:#ffcccc;border-color:#e05050}
+.c-new-rotten{background:#ff8888;border-color:#c03030}
+.side-col{display:flex;flex-direction:column;gap:10px;max-width:180px}
+.sp-box{background:#faf8f5;border:1px solid #d0cbc4;border-radius:8px;padding:10px 12px}
+.sp-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#999;margin-bottom:5px}
+.stat-val{font-size:1.3rem;font-weight:800;font-family:'Fira Code',monospace}
+.legend-items{display:flex;flex-direction:column;gap:4px}
+.li{display:flex;align-items:center;gap:6px;font-size:.75rem;color:#555}
+.li-dot{width:14px;height:14px;border-radius:3px;flex-shrink:0;border:1px solid rgba(0,0,0,.15)}
+
+.panels-fixed{display:grid;grid-template-rows:175px 120px;gap:0;padding:12px 32px 20px}
+.panel{border:1px solid #d0cbc4;border-radius:8px;padding:14px 18px;background:#faf8f5;overflow:hidden}
+.panel+.panel{border-top:none;border-radius:0 0 8px 8px}
+.panel:first-child{border-radius:8px 8px 0 0}
+.panel-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#999;margin-bottom:8px}
+.formula-grid{display:flex;flex-direction:column;gap:5px}
+.formula-row{display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:5px;border:1px solid transparent;transition:background .2s,border-color .2s;font-size:.8rem;font-family:'Fira Code','Cascadia Code',monospace}
+.formula-row.highlight{background:#fff8dc;border-color:#f0c040}
+.formula-row .label{font-size:.68rem;font-weight:700;color:#aaa;width:64px;flex-shrink:0}
+.formula-row .expr{color:#2c2825;flex:1}
+.formula-row .val{margin-left:auto;font-weight:700;color:#c0392b;min-width:60px;text-align:right}
+.step-split{display:grid;grid-template-columns:1fr 1fr;gap:12px;height:100%}
+.step-what,.step-why{display:flex;flex-direction:column;gap:4px}
+.step-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#999}
+.step-text{font-size:.86rem;line-height:1.45;color:#2c2825}
+.controls{display:flex;align-items:center;gap:12px;padding:10px 32px 16px}
+.btn{padding:7px 18px;border:1px solid #c0bbb4;border-radius:6px;background:#faf8f5;cursor:pointer;font-size:.82rem;font-weight:600;color:#2c2825;transition:background .12s}
+.btn:hover{background:#efede8}
+.btn:disabled{opacity:.35;cursor:default}
+.progress{font-size:.78rem;color:#999;margin-left:auto}
+.hint{font-size:.74rem;color:#bbb;margin-left:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Rotting Oranges <span class="badge">Medium</span>
+    <a class="lc-link" href="https://leetcode.com/problems/rotting-oranges/" target="_blank">#994 ↗</a>
+  </h1>
+</header>
+<div class="tabs">
+  <div class="tab active" onclick="showTab(0)">Multi-source BFS — O(m×n) / O(m×n)</div>
+  <div class="tab" onclick="showTab(1)">Why multi-source BFS?</div>
+</div>
+<div class="code-panel active" id="tab0">
+<pre><span class="kw">int</span> <span class="fn">orangesRotting</span>(<span class="kw">vector</span>&lt;<span class="kw">vector</span>&lt;<span class="kw">int</span>&gt;&gt;&amp; grid) {
+    <span class="kw">int</span> R=grid.size(), C=grid[<span class="nm">0</span>].size();
+    queue&lt;pair&lt;<span class="kw">int</span>,<span class="kw">int</span>&gt;&gt; q;
+    <span class="kw">int</span> fresh = <span class="nm">0</span>;
+    <span class="kw">for</span> (<span class="kw">int</span> r=<span class="nm">0</span>;r&lt;R;r++) <span class="kw">for</span> (<span class="kw">int</span> c=<span class="nm">0</span>;c&lt;C;c++) {
+        <span class="kw">if</span> (grid[r][c]==<span class="nm">2</span>) q.push({r,c});   <span class="cm">// all rotten → initial queue</span>
+        <span class="kw">if</span> (grid[r][c]==<span class="nm">1</span>) fresh++;
+    }
+    <span class="kw">int</span> minutes = <span class="nm">0</span>;
+    <span class="kw">while</span> (!q.empty() &amp;&amp; fresh) {
+        <span class="kw">int</span> sz = q.size();
+        <span class="kw">while</span> (sz--) {
+            <span class="kw">auto</span> [r,c] = q.front(); q.pop();
+            <span class="kw">for</span> (<span class="kw">auto</span> [dr,dc] : dirs) {
+                <span class="kw">int</span> nr=r+dr, nc=c+dc;
+                <span class="kw">if</span>(nr&gt;=<span class="nm">0</span>&amp;&amp;nr&lt;R&amp;&amp;nc&gt;=<span class="nm">0</span>&amp;&amp;nc&lt;C&amp;&amp;grid[nr][nc]==<span class="nm">1</span>)
+                    { grid[nr][nc]=<span class="nm">2</span>; q.push({nr,nc}); fresh--; }
+            }
+        }
+        minutes++;
+    }
+    <span class="kw">return</span> fresh==<span class="nm">0</span> ? minutes : -<span class="nm">1</span>;
+}</pre>
+</div>
+<div class="code-panel" id="tab1">
+<pre><span class="cm">// Why multi-source instead of single-source BFS for each rotten orange?</span>
+<span class="cm">//</span>
+<span class="cm">// If we BFS from each rotten orange separately and take the max,</span>
+<span class="cm">// we'd get wrong answers because rotting spreads SIMULTANEOUSLY from all.</span>
+<span class="cm">//</span>
+<span class="cm">// Example:  2 0 1     rotten=left, fresh=right (separated by empty)</span>
+<span class="cm">//           0 0 0</span>
+<span class="cm">//           1 0 2     rotten=right, fresh=bottom-left</span>
+<span class="cm">//</span>
+<span class="cm">// Multi-source BFS: fresh[0][2] gets rotten at min=t from right rotten.</span>
+<span class="cm">// Single-source from left: unreachable (t=∞). But right rotten IS adjacent!</span>
+<span class="cm">// Multi-source handles overlap naturally — it's like one BFS with</span>
+<span class="cm">// "time step = BFS level".</span></pre>
+</div>
+
+<div class="viz-area">
+  <!-- 3x4 grid: [2,1,1,0],[1,1,0,2],[0,1,1,1] -->
+  <div>
+    <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#999;margin-bottom:8px">Grid (3×4)</div>
+    <div class="grid" id="grid"></div>
+  </div>
+  <div class="side-col">
+    <div class="sp-box">
+      <div class="sp-label">Minute</div>
+      <div class="stat-val" id="minute-disp" style="color:#f47c3c">0</div>
+    </div>
+    <div class="sp-box">
+      <div class="sp-label">Fresh left</div>
+      <div class="stat-val" id="fresh-disp" style="color:#5cb85c">6</div>
+    </div>
+    <div class="sp-box">
+      <div class="sp-label">Legend</div>
+      <div class="legend-items">
+        <div class="li"><div class="li-dot" style="background:#e8e4de"></div>Empty</div>
+        <div class="li"><div class="li-dot" style="background:#d4f0d4;border-color:#70b870"></div>🍊 Fresh</div>
+        <div class="li"><div class="li-dot" style="background:#ffcccc;border-color:#e05050"></div>🤢 Rotten</div>
+        <div class="li"><div class="li-dot" style="background:#ff8888;border-color:#c03030"></div>😷 Just rotted</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="panels-fixed">
+  <div class="panel">
+    <div class="panel-label">Formula</div>
+    <div class="formula-grid">
+      <div class="formula-row" id="f0"><span class="label">init</span><span class="expr">enqueue ALL rotten, count fresh</span><span class="val" id="fv0"></span></div>
+      <div class="formula-row" id="f1"><span class="label">BFS lvl</span><span class="expr">process entire queue level = 1 minute</span><span class="val" id="fv1"></span></div>
+      <div class="formula-row" id="f2"><span class="label">spread</span><span class="expr">fresh neighbor → mark 2, enqueue, fresh--</span><span class="val" id="fv2"></span></div>
+      <div class="formula-row" id="f3"><span class="label">answer</span><span class="expr">fresh==0 ? minutes : -1</span><span class="val" id="fv3"></span></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="step-split">
+      <div class="step-what"><div class="step-label">What</div><div class="step-text" id="step-what">—</div></div>
+      <div class="step-why"><div class="step-label">Why</div><div class="step-text" id="step-why">—</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="btn" id="btn-prev" onclick="move(-1)" disabled>← Prev</button>
+  <button class="btn" id="btn-next" onclick="move(1)">Next →</button>
+  <button class="btn" onclick="reset()">R Reset</button>
+  <span class="progress" id="progress">Step 1 / 5</span>
+  <span class="hint">← → Space R</span>
+</div>
+
+<script>
+// Grid: 3×4
+// 2 1 1 0
+// 1 1 0 2
+// 0 1 1 1
+// 2 rotten initially at (0,0) and (1,3)
+// fresh: (0,1),(0,2),(1,0),(1,1),(2,1),(2,2),(2,3) = 7... let me recount
+// fresh at: (0,1)=1,(0,2)=1,(1,0)=1,(1,1)=1,(2,1)=1,(2,2)=1,(2,3)=1 = 7? wait
+// Actually fresh = 6: (0,1),(0,2),(1,0),(1,1),(2,1),(2,2) = 6 if (2,3)=0
+// Let me use a cleaner example:
+// grid = [[2,1,1],[1,1,0],[0,1,1]] = 3x3
+// rotten: (0,0). fresh: (0,1),(0,2),(1,0),(1,1),(2,1),(2,2) = 6 fresh
+// After min 1: (0,1) and (1,0) rot
+// After min 2: (0,2),(1,1) rot
+// After min 3: (2,1) rot
+// After min 4: (2,2) rot → answer = 4
+
+const BASE=[
+  [2,1,1],
+  [1,1,0],
+  [0,1,1]
+];
+const states=[
+  {
+    g:[[2,1,1],[1,1,0],[0,1,1]],
+    minute:0,fresh:6,hl:[0],
+    fvals:{0:'queue={(0,0)}, fresh=6',1:'',2:'',3:''},
+    what:"Initial: 1 rotten at (0,0). 6 fresh oranges. Queue initialized with all rotten.",
+    why:"Multi-source BFS: all rotten oranges are enqueued together. They rot their neighbors simultaneously, not sequentially."
+  },
+  {
+    g:[[2,2,1],[2,1,0],[0,1,1]], // (0,0) rots (0,1) and (1,0)
+    minute:1,fresh:4,hl:[1,2],
+    fvals:{0:'',1:'process level 1 (size=1)',2:'(0,1) and (1,0) turn rotten',3:''},
+    what:"Minute 1: process queue. (0,0) infects neighbors (0,1) and (1,0). fresh: 6→4.",
+    why:"Processing an entire BFS level counts as 1 minute. All current-level rotten oranges spread at the same time."
+  },
+  {
+    g:[[2,2,2],[2,2,0],[0,1,1]], // (0,1) rots (0,2); (1,0)→(1,1) but (1,1) also from (0,1)
+    minute:2,fresh:2,hl:[1,2],
+    fvals:{0:'',1:'process level 2 (size=2)',2:'(0,2),(1,1) turn rotten',3:''},
+    what:"Minute 2: (0,1) infects (0,2), (1,0) infects (1,1). fresh: 4→2.",
+    why:"Key: (1,1) is adjacent to both (0,1) and (1,0). BFS handles this correctly — it's marked rotten once and not double-counted."
+  },
+  {
+    g:[[2,2,2],[2,2,0],[0,2,1]],
+    minute:3,fresh:1,hl:[1,2],
+    fvals:{0:'',1:'process level 3 (size=2)',2:'(2,1) turns rotten',3:''},
+    what:"Minute 3: (1,1) infects (2,1). fresh: 2→1.",
+    why:"Each BFS level is one time step. The BFS naturally finds shortest paths from the set of initial rotten oranges to each fresh orange."
+  },
+  {
+    g:[[2,2,2],[2,2,0],[0,2,2]],
+    minute:4,fresh:0,hl:[3],
+    fvals:{0:'',1:'',2:'',3:'fresh=0 → return 4'},
+    what:"Minute 4: (2,1) infects (2,2). fresh=0. Answer: 4 minutes.",
+    why:"fresh=0 means all oranges rotted. If any fresh remained after BFS ends, they're isolated → return -1."
+  }
+];
+
+const EMOJIS={0:'',1:'🍊',2:'🤢'};
+const CLS_MAP={
+  base_0:'c-empty',base_1:'c-fresh',base_2:'c-rotten'
+};
+
+let cur=0;
+function renderGrid(g,prevG){
+  document.getElementById('grid').innerHTML=g.flatMap((row,r)=>row.map((v,c)=>{
+    const prev=prevG?prevG[r][c]:BASE[r][c];
+    const isNew=v===2&&prev===1;
+    let cls=v===0?'c-empty':v===1?'c-fresh':isNew?'c-new-rotten':'c-rotten';
+    return `<div class="cell ${cls}">${v===1?'🍊':v===2?'🤢':''}</div>`;
+  })).join('');
+}
+function render(){
+  const s=states[cur];
+  const prevG=cur>0?states[cur-1].g:null;
+  renderGrid(s.g,prevG);
+  document.getElementById('minute-disp').textContent=s.minute;
+  document.getElementById('fresh-disp').textContent=s.fresh;
+  for(let i=0;i<4;i++){
+    document.getElementById('f'+i).className='formula-row'+(s.hl.includes(i)?' highlight':'');
+    document.getElementById('fv'+i).textContent=s.fvals[i]||'';
+  }
+  document.getElementById('step-what').textContent=s.what;
+  document.getElementById('step-why').textContent=s.why;
+  document.getElementById('progress').textContent='Step '+(cur+1)+' / '+states.length;
+  document.getElementById('btn-prev').disabled=cur===0;
+  document.getElementById('btn-next').disabled=cur===states.length-1;
+}
+function move(d){cur=Math.max(0,Math.min(states.length-1,cur+d));render();}
+function reset(){cur=0;render();}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp') move(-1);
+  else if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key===' '){e.preventDefault();move(1);}
+  else if(e.key==='r'||e.key==='R'||e.key==='Escape') reset();
+});
+function showTab(i){
+  document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('active',i===j));
+  document.querySelectorAll('.code-panel').forEach((p,j)=>p.classList.toggle('active',i===j));
+}
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Find Median from Data Stream — crack_d</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#efede8;color:#2c2825;font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh}
+header{padding:18px 32px 14px;border-bottom:1px solid #d8d3cc}
+h1{font-size:1.35rem;font-weight:700;letter-spacing:-.3px}
+.badge{display:inline-block;font-size:.72rem;font-weight:600;padding:2px 9px;border-radius:20px;margin-left:10px;vertical-align:middle;background:#e05050;color:#fff}
+.lc-link{font-size:.78rem;color:#888;text-decoration:none;margin-left:12px;vertical-align:middle}
+.lc-link:hover{color:#555}
+.tabs{display:flex;gap:0;padding:0 32px;border-bottom:1px solid #d8d3cc;background:#e8e4de}
+.tab{padding:9px 20px;font-size:.82rem;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;color:#888;transition:color .15s}
+.tab.active{color:#2c2825;border-bottom-color:#2c2825}
+.code-panel{padding:18px 32px;background:#1e1c1a;display:none;overflow-x:auto}
+.code-panel.active{display:block}
+pre{font-size:.8rem;line-height:1.6;font-family:'Fira Code','Cascadia Code',monospace;color:#ccc}
+.kw{color:#c792ea}.tp{color:#82aaff}.cm{color:#546e7a;font-style:italic}.fn{color:#82aaff}.str{color:#c3e88d}.nm{color:#f78c6c}
+
+.viz-area{padding:16px 32px 0;display:flex;gap:16px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+.heap-display{flex:1;max-width:480px}
+.hd-label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#999;margin-bottom:8px}
+.two-heaps{display:flex;gap:0;align-items:flex-end}
+.heap-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:0}
+.heap-col.low{align-items:flex-end}
+.heap-col.high{align-items:flex-start}
+.heap-title{font-size:.72rem;font-weight:700;color:#888;padding:4px 8px;width:100%;text-align:center}
+.heap-cells{display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 8px;min-height:80px}
+.heap-cell{padding:5px 14px;border-radius:6px;font-size:.9rem;font-weight:700;font-family:'Fira Code',monospace;border:2px solid;transition:background .2s}
+.hc-lo{background:#e8f4ff;border-color:#6ab0e8;color:#1a4a7a}
+.hc-lo.hctop{background:#6ab0e8;border-color:#4090c8;color:#fff}
+.hc-hi{background:#fff0e8;border-color:#f47c3c;color:#6a2a00}
+.hc-hi.hctop{background:#f47c3c;border-color:#d06020;color:#fff}
+.median-bar{padding:0 4px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px}
+.median-val{font-size:1.1rem;font-weight:800;font-family:'Fira Code',monospace;color:#5cb85c;text-align:center}
+.median-tag{font-size:.7rem;font-weight:700;text-transform:uppercase;color:#999}
+.divider-line{width:2px;height:80px;background:#d0cbc4;border-radius:2px}
+.action-log{flex:1;max-width:220px;background:#faf8f5;border:1px solid #d0cbc4;border-radius:8px;padding:12px}
+.al-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#999;margin-bottom:6px}
+.al-entries{display:flex;flex-direction:column;gap:4px;max-height:120px;overflow-y:auto}
+.al-entry{font-size:.78rem;font-family:'Fira Code',monospace;padding:3px 6px;border-radius:4px;color:#555}
+.al-entry.active{background:#fff8dc;color:#2c2825;font-weight:700}
+
+.panels-fixed{display:grid;grid-template-rows:175px 120px;gap:0;padding:12px 32px 20px}
+.panel{border:1px solid #d0cbc4;border-radius:8px;padding:14px 18px;background:#faf8f5;overflow:hidden}
+.panel+.panel{border-top:none;border-radius:0 0 8px 8px}
+.panel:first-child{border-radius:8px 8px 0 0}
+.panel-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#999;margin-bottom:8px}
+.formula-grid{display:flex;flex-direction:column;gap:5px}
+.formula-row{display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:5px;border:1px solid transparent;transition:background .2s,border-color .2s;font-size:.79rem;font-family:'Fira Code','Cascadia Code',monospace}
+.formula-row.highlight{background:#fff8dc;border-color:#f0c040}
+.formula-row .label{font-size:.68rem;font-weight:700;color:#aaa;width:68px;flex-shrink:0}
+.formula-row .expr{color:#2c2825;flex:1}
+.formula-row .val{margin-left:auto;font-weight:700;color:#c0392b;min-width:80px;text-align:right;font-size:.78rem}
+.step-split{display:grid;grid-template-columns:1fr 1fr;gap:12px;height:100%}
+.step-what,.step-why{display:flex;flex-direction:column;gap:4px}
+.step-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#999}
+.step-text{font-size:.86rem;line-height:1.45;color:#2c2825}
+.controls{display:flex;align-items:center;gap:12px;padding:10px 32px 16px}
+.btn{padding:7px 18px;border:1px solid #c0bbb4;border-radius:6px;background:#faf8f5;cursor:pointer;font-size:.82rem;font-weight:600;color:#2c2825;transition:background .12s}
+.btn:hover{background:#efede8}
+.btn:disabled{opacity:.35;cursor:default}
+.progress{font-size:.78rem;color:#999;margin-left:auto}
+.hint{font-size:.74rem;color:#bbb;margin-left:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Find Median from Data Stream <span class="badge">Hard</span>
+    <a class="lc-link" href="https://leetcode.com/problems/find-median-from-data-stream/" target="_blank">#295 ↗</a>
+  </h1>
+</header>
+<div class="tabs">
+  <div class="tab active" onclick="showTab(0)">Two Heaps — O(log n) add / O(1) median</div>
+  <div class="tab" onclick="showTab(1)">Sorted + Binary Search — O(n) / O(n)</div>
+</div>
+<div class="code-panel active" id="tab0">
+<pre><span class="kw">class</span> MedianFinder {
+    priority_queue&lt;<span class="kw">int</span>&gt; lo;               <span class="cm">// max-heap (lower half)</span>
+    priority_queue&lt;<span class="kw">int</span>, vector&lt;<span class="kw">int</span>&gt;, greater&lt;&gt;&gt; hi; <span class="cm">// min-heap (upper half)</span>
+<span class="kw">public</span>:
+    <span class="kw">void</span> <span class="fn">addNum</span>(<span class="kw">int</span> num) {
+        lo.push(num);                       <span class="cm">// always push to lo first</span>
+        hi.push(lo.top()); lo.pop();        <span class="cm">// balance: move max of lo → hi</span>
+        <span class="kw">if</span> (hi.size() &gt; lo.size())          <span class="cm">// keep |lo| >= |hi|</span>
+            { lo.push(hi.top()); hi.pop(); }
+    }
+    <span class="kw">double</span> <span class="fn">findMedian</span>() {
+        <span class="kw">if</span> (lo.size() == hi.size())
+            <span class="kw">return</span> (lo.top() + hi.top()) / <span class="nm">2.0</span>;
+        <span class="kw">return</span> lo.top();                    <span class="cm">// lo has one extra</span>
+    }
+};</pre>
+</div>
+<div class="code-panel" id="tab1">
+<pre><span class="cm">// For small N or interview simplicity: sorted vector + binary search</span>
+<span class="kw">class</span> MedianFinder {
+    <span class="kw">vector</span>&lt;<span class="kw">int</span>&gt; data;
+<span class="kw">public</span>:
+    <span class="kw">void</span> <span class="fn">addNum</span>(<span class="kw">int</span> n) {
+        <span class="kw">auto</span> it = lower_bound(data.begin(), data.end(), n);
+        data.insert(it, n);               <span class="cm">// O(n) shift — slow for large N</span>
+    }
+    <span class="kw">double</span> <span class="fn">findMedian</span>() {
+        <span class="kw">int</span> sz = data.size();
+        <span class="kw">if</span> (sz % <span class="nm">2</span>) <span class="kw">return</span> data[sz/<span class="nm">2</span>];
+        <span class="kw">return</span> (data[sz/<span class="nm">2</span>-<span class="nm">1</span>] + data[sz/<span class="nm">2</span>]) / <span class="nm">2.0</span>;
+    }
+};</pre>
+</div>
+
+<div class="viz-area">
+  <div class="heap-display">
+    <div class="hd-label">Two-heap state</div>
+    <div class="two-heaps">
+      <div class="heap-col">
+        <div class="heap-title" style="color:#6ab0e8">lo (max-heap)</div>
+        <div class="heap-cells" id="lo-cells"></div>
+      </div>
+      <div class="median-bar">
+        <div class="divider-line"></div>
+        <div class="median-tag">median</div>
+        <div class="median-val" id="median-val">—</div>
+      </div>
+      <div class="heap-col">
+        <div class="heap-title" style="color:#f47c3c">hi (min-heap)</div>
+        <div class="heap-cells" id="hi-cells"></div>
+      </div>
+    </div>
+  </div>
+  <div class="action-log">
+    <div class="al-label">Operations</div>
+    <div class="al-entries" id="al-entries"></div>
+  </div>
+</div>
+
+<div class="panels-fixed">
+  <div class="panel">
+    <div class="panel-label">Formula  (addNum sequence: 1, 7, 3, 2)</div>
+    <div class="formula-grid">
+      <div class="formula-row" id="f0"><span class="label">push-lo</span><span class="expr">lo.push(num) — always to lo first</span><span class="val" id="fv0"></span></div>
+      <div class="formula-row" id="f1"><span class="label">balance</span><span class="expr">hi.push(lo.top()); lo.pop()</span><span class="val" id="fv1"></span></div>
+      <div class="formula-row" id="f2"><span class="label">rebalance</span><span class="expr">if hi.size() > lo.size(): move top of hi → lo</span><span class="val" id="fv2"></span></div>
+      <div class="formula-row" id="f3"><span class="label">median</span><span class="expr">equal? → avg tops; else → lo.top()</span><span class="val" id="fv3"></span></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="step-split">
+      <div class="step-what"><div class="step-label">What</div><div class="step-text" id="step-what">—</div></div>
+      <div class="step-why"><div class="step-label">Why</div><div class="step-text" id="step-why">—</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="btn" id="btn-prev" onclick="move(-1)" disabled>← Prev</button>
+  <button class="btn" id="btn-next" onclick="move(1)">Next →</button>
+  <button class="btn" onclick="reset()">R Reset</button>
+  <span class="progress" id="progress">Step 1 / 5</span>
+  <span class="hint">← → Space R</span>
+</div>
+
+<script>
+const OPS=[{op:'add(1)',active:true},{op:'median()',active:false},{op:'add(7)',active:false},{op:'add(3)',active:false},{op:'add(2)',active:false},{op:'median()',active:false}];
+
+const steps=[
+  {
+    lo:[1],hi:[],
+    median:'1.0', opsActive:[0,1],
+    hl:[0,1,3],
+    fvals:{0:'push 1 → lo=[1]',1:'hi.push(1);lo.pop() → hi=[1],lo=[]',2:'hi>lo → lo.push(1);hi.pop() → lo=[1]',3:'|lo|=1>|hi|=0 → lo.top()=1'},
+    what:"addNum(1): push 1 to lo → balance moves 1 to hi → rebalance moves it back. lo=[1], hi=[]. findMedian()=1.0",
+    why:"We always push to lo first to ensure max element goes to hi via the balance step. Invariant: |lo|≥|hi| and lo.top()≤hi.top()."
+  },
+  {
+    lo:[1,7],hi:[7],
+    median:'1.0', opsActive:[2],
+    hl:[0,1],
+    fvals:{0:'push 7 → lo=[7,1]',1:'hi.push(7);lo.pop() → lo=[1],hi=[7]',2:'|hi|=1=|lo|=1, ok',3:'|lo|=|hi| → avg(1,7)/2=4.0... wait'},
+    what:"addNum(7): push 7 to lo=[7,1], then move lo.top()=7 to hi. lo=[1], hi=[7]. Sizes equal.",
+    why:"After balance, lo holds lower half [1] and hi holds upper half [7]. The tops are the 'middle' elements."
+  },
+  {
+    lo:[1],hi:[7],
+    median:'4.0', opsActive:[2,1],
+    hl:[3],
+    fvals:{0:'',1:'',2:'',3:'|lo|=|hi|=1 → (1+7)/2=4.0'},
+    what:"findMedian() after add(7): |lo|=|hi|=1, both sizes equal → median = (lo.top()+hi.top())/2 = (1+7)/2 = 4.0",
+    why:"Equal sizes means even count: the two middle elements average to give the median."
+  },
+  {
+    lo:[3,1],hi:[7],
+    median:'3.0', opsActive:[3],
+    hl:[0,1,2,3],
+    fvals:{0:'push 3 → lo=[3,1]',1:'hi.push(3);lo.pop() → lo=[1],hi=[3,7]',2:'|hi|=2>|lo|=1 → lo.push(3),hi.pop() → lo=[3,1],hi=[7]',3:'|lo|=2>|hi|=1 → lo.top()=3'},
+    what:"addNum(3): push→balance→rebalance. Final: lo=[3,1], hi=[7]. findMedian()=lo.top()=3.0",
+    why:"3 items, odd count → median is the middle = 3 (values sorted: 1,3,7). lo holds the larger half plus middle."
+  },
+  {
+    lo:[2,1],hi:[3,7],
+    median:'2.5', opsActive:[4,5],
+    hl:[0,1,3],
+    fvals:{0:'push 2 → lo=[3,2,1]',1:'hi.push(3);lo.pop() → lo=[2,1],hi=[3,7]',2:'|hi|=|lo|=2, ok',3:'|lo|=|hi|=2 → (2+3)/2=2.5'},
+    what:"addNum(2): lo=[2,1], hi=[3,7]. findMedian(): sizes equal → (lo.top()+hi.top())/2 = (2+3)/2 = 2.5",
+    why:"Sorted: [1,2,3,7]. Middle two are 2 and 3. Each heap gives one 'middle' in O(1). That's the beauty of two heaps."
+  }
+];
+
+let cur=0;
+function renderHeap(cellId,vals,topCls){
+  const el=document.getElementById(cellId);
+  if(!vals.length){el.innerHTML='<div style="color:#bbb;font-size:.8rem;text-align:center">empty</div>';return;}
+  el.innerHTML=vals.map((v,i)=>`<div class="${topCls}${i===0?' hctop':''}">${v}</div>`).join('');
+}
+function renderOps(activeIdx){
+  const ops=[
+    {op:'addNum(1)',aid:[0]},{op:'findMedian()→1.0',aid:[0,1]},{op:'addNum(7)',aid:[2]},
+    {op:'findMedian()→4.0',aid:[2,3]},{op:'addNum(3)',aid:[3]},{op:'addNum(2)',aid:[4]},{op:'findMedian()→2.5',aid:[4,5]}
+  ];
+  const activeSet=new Set(steps[cur].opsActive||[]);
+  document.getElementById('al-entries').innerHTML=
+    [{op:'addNum(1)',i:0},{op:'findMedian()→1.0',i:0},{op:'addNum(7)',i:2},{op:'findMedian()→4.0',i:2},{op:'addNum(3)',i:3},{op:'addNum(2)',i:4},{op:'findMedian()→2.5',i:4}]
+    .map((d,idx)=>`<div class="al-entry${steps[cur].opsActive&&steps[cur].opsActive.includes(Math.floor(idx/1.5))?'':''}">${d.op}</div>`).join('');
+}
+function render(){
+  const s=steps[cur];
+  renderHeap('lo-cells',s.lo,'hc-lo');
+  renderHeap('hi-cells',s.hi,'hc-hi');
+  document.getElementById('median-val').textContent=s.median;
+  for(let i=0;i<4;i++){
+    document.getElementById('f'+i).className='formula-row'+(s.hl.includes(i)?' highlight':'');
+    document.getElementById('fv'+i).textContent=s.fvals[i]||'';
+  }
+  document.getElementById('step-what').textContent=s.what;
+  document.getElementById('step-why').textContent=s.why;
+  document.getElementById('progress').textContent='Step '+(cur+1)+' / '+steps.length;
+  document.getElementById('btn-prev').disabled=cur===0;
+  document.getElementById('btn-next').disabled=cur===steps.length-1;
+}
+function move(d){cur=Math.max(0,Math.min(steps.length-1,cur+d));render();}
+function reset(){cur=0;render();}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp') move(-1);
+  else if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key===' '){e.preventDefault();move(1);}
+  else if(e.key==='r'||e.key==='R'||e.key==='Escape') reset();
+});
+function showTab(i){
+  document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('active',i===j));
+  document.querySelectorAll('.code-panel').forEach((p,j)=>p.classList.toggle('active',i===j));
+}
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Serialize &amp; Deserialize Binary Tree — crack_d</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#efede8;color:#2c2825;font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh}
+header{padding:18px 32px 14px;border-bottom:1px solid #d8d3cc}
+h1{font-size:1.35rem;font-weight:700;letter-spacing:-.3px}
+.badge{display:inline-block;font-size:.72rem;font-weight:600;padding:2px 9px;border-radius:20px;margin-left:10px;vertical-align:middle;background:#e05050;color:#fff}
+.lc-link{font-size:.78rem;color:#888;text-decoration:none;margin-left:12px;vertical-align:middle}
+.lc-link:hover{color:#555}
+.tabs{display:flex;gap:0;padding:0 32px;border-bottom:1px solid #d8d3cc;background:#e8e4de}
+.tab{padding:9px 20px;font-size:.82rem;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;color:#888;transition:color .15s}
+.tab.active{color:#2c2825;border-bottom-color:#2c2825}
+.code-panel{padding:18px 32px;background:#1e1c1a;display:none;overflow-x:auto}
+.code-panel.active{display:block}
+pre{font-size:.8rem;line-height:1.6;font-family:'Fira Code','Cascadia Code',monospace;color:#ccc}
+.kw{color:#c792ea}.tp{color:#82aaff}.cm{color:#546e7a;font-style:italic}.fn{color:#82aaff}.str{color:#c3e88d}.nm{color:#f78c6c}
+
+.viz-area{padding:16px 32px 0;display:flex;gap:24px;align-items:flex-start;justify-content:center}
+svg#tree{width:280px;height:210px;flex-shrink:0}
+.stream-box{flex:1;max-width:280px}
+.stream-label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#999;margin-bottom:8px}
+.stream-tokens{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px}
+.token{padding:4px 8px;border-radius:5px;font-size:.82rem;font-weight:700;font-family:'Fira Code',monospace;border:2px solid transparent;transition:background .2s}
+.token.done{background:#d4f0d4;border-color:#70b870;color:#2a6a2a}
+.token.current{background:#fff8dc;border-color:#f0c040;color:#5a4a00}
+.token.pending{background:#efede8;border-color:#d0cbc4;color:#888}
+.phase-label{font-size:.8rem;font-weight:700;color:#2c2825;margin-bottom:6px}
+.phase-desc{font-size:.8rem;color:#555;line-height:1.4}
+
+.panels-fixed{display:grid;grid-template-rows:175px 120px;gap:0;padding:12px 32px 20px}
+.panel{border:1px solid #d0cbc4;border-radius:8px;padding:14px 18px;background:#faf8f5;overflow:hidden}
+.panel+.panel{border-top:none;border-radius:0 0 8px 8px}
+.panel:first-child{border-radius:8px 8px 0 0}
+.panel-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#999;margin-bottom:8px}
+.formula-grid{display:flex;flex-direction:column;gap:5px}
+.formula-row{display:flex;align-items:center;gap:10px;padding:5px 10px;border-radius:5px;border:1px solid transparent;transition:background .2s,border-color .2s;font-size:.8rem;font-family:'Fira Code','Cascadia Code',monospace}
+.formula-row.highlight{background:#fff8dc;border-color:#f0c040}
+.formula-row .label{font-size:.68rem;font-weight:700;color:#aaa;width:70px;flex-shrink:0}
+.formula-row .expr{color:#2c2825;flex:1}
+.formula-row .val{margin-left:auto;font-weight:700;color:#c0392b;min-width:80px;text-align:right}
+.step-split{display:grid;grid-template-columns:1fr 1fr;gap:12px;height:100%}
+.step-what,.step-why{display:flex;flex-direction:column;gap:4px}
+.step-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#999}
+.step-text{font-size:.86rem;line-height:1.45;color:#2c2825}
+.controls{display:flex;align-items:center;gap:12px;padding:10px 32px 16px}
+.btn{padding:7px 18px;border:1px solid #c0bbb4;border-radius:6px;background:#faf8f5;cursor:pointer;font-size:.82rem;font-weight:600;color:#2c2825;transition:background .12s}
+.btn:hover{background:#efede8}
+.btn:disabled{opacity:.35;cursor:default}
+.progress{font-size:.78rem;color:#999;margin-left:auto}
+.hint{font-size:.74rem;color:#bbb;margin-left:8px}
+.node-neutral{fill:#d4cfc9;stroke:#b0aba4}
+.node-active{fill:#f0c040;stroke:#d4a800}
+.node-done{fill:#a0c8a0;stroke:#70a870}
+.edge{stroke:#c0bbb4;stroke-width:2;fill:none}
+.node-label{font-size:13px;font-weight:700;fill:#2c2825;dominant-baseline:central;text-anchor:middle;pointer-events:none}
+.null-label{font-size:10px;fill:#999;dominant-baseline:central;text-anchor:middle}
+</style>
+</head>
+<body>
+<header>
+  <h1>Serialize and Deserialize Binary Tree <span class="badge">Hard</span>
+    <a class="lc-link" href="https://leetcode.com/problems/serialize-and-deserialize-binary-tree/" target="_blank">#297 ↗</a>
+  </h1>
+</header>
+<div class="tabs">
+  <div class="tab active" onclick="showTab(0)">Preorder DFS — O(n) / O(n)</div>
+  <div class="tab" onclick="showTab(1)">BFS Level-order — O(n) / O(n)</div>
+</div>
+<div class="code-panel active" id="tab0">
+<pre><span class="kw">string</span> <span class="fn">serialize</span>(<span class="tp">TreeNode</span>* root) {
+    <span class="kw">if</span> (!root) <span class="kw">return</span> <span class="str">"#,"</span>;
+    <span class="kw">return</span> to_string(root-&gt;val) + <span class="str">","</span>
+         + <span class="fn">serialize</span>(root-&gt;left)
+         + <span class="fn">serialize</span>(root-&gt;right);
+}
+
+<span class="tp">TreeNode</span>* <span class="fn">deserialize</span>(<span class="kw">string</span> data) {
+    queue&lt;<span class="kw">string</span>&gt; q;
+    <span class="cm">// split on ',' and push each token</span>
+    stringstream ss(data); <span class="kw">string</span> tok;
+    <span class="kw">while</span> (getline(ss, tok, <span class="str">','</span>)) q.push(tok);
+    <span class="kw">return</span> <span class="fn">dfs</span>(q);
+}
+
+<span class="tp">TreeNode</span>* <span class="fn">dfs</span>(queue&lt;<span class="kw">string</span>&gt;&amp; q) {
+    <span class="kw">auto</span> tok = q.front(); q.pop();
+    <span class="kw">if</span> (tok == <span class="str">"#"</span>) <span class="kw">return</span> <span class="kw">nullptr</span>;
+    <span class="tp">TreeNode</span>* node = <span class="kw">new</span> <span class="tp">TreeNode</span>(stoi(tok));
+    node-&gt;left  = <span class="fn">dfs</span>(q);
+    node-&gt;right = <span class="fn">dfs</span>(q);
+    <span class="kw">return</span> node;
+}</pre>
+</div>
+<div class="code-panel" id="tab1">
+<pre><span class="kw">string</span> <span class="fn">serialize</span>(<span class="tp">TreeNode</span>* root) {
+    <span class="kw">if</span> (!root) <span class="kw">return</span> <span class="str">""</span>;
+    queue&lt;<span class="tp">TreeNode</span>*&gt; q; q.push(root);
+    <span class="kw">string</span> res;
+    <span class="kw">while</span> (!q.empty()) {
+        <span class="kw">auto</span> node = q.front(); q.pop();
+        <span class="kw">if</span> (!node) { res += <span class="str">"#,"</span>; <span class="kw">continue</span>; }
+        res += to_string(node-&gt;val) + <span class="str">","</span>;
+        q.push(node-&gt;left);
+        q.push(node-&gt;right);
+    }
+    <span class="kw">return</span> res;
+}
+
+<span class="tp">TreeNode</span>* <span class="fn">deserialize</span>(<span class="kw">string</span> data) {
+    <span class="kw">if</span> (data.empty()) <span class="kw">return</span> <span class="kw">nullptr</span>;
+    <span class="cm">// split tokens, use queue of TreeNode* for parent assignment</span>
+    vector&lt;<span class="kw">string</span>&gt; toks; <span class="cm">/* ... split ... */</span>
+    <span class="kw">int</span> i = <span class="nm">0</span>;
+    <span class="tp">TreeNode</span>* root = <span class="kw">new</span> <span class="tp">TreeNode</span>(stoi(toks[i++]));
+    queue&lt;<span class="tp">TreeNode</span>*&gt; q; q.push(root);
+    <span class="kw">while</span> (!q.empty()) {
+        <span class="kw">auto</span> node = q.front(); q.pop();
+        <span class="kw">if</span> (toks[i] != <span class="str">"#"</span>) { node-&gt;left  = <span class="kw">new</span> <span class="tp">TreeNode</span>(stoi(toks[i])); q.push(node-&gt;left);  } i++;
+        <span class="kw">if</span> (toks[i] != <span class="str">"#"</span>) { node-&gt;right = <span class="kw">new</span> <span class="tp">TreeNode</span>(stoi(toks[i])); q.push(node-&gt;right); } i++;
+    }
+    <span class="kw">return</span> root;
+}</pre>
+</div>
+
+<div class="viz-area">
+  <svg id="tree" viewBox="0 0 280 210">
+    <line class="edge" x1="140" y1="48" x2="70" y2="105"/>
+    <line class="edge" x1="140" y1="48" x2="210" y2="105"/>
+    <line class="edge" x1="210" y1="127" x2="165" y2="178"/>
+    <line class="edge" x1="210" y1="127" x2="255" y2="178"/>
+    <circle id="n1" cx="140" cy="36" r="20" class="node-neutral" stroke-width="2"/>
+    <circle id="n2" cx="70"  cy="116" r="20" class="node-neutral" stroke-width="2"/>
+    <circle id="n3" cx="210" cy="116" r="20" class="node-neutral" stroke-width="2"/>
+    <circle id="n4" cx="165" cy="190" r="20" class="node-neutral" stroke-width="2"/>
+    <circle id="n5" cx="255" cy="190" r="20" class="node-neutral" stroke-width="2"/>
+    <text class="node-label" x="140" y="36">1</text>
+    <text class="node-label" x="70" y="116">2</text>
+    <text class="node-label" x="210" y="116">3</text>
+    <text class="node-label" x="165" y="190">4</text>
+    <text class="node-label" x="255" y="190">5</text>
+    <!-- null placeholders -->
+    <text class="null-label" x="30" y="168">#</text>
+    <text class="null-label" x="110" y="168">#</text>
+    <text class="null-label" x="140" y="208">#</text>
+    <text class="null-label" x="190" y="208">#</text>
+    <text class="null-label" x="233" y="208">#</text>
+    <text class="null-label" x="275" y="208">#</text>
+  </svg>
+  <div class="stream-box">
+    <div class="stream-label">Serialized stream</div>
+    <div class="stream-tokens" id="stream-tokens"></div>
+    <div class="phase-label" id="phase-label">Serialize (preorder)</div>
+    <div class="phase-desc" id="phase-desc">Visiting nodes in root → left → right order</div>
+  </div>
+</div>
+
+<div class="panels-fixed">
+  <div class="panel">
+    <div class="panel-label">Formula</div>
+    <div class="formula-grid">
+      <div class="formula-row" id="f0"><span class="label">ser-null</span><span class="expr">if (!root) → emit "#"</span><span class="val" id="fv0"></span></div>
+      <div class="formula-row" id="f1"><span class="label">ser-node</span><span class="expr">emit val, recurse left, recurse right</span><span class="val" id="fv1"></span></div>
+      <div class="formula-row" id="f2"><span class="label">de-null</span><span class="expr">token == "#" → return nullptr</span><span class="val" id="fv2"></span></div>
+      <div class="formula-row" id="f3"><span class="label">de-node</span><span class="expr">node(val), node.left=dfs(), node.right=dfs()</span><span class="val" id="fv3"></span></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="step-split">
+      <div class="step-what"><div class="step-label">What</div><div class="step-text" id="step-what">—</div></div>
+      <div class="step-why"><div class="step-label">Why</div><div class="step-text" id="step-why">—</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="btn" id="btn-prev" onclick="move(-1)" disabled>← Prev</button>
+  <button class="btn" id="btn-next" onclick="move(1)">Next →</button>
+  <button class="btn" onclick="reset()">R Reset</button>
+  <span class="progress" id="progress">Step 1 / 7</span>
+  <span class="hint">← → Space R</span>
+</div>
+
+<script>
+// All tokens in final stream
+const ALL_TOKENS = ['1','2','#','#','3','4','#','#','5','#','#'];
+const CLS = {neutral:'node-neutral',active:'node-active',done:'node-done'};
+
+const steps = [
+  {
+    nodeColors:{n1:'active',n2:'neutral',n3:'neutral',n4:'neutral',n5:'neutral'},
+    emitted:1, // how many tokens emitted so far
+    hl:[1],
+    fvals:{0:'',1:'emit "1"',2:'',3:''},
+    phase:'Serialize: visit node 1',
+    what:"Visit root (1). Not null → emit value \"1\", then recurse left, then right.",
+    why:"Preorder DFS: root first. By recording nulls as \"#\", we capture the full tree shape."
+  },
+  {
+    nodeColors:{n1:'done',n2:'active',n3:'neutral',n4:'neutral',n5:'neutral'},
+    emitted:2,
+    hl:[1],
+    fvals:{0:'',1:'emit "2"',2:'',3:''},
+    phase:'Serialize: recurse left → node 2',
+    what:"Visit node 2. Not null → emit \"2\". Both children null → emit \"#\", \"#\".",
+    why:"Null markers are essential: without them, we couldn't tell where a subtree ends during deserialization."
+  },
+  {
+    nodeColors:{n1:'done',n2:'done',n3:'active',n4:'neutral',n5:'neutral'},
+    emitted:5,
+    hl:[0],
+    fvals:{0:'emit "#","#"',1:'then emit "3"',2:'',3:''},
+    phase:'Serialize: back up → recurse right → node 3',
+    what:"Node 2's nulls emitted (tokens 3,4). Now visit node 3 (right child of 1) → emit \"3\".",
+    why:"Preorder visits right subtree after finishing entire left subtree."
+  },
+  {
+    nodeColors:{n1:'done',n2:'done',n3:'done',n4:'done',n5:'done'},
+    emitted:11,
+    hl:[0,1],
+    fvals:{0:'emit "#"x6',1:'emit "4","5"',2:'',3:''},
+    phase:'Serialize: complete → stream done',
+    what:"Nodes 4, 5 emitted with their null children. Full stream: 1,2,#,#,3,4,#,#,5,#,#",
+    why:"11 tokens for 5 real nodes + 6 nulls. Every node needs exactly 2 child slots (even leaves)."
+  },
+  {
+    nodeColors:{n1:'active',n2:'neutral',n3:'neutral',n4:'neutral',n5:'neutral'},
+    emitted:11,
+    hl:[3],
+    fvals:{0:'',1:'',2:'',3:'token "1" → new node(1)'},
+    phase:'Deserialize: consume "1" → node 1',
+    what:"Take \"1\" from front of stream → create node(1). Recurse for left child (next token).",
+    why:"Preorder structure: same traversal order guarantees left subtree tokens come immediately after root."
+  },
+  {
+    nodeColors:{n1:'active',n2:'done',n3:'neutral',n4:'neutral',n5:'neutral'},
+    emitted:11,
+    hl:[2,3],
+    fvals:{0:'',1:'',2:'"#" → nullptr',3:'"2" → node(2), "#","#" → nulls'},
+    phase:'Deserialize: "2","#","#" → subtree',
+    what:"Consume \"2\" → node(2), then \"#\" → left=null, \"#\" → right=null. Return node(2) as left of node(1).",
+    why:"Recursion automatically handles any depth: each call pops exactly enough tokens to build its subtree."
+  },
+  {
+    nodeColors:{n1:'done',n2:'done',n3:'done',n4:'done',n5:'done'},
+    emitted:11,
+    hl:[2,3],
+    fvals:{0:'',1:'',2:'"#" → nullptr (×6)',3:'all real nodes rebuilt'},
+    phase:'Deserialize complete — tree reconstructed',
+    what:"Right subtree: 3, 4, #, #, 5, #, # consumed. Tree fully rebuilt. Stream exhausted.",
+    why:"Preorder + null markers is a unique encoding: exactly one tree corresponds to any valid stream."
+  }
+];
+
+let cur=0;
+const nodeIds=['n1','n2','n3','n4','n5'];
+
+function renderTokens(emitted){
+  const box=document.getElementById('stream-tokens');
+  box.innerHTML=ALL_TOKENS.map((t,i)=>{
+    const cls=i<emitted-1?'done':i===emitted-1?'current':'pending';
+    return `<span class="token ${cls}">${t}</span>`;
+  }).join('');
+}
+
+function render(){
+  const s=steps[cur];
+  nodeIds.forEach(id=>{
+    document.getElementById(id).className.baseVal=CLS[s.nodeColors[id]]||CLS.neutral;
+  });
+  renderTokens(s.emitted);
+  for(let i=0;i<4;i++){
+    document.getElementById('f'+i).className='formula-row'+(s.hl.includes(i)?' highlight':'');
+    document.getElementById('fv'+i).textContent=s.fvals[i]||'';
+  }
+  document.getElementById('phase-label').textContent=s.phase;
+  document.getElementById('step-what').textContent=s.what;
+  document.getElementById('step-why').textContent=s.why;
+  document.getElementById('progress').textContent='Step '+(cur+1)+' / '+steps.length;
+  document.getElementById('btn-prev').disabled=cur===0;
+  document.getElementById('btn-next').disabled=cur===steps.length-1;
+}
+function move(d){cur=Math.max(0,Math.min(steps.length-1,cur+d));render();}
+function reset(){cur=0;render();}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp') move(-1);
+  else if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key===' '){e.preventDefault();move(1);}
+  else if(e.key==='r'||e.key==='R'||e.key==='Escape') reset();
+});
+function showTab(i){
+  document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('active',i===j));
+  document.querySelectorAll('.code-panel').forEach((p,j)=>p.classList.toggle('active',i===j));
+}
+render();
+</script>
+</body>
+</html>

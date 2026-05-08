@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Median of Two Sorted Arrays — Interactive Lesson</title>
+  <style>
+    :root{--bg:#efede8;--bg2:#e5e2dc;--bg-info:#dbeafe;--bg-success:#dcfce7;--bg-warn:#fef3c7;--bg-danger:#fee2e2;--text:#0d0d0d;--text2:#2e2e2e;--text3:#666660;--text-info:#1d4ed8;--text-success:#15803d;--text-warn:#92400e;--text-danger:#991b1b;--border:#d0cdc7;--border2:#c4c1bb;--border-info:#93c5fd;--border-success:#86efac;--border-warn:#fcd34d;--border-danger:#fca5a5;--mono:'SF Mono','Fira Code',Consolas,'Courier New',monospace;--r:8px;}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);max-width:780px;margin:0 auto;padding:2.5rem 1.5rem 4rem;line-height:1.5;}
+    .header{margin-bottom:2rem;}.header h1{font-size:26px;font-weight:600;margin-bottom:6px;}
+    .header-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}.header-meta a{font-size:13px;color:var(--text-info);text-decoration:none;}.header-meta a:hover{text-decoration:underline;}
+    .badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:4px;font-weight:500;}
+    .badge-hard{background:var(--bg-danger);color:var(--text-danger);border:0.5px solid var(--border-danger);}
+    .badge-bs{background:var(--bg-info);color:var(--text-info);border:0.5px solid var(--border-info);}
+    .section{padding:1.5rem 0;border-bottom:0.5px solid var(--border2);}.section:last-child{border-bottom:none;}
+    .sec-label{font-size:11px;font-weight:500;letter-spacing:.07em;color:var(--text3);text-transform:uppercase;margin:0 0 .4rem;}
+    .sec-title{font-size:19px;font-weight:500;color:var(--text);margin:0 0 1rem;}
+    .infobox{background:var(--bg2);border-radius:var(--r);padding:.875rem 1rem;border:0.5px solid var(--border2);margin:.625rem 0;}
+    .infobox-t{font-size:15px;font-weight:500;color:var(--text);margin:0 0 5px;}
+    .infobox-d{font-size:14px;color:var(--text2);line-height:1.7;margin:0;}
+    p.body{font-size:15px;color:var(--text2);line-height:1.7;margin:0 0 .75rem;}p.body:last-child{margin-bottom:0;}
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:.75rem;}
+    .rule-card{background:var(--bg2);border-radius:var(--r);padding:.75rem;border-left:2px solid transparent;}
+    .rule-card.rs{border-left-color:var(--border-success);}.rule-card.rw{border-left-color:var(--border-warn);}.rule-card.rd{border-left-color:var(--border-danger);}
+    .rule-t{font-size:12px;font-weight:500;margin:0 0 3px;}.rule-t.ts{color:var(--text-success);}.rule-t.tw{color:var(--text-warn);}.rule-t.td{color:var(--text-danger);}
+    .rule-d{font-size:13px;color:var(--text2);margin:0;line-height:1.5;}
+    code{font-family:var(--mono);font-size:12.5px;background:var(--bg2);padding:2px 5px;border-radius:4px;color:var(--text2);}
+    pre.cb{font-family:var(--mono);font-size:13px;background:var(--bg2);border:0.5px solid var(--border2);border-radius:var(--r);padding:.875rem 1rem;overflow-x:auto;line-height:1.7;color:var(--text2);}
+    .kw{color:#6d5ae0;}.fn{color:#1a8f5e;}.cm{color:var(--text3);}.nu{color:#b85f0a;}.tp{color:#0d6e8a;}
+    .reveal-btn{font-size:13px;padding:6px 14px;border-radius:6px;border:0.5px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;margin-bottom:.75rem;display:inline-block;}
+    .reveal-btn:hover{background:var(--bg2);}.code-block{display:none;}.code-block.open{display:block;}
+    .tab-bar{display:flex;gap:4px;margin-bottom:.875rem;border-bottom:0.5px solid var(--border2);padding-bottom:.625rem;}
+    .tab-btn{font-size:13px;padding:5px 14px;border-radius:6px;border:0.5px solid transparent;background:transparent;color:var(--text2);cursor:pointer;}
+    .tab-btn.active{background:var(--bg2);color:var(--text);border-color:var(--border);}
+    .tab-btn:hover:not(.active){background:var(--bg2);}
+    .tab-pane{display:none;}.tab-pane.active{display:block;}
+    .approach-meta{display:flex;gap:8px;margin-bottom:.875rem;flex-wrap:wrap;}
+    .tag{font-size:12px;padding:3px 8px;border-radius:4px;font-weight:500;}
+    .tag-time{background:var(--bg-info);color:var(--text-info);border:0.5px solid var(--border-info);}
+    .tag-space{background:var(--bg-success);color:var(--text-success);border:0.5px solid var(--border-success);}
+    /* partition viz */
+    .parr{display:flex;gap:4px;flex-wrap:nowrap;align-items:center;margin:8px 0;}
+    .pcell{width:38px;height:38px;border-radius:6px;border:0.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:14px;font-weight:600;color:var(--text);background:var(--bg);}
+    .pcell.left{background:var(--bg-info);border-color:var(--border-info);color:var(--text-info);}
+    .pcell.right{background:var(--bg-warn);border-color:var(--border-warn);color:var(--text-warn);}
+    .pcell.pivot{background:var(--bg-success);border-color:var(--border-success);color:var(--text-success);}
+    .divider{width:3px;height:38px;background:var(--text);border-radius:2px;flex-shrink:0;}
+    .parr-label{font-size:12px;color:var(--text3);font-family:var(--mono);min-width:40px;}
+    .panels-fixed{display:grid;grid-template-rows:175px 120px;gap:.875rem;margin-bottom:.875rem;}
+    .panels-fixed .formula-panel{margin-bottom:0;overflow:hidden;}
+    .panels-fixed .step-panel{margin-bottom:0;overflow:hidden;}
+    .kbd-hint{font-size:12px;color:var(--text3);margin-top:.5rem;}
+    .kbd-hint kbd{display:inline-block;padding:1px 5px;border-radius:3px;border:0.5px solid var(--border);background:var(--bg);font-size:11px;font-family:var(--mono);color:var(--text2);margin:0 1px;}
+    .formula-panel{background:var(--bg2);border:0.5px solid var(--border2);border-radius:var(--r);padding:1rem 1.25rem;margin-bottom:.875rem;transition:background .2s,border-color .2s;}
+    .formula-panel.is-right{border-color:var(--border-warn);background:var(--bg-warn);}
+    .formula-panel.is-left{border-color:var(--border-info);background:var(--bg-info);}
+    .formula-panel.is-found{border-color:var(--border-success);background:var(--bg-success);}
+    .formula-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:.875rem;}
+    .fitem-label{font-size:11px;color:var(--text3);font-family:var(--mono);margin:0 0 4px;}
+    .fitem-val{font-size:18px;font-weight:600;font-family:var(--mono);color:var(--text);margin:0;}
+    .fitem-sub{font-size:12px;color:var(--text3);font-family:var(--mono);margin:2px 0 0;}
+    .formula-eq{border-top:0.5px solid var(--border);padding-top:.75rem;font-size:14px;font-family:var(--mono);color:var(--text2);line-height:1.9;min-height:54px;}
+    .eq-highlight{color:var(--text-success);font-weight:600;}
+    .step-panel{border-radius:var(--r);padding:.875rem 1rem;border:0.5px solid var(--border2);background:var(--bg2);min-height:70px;margin:0 0 .75rem;transition:background .2s,border-color .2s;}
+    .step-panel.right{background:var(--bg-warn);border-color:var(--border-warn);}
+    .step-panel.left{background:var(--bg-info);border-color:var(--border-info);}
+    .step-panel.found{background:var(--bg-success);border-color:var(--border-success);}
+    .step-what{font-size:14px;font-weight:500;color:var(--text);margin:0 0 5px;}
+    .step-why{font-size:13px;color:var(--text2);margin:0;line-height:1.6;}
+    .ctrl-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:.75rem;}
+    .ctrl-btn{font-size:13px;padding:5px 14px;border-radius:var(--r);border:0.5px solid var(--border);background:transparent;color:var(--text);cursor:pointer;}
+    .ctrl-btn:hover{background:var(--bg2);}.ctrl-btn:disabled{opacity:.3;cursor:default;}
+    .ctrl-btn.pri{background:var(--bg-info);color:var(--text-info);border-color:var(--border-info);}
+    .ex-btn{font-size:13px;padding:4px 10px;border-radius:6px;border:0.5px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;}
+    .ex-btn.active,.ex-btn:hover{background:var(--bg2);color:var(--text);}
+    #sctr{font-size:13px;color:var(--text3);margin-left:6px;}
+    .corner{display:flex;gap:10px;padding:.75rem 0;border-bottom:0.5px solid var(--border2);align-items:flex-start;}
+    .corner:last-child{border-bottom:none;}
+    .cnum{width:22px;height:22px;border-radius:50%;background:var(--bg2);border:0.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;color:var(--text2);flex-shrink:0;}
+    .corner-title{font-size:15px;font-weight:500;color:var(--text);margin:0 0 2px;}
+    .corner-body{font-size:14px;color:var(--text2);margin:0;line-height:1.6;}
+    .cplx-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+    .ccard{background:var(--bg2);border-radius:var(--r);padding:.875rem 1rem;}
+    .ccard-l{font-size:12px;color:var(--text3);margin:0 0 3px;}
+    .ccard-v{font-size:20px;font-weight:500;font-family:var(--mono);color:var(--text);margin:0 0 4px;}
+    .ccard-n{font-size:13px;color:var(--text2);line-height:1.5;}
+    @media(max-width:520px){.two-col,.cplx-grid{grid-template-columns:1fr;}.formula-grid{grid-template-columns:1fr 1fr;}}
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Median of Two Sorted Arrays</h1>
+  <div class="header-meta">
+    <a href="https://leetcode.com/problems/median-of-two-sorted-arrays/" target="_blank">LC #4</a>
+    <span class="badge badge-hard">Hard</span>
+    <span class="badge badge-bs">Binary Search</span>
+  </div>
+</div>
+
+<div class="section" style="padding-top:.5rem">
+  <p class="sec-label">Step 1</p>
+  <p class="sec-title">The partition insight</p>
+
+  <p class="body">Naïve merge: O(m+n). To hit O(log(m+n)) we must avoid looking at every element. The key insight: the median divides the combined sorted sequence into two equal halves. If we know how many elements go in the left half from each array, we're done.</p>
+
+  <div class="infobox">
+    <p class="infobox-t">Binary search on the partition of nums1</p>
+    <p class="infobox-d">
+      Pick a partition index <strong>i</strong> in nums1 (0 ≤ i ≤ m). Then <strong>j = half − i</strong> elements come from nums2 (where <code>half = (m+n+1)/2</code>).<br><br>
+      The partition is <strong>valid</strong> when:<br>
+      &nbsp;&nbsp;<code>nums1[i−1] ≤ nums2[j]</code> and <code>nums2[j−1] ≤ nums1[i]</code><br><br>
+      If <code>nums1[i−1] > nums2[j]</code>: i is too far right → move i left (<code>R = i − 1</code>).<br>
+      If <code>nums2[j−1] > nums1[i]</code>: i is too far left → move i right (<code>L = i + 1</code>).<br><br>
+      Always binary-search on the <em>shorter</em> array to keep the search space O(log min(m,n)).
+    </p>
+  </div>
+
+  <p class="body">Once valid: median = <code>max(leftMax1, leftMax2)</code> for odd total, or <code>(max(leftMax, ...) + min(rightMin, ...)) / 2.0</code> for even.</p>
+</div>
+
+<div class="section">
+  <p class="sec-label">Step 2</p>
+  <p class="sec-title">Canonical C++ solution</p>
+
+  <button class="reveal-btn" id="reveal-btn" onclick="toggleCode()">▶ Reveal Code</button>
+  <div class="code-block" id="code-block">
+<pre class="cb"><span class="kw">double</span> <span class="fn">findMedianSortedArrays</span>(<span class="tp">vector</span>&lt;<span class="kw">int</span>&gt;&amp; A, <span class="tp">vector</span>&lt;<span class="kw">int</span>&gt;&amp; B) {
+    <span class="cm">// ensure A is the shorter array</span>
+    <span class="kw">if</span> (A.<span class="fn">size</span>() &gt; B.<span class="fn">size</span>()) <span class="kw">return</span> <span class="fn">findMedianSortedArrays</span>(B, A);
+
+    <span class="kw">int</span> m = A.<span class="fn">size</span>(), n = B.<span class="fn">size</span>();
+    <span class="kw">int</span> half = (m + n + <span class="nu">1</span>) / <span class="nu">2</span>;
+    <span class="kw">int</span> L = <span class="nu">0</span>, R = m;
+
+    <span class="kw">while</span> (L &lt;= R) {
+        <span class="kw">int</span> i = L + (R - L) / <span class="nu">2</span>;  <span class="cm">// partition in A</span>
+        <span class="kw">int</span> j = half - i;            <span class="cm">// partition in B</span>
+
+        <span class="kw">int</span> Aleft  = (i == <span class="nu">0</span>) ? INT_MIN : A[i-<span class="nu">1</span>];
+        <span class="kw">int</span> Aright = (i == m) ? INT_MAX : A[i];
+        <span class="kw">int</span> Bleft  = (j == <span class="nu">0</span>) ? INT_MIN : B[j-<span class="nu">1</span>];
+        <span class="kw">int</span> Bright = (j == n) ? INT_MAX : B[j];
+
+        <span class="kw">if</span> (Aleft &gt; Bright) {
+            R = i - <span class="nu">1</span>;             <span class="cm">// i too far right</span>
+        } <span class="kw">else if</span> (Bleft &gt; Aright) {
+            L = i + <span class="nu">1</span>;             <span class="cm">// i too far left</span>
+        } <span class="kw">else</span> {
+            <span class="cm">// valid partition</span>
+            <span class="kw">int</span> leftMax  = <span class="fn">max</span>(Aleft, Bleft);
+            <span class="kw">int</span> rightMin = <span class="fn">min</span>(Aright, Bright);
+            <span class="kw">if</span> ((m + n) % <span class="nu">2</span> == <span class="nu">1</span>) <span class="kw">return</span> leftMax;
+            <span class="kw">return</span> (leftMax + rightMin) / <span class="nu">2.0</span>;
+        }
+    }
+    <span class="kw">return</span> -<span class="nu">1</span>; <span class="cm">// unreachable</span>
+}</pre>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:.75rem">
+    <div class="rule-card rd"><p class="rule-t td">Aleft > Bright</p><p class="rule-d">i too far right. Move R = i−1.</p></div>
+    <div class="rule-card rw"><p class="rule-t tw">Bleft > Aright</p><p class="rule-d">i too far left. Move L = i+1.</p></div>
+    <div class="rule-card rs"><p class="rule-t ts">Both ≤ conditions</p><p class="rule-d">Valid partition. Compute median from leftMax and rightMin.</p></div>
+  </div>
+</div>
+
+<div class="section">
+  <p class="sec-label">Step 3</p>
+  <p class="sec-title">Interactive dry run</p>
+
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:.875rem">
+    <button class="ex-btn active" id="ex0" onclick="loadEx(0)">Ex 1: [1,3] [2]</button>
+    <button class="ex-btn" id="ex1" onclick="loadEx(1)">Ex 2: [1,2] [3,4]</button>
+    <button class="ex-btn" id="ex2" onclick="loadEx(2)">Ex 3: [1,3] [2,4]</button>
+  </div>
+
+  <div id="parr-con" style="margin:0 0 1rem;"></div>
+
+  <div class="panels-fixed">
+  <div class="formula-panel" id="formula-panel">
+    <div class="formula-grid">
+      <div><p class="fitem-label">i (A partition)</p><p class="fitem-val" id="f-i">—</p><p class="fitem-sub">binary search</p></div>
+      <div><p class="fitem-label">j (B partition)</p><p class="fitem-val" id="f-j">—</p><p class="fitem-sub">half − i</p></div>
+      <div><p class="fitem-label">Aleft / Aright</p><p class="fitem-val" id="f-ab">—</p><p class="fitem-sub">A boundary</p></div>
+      <div><p class="fitem-label">Bleft / Bright</p><p class="fitem-val" id="f-bb">—</p><p class="fitem-sub">B boundary</p></div>
+    </div>
+    <div class="formula-eq" id="formula-eq">Select an example to begin.</div>
+  </div>
+  <div class="step-panel" id="step-panel">
+    <p class="step-what" id="step-what">—</p>
+    <p class="step-why"  id="step-why">Use the controls below to step through.</p>
+  </div>
+  </div>
+
+  <div class="ctrl-row">
+    <button class="ctrl-btn" id="bp" onclick="prevS()">← Prev</button>
+    <button class="ctrl-btn pri" id="bplay" onclick="togglePlay()">▶ Auto</button>
+    <button class="ctrl-btn" id="bn" onclick="nextS()">Next →</button>
+    <button class="ctrl-btn" onclick="resetAnim()">↺ Reset</button>
+    <span id="sctr"></span>
+  </div>
+  <p class="kbd-hint"><kbd>←</kbd><kbd>→</kbd> step &nbsp; <kbd>Space</kbd> auto/pause &nbsp; <kbd>R</kbd> reset</p>
+  <div style="margin-top:.875rem">
+    <p style="font-size:13px;color:var(--text3);margin:0 0 4px">Median:</p>
+    <p id="result-line" style="font-size:24px;font-weight:600;font-family:var(--mono);color:var(--text)">—</p>
+  </div>
+</div>
+
+<div class="section">
+  <p class="sec-label">Step 4</p>
+  <p class="sec-title">Corner cases to remember</p>
+
+  <div class="corner"><div class="cnum">1</div><div>
+    <p class="corner-title">i = 0 or i = m (partition at edge)</p>
+    <p class="corner-body">When i=0: A contributes nothing to the left half — Aleft = −∞ (INT_MIN) so the condition <code>Aleft ≤ Bright</code> is trivially true. When i=m: Aright = +∞. Always use sentinel values, never access A[−1] or A[m].</p>
+  </div></div>
+  <div class="corner"><div class="cnum">2</div><div>
+    <p class="corner-title">One empty array</p>
+    <p class="corner-body">If A is empty (m=0), i is always 0 and j=half. The median comes entirely from B — correctly computed via Bleft/Bright with Aleft=−∞, Aright=+∞.</p>
+  </div></div>
+  <div class="corner"><div class="cnum">3</div><div>
+    <p class="corner-title">Odd vs even total length</p>
+    <p class="corner-body">For odd total, the median is the leftMax of the left half. For even, it's (leftMax + rightMin) / 2.0. The <code>half = (m+n+1)/2</code> formula ensures the left half has ⌈(m+n)/2⌉ elements — works for both parities.</p>
+  </div></div>
+  <div class="corner"><div class="cnum">4</div><div>
+    <p class="corner-title">Always search on the shorter array</p>
+    <p class="corner-body">If j goes negative (i > half), the algorithm breaks. Binary-searching on the shorter array guarantees 0 ≤ j ≤ n at all times. Swap A and B at the start if needed.</p>
+  </div></div>
+</div>
+
+<div class="section">
+  <p class="sec-label">Step 5</p>
+  <p class="sec-title">Approaches</p>
+  <div class="tab-bar">
+    <button class="tab-btn active" id="tab0" onclick="switchTab(0)">Binary search on partition</button>
+    <button class="tab-btn" id="tab1" onclick="switchTab(1)">Merge then pick middle</button>
+  </div>
+  <div class="tab-pane active" id="pane0">
+    <div class="approach-meta"><span class="tag tag-time">Time: O(log min(m,n))</span><span class="tag tag-space">Space: O(1)</span></div>
+    <p class="body">The only approach that meets the O(log(m+n)) requirement. Binary search on the smaller array's partition index. Each iteration eliminates half the remaining candidates.</p>
+  </div>
+  <div class="tab-pane" id="pane1">
+    <div class="approach-meta"><span class="tag tag-time">Time: O(m+n)</span><span class="tag tag-space">Space: O(m+n)</span></div>
+    <p class="body">Merge the two sorted arrays (like merge sort's merge step), then return the middle element. Simple and correct but fails the O(log) requirement. Useful for verifying your partition-based answer during debugging.</p>
+  </div>
+</div>
+
+<div class="section">
+  <p class="sec-label">Step 6</p>
+  <p class="sec-title">Complexity</p>
+  <div class="cplx-grid">
+    <div class="ccard"><p class="ccard-l">Time</p><p class="ccard-v">O(log min)</p><p class="ccard-n">Binary search on the smaller array: at most ⌈log₂(m+1)⌉ iterations where m = min(|A|, |B|).</p></div>
+    <div class="ccard"><p class="ccard-l">Space</p><p class="ccard-v">O(1)</p><p class="ccard-n">Six boundary variables. No arrays allocated. Recursion for the swap adds O(1) frames.</p></div>
+  </div>
+</div>
+
+<div class="section">
+  <p class="sec-label">Take home message</p>
+  <p class="sec-title">What to remember for similar problems</p>
+  <div style="border-left:2px solid var(--border-info);padding-left:1rem">
+    <p class="body">The partition approach is the hardest "standard" binary search. The key is recognizing that <em>finding the median = finding the correct partition</em>, then using binary search to zero in on that partition.</p>
+    <p class="body">Sentinel values (INT_MIN / INT_MAX) for boundary cases remove edge-case code inside the loop — a generally useful pattern for binary search on arrays.</p>
+    <p class="body">If you're asked to find the k-th smallest element of two sorted arrays, the same binary search idea applies: binary search on how many elements from each array contribute to the k-th position.</p>
+  </div>
+</div>
+
+<script>
+const EXPS=[{A:[1,3],B:[2]},{A:[1,2],B:[3,4]},{A:[1,3],B:[2,4]}];
+let steps=[],cur=0,timer=null;
+const INF=1e9;
+
+function genSteps({A,B}){
+  let a=A,b=B;
+  if(a.length>b.length){const t=a;a=b;b=t;}
+  const m=a.length,n=b.length;
+  const half=Math.floor((m+n+1)/2);
+  let L=0,R=m;
+  const out=[];
+
+  const snap=(i,j,al,ar,bl,br,what,why,phase,med)=>
+    out.push({A:a,B:b,m,n,half,i,j,L,R,Aleft:al,Aright:ar,Bleft:bl,Bright:br,what,why,phase,med});
+
+  snap(-1,-1,INF,INF,INF,INF,`A=[${a}] B=[${b}]. half=${half}. Binary search on A (shorter).`,`Find i in A such that A[i-1]≤B[j] and B[j-1]≤A[i], where j=half-i.`,'init',null);
+
+  while(L<=R){
+    const i=L+Math.floor((R-L)/2);
+    const j=half-i;
+    const al = i===0?-INF:a[i-1];
+    const ar = i===m? INF:a[i];
+    const bl = j===0?-INF:b[j-1];
+    const br = j===n? INF:b[j];
+
+    if(al>br){
+      snap(i,j,al,ar,bl,br,
+        `i=${i}, j=${j}. Aleft=${al>INF/2?'-∞':al} > Bright=${br>INF/2?'+∞':br}. i too far right. R=${i-1}.`,
+        `Elements in A's left partition are too large. Move i left.`,'right',null);
+      R=i-1;
+    } else if(bl>ar){
+      snap(i,j,al,ar,bl,br,
+        `i=${i}, j=${j}. Bleft=${bl>INF/2?'-∞':bl} > Aright=${ar>INF/2?'+∞':ar}. i too far left. L=${i+1}.`,
+        `Elements in B's left partition are too large. Move i right.`,'left',null);
+      L=i+1;
+    } else {
+      const leftMax=Math.max(al,bl);const rightMin=Math.min(ar,br);
+      const med=(m+n)%2===1?leftMax:(leftMax+rightMin)/2;
+      snap(i,j,al,ar,bl,br,
+        `i=${i}, j=${j}. Valid! leftMax=${leftMax}, rightMin=${rightMin}. Median=${med}.`,
+        `Both cross-conditions satisfied. Median = ${(m+n)%2===1?'leftMax':'(leftMax+rightMin)/2'} = ${med}.`,'found',med);
+      return out;
+    }
+  }
+  return out;
+}
+
+function renderParr(s){
+  const con=document.getElementById('parr-con');con.innerHTML='';
+  ['A','B'].forEach(name=>{
+    const arr=s[name];const i=name==='A'?s.i:s.j;
+    const row=document.createElement('div');row.className='parr';
+    const lbl=document.createElement('span');lbl.className='parr-label';lbl.textContent=name+':';
+    row.appendChild(lbl);
+    arr.forEach((v,idx)=>{
+      const cell=document.createElement('div');cell.className='pcell';
+      cell.textContent=v;
+      if(idx<i) cell.classList.add('left');
+      else cell.classList.add('right');
+      row.appendChild(cell);
+    });
+    if(i>=0&&i<=arr.length){
+      const div=document.createElement('div');div.className='divider';
+      // insert before index i
+      const cells=row.querySelectorAll('.pcell');
+      if(i<cells.length) row.insertBefore(div,cells[i]);
+      else row.appendChild(div);
+    }
+    con.appendChild(row);
+  });
+}
+
+function render(s){
+  renderParr(s);
+  const fp=document.getElementById('formula-panel');
+  document.getElementById('f-i').textContent=s.i>=0?s.i:'—';
+  document.getElementById('f-j').textContent=s.j>=0?s.j:'—';
+  const fmtV=v=>v>INF/2?'+∞':v<-INF/2?'-∞':v;
+  document.getElementById('f-ab').textContent=s.Aleft>-INF/2||s.Aright<INF/2?`${fmtV(s.Aleft)}|${fmtV(s.Aright)}`:'—';
+  document.getElementById('f-bb').textContent=s.Bleft>-INF/2||s.Bright<INF/2?`${fmtV(s.Bleft)}|${fmtV(s.Bright)}`:'—';
+  const eqStr=s.phase==='found'?`<span class="eq-highlight">Median = ${s.med}</span>`
+    :s.phase==='right'?`Aleft(${fmtV(s.Aleft)}) > Bright(${fmtV(s.Bright)}) → R=${s.R}`
+    :s.phase==='left'?`Bleft(${fmtV(s.Bleft)}) > Aright(${fmtV(s.Aright)}) → L=${s.L}`
+    :`partition search: L=${s.L}, R=${s.R}`;
+  document.getElementById('formula-eq').innerHTML=eqStr;
+  fp.className='formula-panel'+(s.phase==='found'?' is-found':s.phase==='right'?' is-right':s.phase==='left'?' is-left':'');
+
+  const panel=document.getElementById('step-panel');
+  panel.className='step-panel'+(s.phase==='found'?' found':s.phase==='right'?' right':s.phase==='left'?' left':'');
+  document.getElementById('step-what').textContent=s.what||'—';
+  document.getElementById('step-why').textContent=s.why||'';
+
+  const rl=document.getElementById('result-line');
+  if(s.med!==null&&s.med!==undefined){rl.textContent=s.med;rl.style.color='var(--text-success)';}
+  else{rl.textContent='…';rl.style.color='var(--text3)';}
+
+  document.getElementById('sctr').textContent=`Step ${cur+1} / ${steps.length}`;
+  document.getElementById('bp').disabled=cur===0;
+  document.getElementById('bn').disabled=cur===steps.length-1;
+}
+function nextS(){if(cur<steps.length-1){cur++;render(steps[cur]);}else stopPlay();}
+function prevS(){if(cur>0){cur--;render(steps[cur]);}}
+function togglePlay(){if(timer){stopPlay();}else{document.getElementById('bplay').textContent='⏸ Pause';timer=setInterval(()=>{if(cur<steps.length-1)nextS();else stopPlay();},1400);}}
+function stopPlay(){clearInterval(timer);timer=null;document.getElementById('bplay').textContent='▶ Auto';}
+function resetAnim(){stopPlay();cur=0;render(steps[0]);}
+function loadEx(idx){stopPlay();cur=0;[0,1,2].forEach(i=>document.getElementById('ex'+i).classList.toggle('active',i===idx));steps=genSteps(EXPS[idx]);render(steps[0]);}
+function toggleCode(){const b=document.getElementById('code-block'),btn=document.getElementById('reveal-btn');btn.textContent=b.classList.toggle('open')?'▼ Hide Code':'▶ Reveal Code';}
+function switchTab(idx){[0,1].forEach(i=>{document.getElementById('tab'+i).classList.toggle('active',i===idx);document.getElementById('pane'+i).classList.toggle('active',i===idx);});}
+loadEx(0);
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
+  if(e.key==='ArrowLeft'){e.preventDefault();prevS();}
+  if(e.key==='ArrowRight'){e.preventDefault();nextS();}
+  if(e.key===' '){e.preventDefault();togglePlay();}
+  if(e.key==='r'||e.key==='R'||e.key==='Escape')resetAnim();
+});
+</script>
+</body>
+</html>
